@@ -1,155 +1,98 @@
 "use client";
-
-import React, { useState, useEffect } from "react";
-import { Input, Button, message } from "antd";
-import { ArrowLeft, CloseCircle, InfoCircle } from "iconsax-react";
+import { Button, message } from "antd";
+import OtpInput from "../components/login/OTPInput";
+import PhoneNumberInput from "../components/login/PhoneNumberInput";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ArrowLeft } from "iconsax-react";
 
-// Dummy logo component (from your code)
-const SimplusLogo = () => (
-  <div className="flex items-center justify-center gap-2 mb-2">
-    {/* Placeholder for your logo image */}
-    <img
-      src="/assets/logo.png" // Assumes you have a logo in /public
-      alt="Simplus Logo"
-      className="h-12 w-auto"
-    />
-  </div>
-);
+export default function PhoneLoginPage() {
+  const [step, setStep] = useState("phone"); // 'phone' or 'otp'
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const router = useRouter(); // [GEMINI] Using placeholder hook
 
-// [GEMINI] Refactored component for the login form UI
-const PinForm = ({
-  OTPText,
-  error,
-  setHeight,
-  onChange,
-  isMobile, // Use a boolean prop to check for device type
-}) => (
-  <>
-    <SimplusLogo />
-    <h2 className="text-lg font-bold text-[#454E63] mt-10 mb-1 ">
-      Please enter your login PIN
-    </h2>
-    <Button type="link" className="p-0 !text-[#707175] !underline">
-      Forgot login Pin
-    </Button>
-    <div className={isMobile ? "my-6" : "my-8"}>
-      <Input.OTP
-        length={4}
-        size="large"
-        formatter={(str) => (str ?? "").toString().toUpperCase()}
-        value={OTPText}
-        onChange={onChange}
-        // [GEMINI] Fixed typo: onFocus={true} changed to match desktop's handler
-        onFocus={() => setHeight("fit-content")}
-        onBlur={() => setHeight("32rem")}
-        // [GEMINI] Conditionally set props based on device
-        type={isMobile ? "number" : "password"}
-        inputMode="numeric"
-        autoFocus={true}
-        className={
-          isMobile ? "custom-pin-input-mobile" : "custom-pin-input-desktop"
-        }
-      />
-    </div>
-    {/* Error message with icon */}
-    {error && (
-      <p className="text-red-500 text-sm flex items-center justify-center gap-1.5">
-        <InfoCircle size="20" color="red" />
-        {error}
-      </p>
-    )}
-  </>
-);
-
-export default function PinLoginPage() {
-  const [OTPText, setOTPText] = useState("");
-  const [error, setError] = useState("");
-  const [height, setHeight] = useState("32rem");
-  const router = useRouter();
-
-  const verifyPin = (currentPin) => {
-    console.log("Verifying PIN:", currentPin);
+  // Dummy API call for sending OTP
+  const handleSendOtp = (phone) => {
+    console.log("Sending OTP to:", phone);
     // ---
-    // DUMMY VERIFICATION: Replace with your API call
+    // DUMMY API CALL: Replace with your send OTP logic
     // ---
-    if (currentPin === "1234") {
-      // Correct PIN
-      setError("");
-      message.success("Login successful!");
-      // Navigate to dashboard
-      router.push("/dashboard");
-    } else {
-      // Incorrect PIN
-      setError("Incorrect pin, Please try again");
-      // Clear the pin after a short delay
+    message.loading({ content: "Sending OTP...", key: "otp" });
+    setTimeout(() => {
+      message.success({ content: "OTP Sent!", key: "otp" });
+      setPhoneNumber(phone);
+      setStep("otp");
+    }, 1000);
+  };
+
+  // Dummy API call for verifying OTP
+  const handleVerifyOtp = (otp) => {
+    console.log("Verifying OTP:", otp);
+    // ---
+    // DUMMY API CALL: Replace with your verify OTP logic
+    // ---
+    message.loading({ content: "Verifying OTP...", key: "verify" });
+    if (otp === "123456") {
+      // Correct OTP
       setTimeout(() => {
-        setOTPText("");
-      }, 500);
+        message.success({ content: "Login successful!", key: "verify" });
+        router.push("/dashboard"); // Navigate to dashboard
+      }, 1000);
+    } else {
+      // Incorrect OTP
+      setTimeout(() => {
+        message.error({
+          content: "Incorrect OTP, please try again.",
+          key: "verify",
+        });
+      }, 1000);
     }
   };
 
-  // Effect to auto-submit when PIN length is 4
-  useEffect(() => {
-    if (OTPText.length === 4) {
-      verifyPin(OTPText);
-    }
-    // [GEMINI] Removed error clearing logic from here
-  }, [OTPText, router]);
-
-  // Handler for the Antd Input.OTP
-  const onChange = (value) => {
-    // [GEMINI] Fixed syntax error (removed '.')
-    // [GEMINI] Clear error as soon as user starts typing a new value
-    if (error) {
-      setError("");
-    }
-    setOTPText(value);
-  };
-
-  // Common props for the PinForm
+  // Props to pass to the forms
   const formProps = {
-    OTPText,
-    error,
-    setHeight,
-    onChange,
+    phone: {
+      onProceed: handleSendOtp,
+    },
+    otp: {
+      onContinue: handleVerifyOtp,
+      onBack: () => setStep("phone"),
+      phoneNumber: phoneNumber,
+    },
   };
 
   return (
-    // Main background: light grey, from your code
-    <div className="flex h-[100dvh] lg:min-h-screen flex-col items-center justify-center bg-gray-200">
-      {/* Back button (Mobile only) */}
-      <div className="md:hidden absolute top-6 left-6">
-        <Button
-          type="text"
-          shape="circle"
-          icon={<ArrowLeft size="24" className="text-gray-800" />}
-          onClick={() => router.back()} // Go back to previous page
-        />
-      </div>
+    // [GEMINI] Layout based on your pin login page structure
+    <div className="flex h-dvh lg:min-h-screen flex-col items-center justify-center bg-gray-200">
+      {/* Back button (Mobile only) - Only show on OTP step */}
 
       {/* Main Content Area (Layout adapts) */}
       <div className="flex flex-col justify-center items-center h-full w-full max-w-md md:max-w-none">
         {/* ---
             1. MOBILE VIEW CONTENT (Full screen)
             --- */}
-        <div className="flex flex-col justify-between flex-1 h-[100dvh] md:hidden bg-white">
-          {/* Top section: Logo, Title, PIN */}
-          <div className="text-center p-6 pt-24">
-            {/* [GEMINI] Using the refactored component */}
-            <PinForm {...formProps} isMobile={true} />
+        <div className="flex flex-col  flex-1 h-dvh md:hidden bg-white w-full p-8">
+          <div className="text-center">
+            {step === "phone" ? (
+              <PhoneNumberInput {...formProps.phone} />
+            ) : (
+              <OtpInput {...formProps.otp} isMobile={true} />
+            )}
           </div>
         </div>
 
         {/* ---
             2. DESKTOP VIEW CONTENT (Centered Card)
             --- */}
-        <div className="hidden md:flex flex-col h-full items-center justify-center w-full">
+        <div className="hidden md:flex flex-col h-full items-center justify-center w-full bg-[#F4F4F4]">
           {/* Desktop card: white */}
-          <div className="bg-white shadow-xl rounded-2xl p-10 w-full max-w-md">
-            <div className="text-center">
-              {/* [GEMINI] Using the refactored component */}
-              <PinForm {...formProps} isMobile={false} />
+          <div className="relative bg-white shadow-xl rounded-2xl p-10 w-full max-w-md min-h-[600px] flex py-16">
+            <div className="text-center w-full">
+              {step === "phone" ? (
+                <PhoneNumberInput {...formProps.phone} />
+              ) : (
+                <OtpInput {...formProps.otp} isMobile={false} />
+              )}
             </div>
           </div>
         </div>

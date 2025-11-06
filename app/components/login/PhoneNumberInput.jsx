@@ -1,0 +1,116 @@
+import { Button, Input, message } from "antd";
+import { useEffect, useState } from "react";
+
+const PhoneNumberInput = ({ onProceed }) => {
+  const [phone, setPhone] = useState("");
+
+  const handleProceed = () => {
+    // Basic validation
+    if (phone.length === 10) {
+      onProceed(phone);
+    } else {
+      message.error("Please enter a valid 10-digit mobile number.");
+    }
+  };
+
+  const SimplusLogo = () => (
+    <div className="flex items-center justify-center gap-2 mb-14 mt-2">
+      <img
+        src="/assets/logo.png" // Assumes you have a logo in /public
+        alt="Simplus Logo"
+        className="h-14 w-auto"
+      />
+    </div>
+  );
+  //related to button placeholder
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+
+  useEffect(() => {
+    if (!window.visualViewport) return;
+
+    const handleViewportChange = () => {
+      const heightDiff = window.innerHeight - window.visualViewport.height;
+      // if height reduced by more than 150px → keyboard is open
+      setIsKeyboardOpen(heightDiff > 150);
+    };
+
+    window.visualViewport.addEventListener("resize", handleViewportChange);
+    window.visualViewport.addEventListener("scroll", handleViewportChange);
+
+    return () => {
+      window.visualViewport.removeEventListener("resize", handleViewportChange);
+      window.visualViewport.removeEventListener("scroll", handleViewportChange);
+    };
+  }, []);
+
+  return (
+    <div className="w-full h-full ">
+      <SimplusLogo />
+      <p className="text-xl font-semibold text-[#454E63] text-center mb-2">
+        Enter your mobile number
+      </p>
+      <p className="text-sm text-[#707175] font-medium text-center mb-12">
+        Please enter an Aadhaar linked phone number
+      </p>
+
+      <label
+        htmlFor="phone"
+        className="text-base justify-start flex font-medium text-gray-500"
+      >
+        Phone number
+      </label>
+      <Input
+        id="phone"
+        size="large"
+        addonBefore="+91"
+        placeholder="98765 43210"
+        value={phone}
+        onChange={(e) => {
+          // Allow only numbers and max 10 digits
+          const val = e.target.value.replace(/[^0-9]/g, "");
+          if (val.length <= 10) {
+            setPhone(val);
+          }
+        }}
+        className="mt-1 "
+        type="tel"
+        inputMode="numeric"
+      />
+      <div
+        className={`transition-all duration-300 w-[90%] px-1 ${
+          isKeyboardOpen
+            ? "absolute bottom-[42%] right-5" // when keyboard open → move up
+            : "absolute bottom-12 right-5" // normal position
+        }`}
+      >
+        <Button
+          type="primary"
+          size="large"
+          block
+          className="mt-16 bg-gray-300 text-gray-500 hover:bg-gray-400 py-2! text-lg!"
+          onClick={handleProceed}
+          disabled={phone.length !== 10} // Button is gray until 10 digits
+          style={{
+            backgroundColor: phone.length === 10 ? "black" : "#C3C3C3", // Antd blue or gray
+            color: phone.length === 10 ? "#fff" : "#EEEEEE",
+          }}
+        >
+          Proceed
+        </Button>
+        <p className="text-xs text-[#505050] font-medium text-center mt-4 mb-1">
+          By continuing, I agree to the
+          <br />
+          <a href="#" className="underline font-bold text-sm text-[#505050]">
+            Terms & Conditions
+          </a>
+          <span className="text-[#505050] text-sm font-bold"> & </span>
+          <a href="#" className="underline font-bold text-sm">
+            Privacy Policy
+          </a>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default PhoneNumberInput;
