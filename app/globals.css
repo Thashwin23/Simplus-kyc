@@ -24,3 +24,34 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* //related to date placeholder */
+/* ✅ Fix AntD RangePicker overflow issue on mobile */
+/* ✅ Fix: AntD RangePicker overflow on small screens */
+@media (max-width: 600px) {
+  /* The dropdown container itself */
+  .ant-picker-dropdown {
+    position: fixed !important; /* Keep visible inside viewport */
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important; /* Full viewport width */
+    overflow-x: auto !important; /* 👈 Enable horizontal scrolling */
+    overflow-y: hidden !important;
+    padding: 0 10px !important;
+  }
+
+  /* The inner calendar panel container */
+  .ant-picker-panel-container {
+    min-width: 600px !important; /* 👈 Keep both calendars side-by-side */
+    display: flex !important;
+  }
+
+  /* Hide vertical scrollbars, make horizontal smooth */
+  .ant-picker-dropdown::-webkit-scrollbar {
+    height: 6px;
+  }
+  .ant-picker-dropdown::-webkit-scrollbar-thumb {
+    background-color: #d1d1d1;
+    border-radius: 3px;
+  }
+}

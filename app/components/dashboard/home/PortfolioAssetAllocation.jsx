@@ -34,7 +34,7 @@ const PortfolioAssetAllocation = () => {
   return (
     <Card className=" rounded-2xl! w-full">
       <h2 className="text-base font-bold text-gray-[#32323E] mb-2">
-        Portfolio Asset allocation
+        PORTFOLIO ASSET ALLOCATION
       </h2>
 
       <div style={{ height: 200 }}>

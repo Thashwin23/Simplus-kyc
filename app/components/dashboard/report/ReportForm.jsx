@@ -1,0 +1,84 @@
+import React from "react";
+import { DatePicker, Button, message } from "antd";
+
+const { RangePicker } = DatePicker;
+
+const ReportForm = ({
+  startDate,
+  endDate,
+  dates,
+  handleDateChange,
+  setIsLoading,
+  setIsPreviewReady,
+  isLoading,
+  isPreviewReady,
+}) => {
+  const handleGenerate = () => {
+    // [GEMINI] Check against startDate, not dates
+    if (!startDate) {
+      message.error("Please select a date range.");
+      return;
+    }
+
+    setIsLoading(true);
+    setIsPreviewReady(false); // Reset preview on new generation
+    console.log("Generating report for:", { start: startDate, end: endDate });
+
+    // Simulate API call
+    setTimeout(() => {
+      setIsLoading(false);
+      setIsPreviewReady(true); // Show dummy preview
+      message.success("Report preview generated!");
+    }, 1500);
+  };
+
+  return (
+    <>
+      {/* [GEMINI] Added wrapper div to create the white card from screenshot */}
+      <div className="w-full bg-white rounded-xl shadow-sm p-4">
+        <h2 className="text-xl font-semibold text-gray-900 mb-2">
+          Generate Report
+        </h2>
+        <p className="text-sm text-gray-500 mb-6">
+          Pick a date range to generate a detailed report
+        </p>
+
+        <RangePicker
+          size="large"
+          className="w-full"
+          value={dates}
+          onChange={(values) => handleDateChange(values)}
+          inputReadOnly
+          placement="bottomRight"
+          getPopupContainer={(trigger) => trigger.parentNode}
+        />
+
+        <Button
+          type="primary"
+          size="large"
+          block
+          className="mt-6 text-white hover:bg-gray-800 py-2! text-lg rounded-xl!"
+          style={{
+            backgroundColor: startDate ? "black" : "#C3C3C3",
+            color: startDate ? "#fff" : "#EEEEEE",
+            height: "auto",
+          }}
+          onClick={handleGenerate}
+          loading={isLoading}
+          disabled={!startDate}
+        >
+          {isLoading ? "Generating..." : "Generate"}
+        </Button>
+      </div>
+
+      {/* Dummy Preview Area */}
+      {isPreviewReady && (
+        <div className="w-full mt-6 border border-dashed border-gray-300 rounded-lg bg-gray-50 h-64 flex items-center justify-center">
+          <p className="text-gray-500">Dummy PDF Preview Area</p>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default ReportForm;
