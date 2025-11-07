@@ -7,20 +7,20 @@ const YourPortfolio = () => {
       id: "A",
       label: "Investment",
       value: "10,08,000.00",
-      link: "/reports/investment",
+      link: "dashboard/reports?type=investment",
     },
     { id: "B", label: "Switch In", value: "0.00", link: "/reports/switch-in" },
     {
       id: "C",
       label: "Switch Out",
       value: "0.00",
-      link: "/reports/switch-out",
+      link: "fdashboard/reports?type=switch-out",
     },
     {
       id: "D",
       label: "Redemption",
       value: "9,40,585.84",
-      link: "/reports/redemption",
+      link: "dashboard/reports?type=redemption",
     },
     { id: "E", label: "Div. Payout", value: "0.00", link: "/reports/payout" },
   ];
@@ -76,7 +76,7 @@ const YourPortfolio = () => {
   );
 
   return (
-    <Card className=" rounded-2xl  bg-white w-full mb-4">
+    <Card className=" rounded-2xl!  bg-white w-full mb-4! ">
       {/* [GEMINI] Using your updated h2 style */}
       <h2 className="text-base font-extrabold font-stretch-50% text-[#32323E] mb-4">
         YOUR PORTFOLIO
@@ -97,8 +97,12 @@ const YourPortfolio = () => {
         {/* XIRR row */}
         {/* [GEMINI] Added gap and changed to solid border */}
         <div className="flex justify-between items-center text-sm pt-3.5 border-t border-solid border-gray-200">
-          <span className="text-gray-800 font-medium">{xirr.label}</span>
-          <span className="font-medium text-gray-900">{xirr.value}</span>
+          <span className="text-[#324CEA] font-semibold text-base">
+            {xirr.label}
+          </span>
+          <span className="font-bold text-base text-[#454E63]">
+            {xirr.value}
+          </span>
         </div>
         {/* [GEMINI] Added hr tag */}
         <hr className="text-gray-300" />

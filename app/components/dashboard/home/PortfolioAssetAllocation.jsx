@@ -32,7 +32,7 @@ const PortfolioAssetAllocation = () => {
   };
 
   return (
-    <Card className=" rounded-2xl w-full">
+    <Card className=" rounded-2xl! w-full">
       <h2 className="text-base font-bold text-gray-[#32323E] mb-2">
         Portfolio Asset allocation
       </h2>
@@ -43,10 +43,10 @@ const PortfolioAssetAllocation = () => {
 
       {/* Custom Legend */}
       <div className="mt-4">
-        <div className="flex justify-between text-sm px-4 text-[#737373] font-medium mb-4">
+        {/* <div className="flex justify-between text-sm px-4 text-[#737373] font-medium mb-4">
           <span>Status</span>
           <span>%</span>
-        </div>
+        </div> */}
         <div className="space-y-2">
           {data.map((item, index) => (
             <div key={item.type} className="flex justify-between items-center">

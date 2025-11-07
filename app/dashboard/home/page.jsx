@@ -14,7 +14,7 @@ export default function DashboardPage() {
 
       {/* Main Content Area (scrollable) */}
       {/* Using negative margin to pull the content up over the header */}
-      <main className="flex-1 gap-2 overflow-y-auto p-4 -mt-20 space-y-4">
+      <main className="flex-1 gap-2 overflow-y-auto p-4 -mt-24 space-y-4">
         <YourPortfolio />
         <PortfolioPerformance />
         <PortfolioAssetAllocation />
