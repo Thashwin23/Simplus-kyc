@@ -1,51 +1,71 @@
 "use client";
-import { Button, message } from "antd";
+import Cookies from "js-cookie";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import OtpInput from "../components/login/OTPInput";
 import PhoneNumberInput from "../components/login/PhoneNumberInput";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ArrowLeft } from "iconsax-react";
+import clientApi from "../helpers/ClientApi";
+import { handleApiError } from "../helpers/ErrorHandling";
 
 export default function PhoneLoginPage() {
   const [step, setStep] = useState("phone"); // 'phone' or 'otp'
   const [phoneNumber, setPhoneNumber] = useState("");
-  const router = useRouter(); // [GEMINI] Using placeholder hook
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
-  // Dummy API call for sending OTP
-  const handleSendOtp = (phone) => {
+  useEffect(() => {
+    const token = Cookies.get("token");
+    if (token) {
+      router.push("/dashboard/home");
+    }
+  }, [router]);
+
+  // API call for sending OTP
+  const handleSendOtp = async (phone) => {
     console.log("Sending OTP to:", phone);
-    // ---
-    // DUMMY API CALL: Replace with your send OTP logic
-    // ---
-    message.loading({ content: "Sending OTP...", key: "otp" });
-    setTimeout(() => {
-      message.success({ content: "OTP Sent!", key: "otp" });
+    setIsLoading(true);
+
+    try {
+      // [GEMINI] Using placeholder API
+      const payload = { mobile_number: `+91${phone}` };
+      const response = await clientApi.post("/auth/generate-otp", payload);
+
       setPhoneNumber(phone);
       setStep("otp");
-    }, 1000);
+    } catch (error) {
+      handleApiError(error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  // Dummy API call for verifying OTP
-  const handleVerifyOtp = (otp) => {
-    console.log("Verifying OTP:", otp);
-    // ---
-    // DUMMY API CALL: Replace with your verify OTP logic
-    // ---
-    message.loading({ content: "Verifying OTP...", key: "verify" });
-    if (otp === "123456") {
-      // Correct OTP
-      setTimeout(() => {
-        message.success({ content: "Login successful!", key: "verify" });
-        router.push("/dashboard"); // Navigate to dashboard
-      }, 1000);
-    } else {
-      // Incorrect OTP
-      setTimeout(() => {
-        message.error({
-          content: "Incorrect OTP, please try again.",
-          key: "verify",
-        });
-      }, 1000);
+  // API call for verifying OTP
+  const handleVerifyOtp = async (otp) => {
+    setIsLoading(true);
+
+    const payload = {
+      mobile_number: `+91${phoneNumber}`,
+      otp: otp,
+    };
+
+    try {
+      // [GEMINI] Using placeholder API
+      const response = await clientApi.post("/auth/verify-otp", payload);
+      const data = response.data;
+
+      if (!data || !data.token) {
+        throw new Error("Login failed: No token received.");
+      }
+
+      // [GEMINI] Using placeholder cookie setter
+      const token = data.token;
+      Cookies.set("token", token);
+
+      router.push("/dashboard/home");
+    } catch (error) {
+      handleApiError(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -53,25 +73,25 @@ export default function PhoneLoginPage() {
   const formProps = {
     phone: {
       onProceed: handleSendOtp,
+      isLoading: isLoading,
     },
     otp: {
       onContinue: handleVerifyOtp,
       onBack: () => setStep("phone"),
       phoneNumber: phoneNumber,
+      isLoading: isLoading,
     },
   };
 
   return (
     // [GEMINI] Layout based on your pin login page structure
     <div className="flex h-dvh lg:min-h-screen flex-col items-center justify-center bg-gray-200">
-      {/* Back button (Mobile only) - Only show on OTP step */}
-
       {/* Main Content Area (Layout adapts) */}
       <div className="flex flex-col justify-center items-center h-full w-full max-w-md md:max-w-none">
         {/* ---
-            1. MOBILE VIEW CONTENT (Full screen)
-            --- */}
-        <div className="flex flex-col  flex-1 h-dvh md:hidden bg-white w-full p-8">
+    G         1. MOBILE VIEW CONTENT (Full screen)
+            --- */}
+        <div className="flex flex-col  flex-1 h-dvh md:hidden bg-white w-full p-8">
           <div className="text-center">
             {step === "phone" ? (
               <PhoneNumberInput {...formProps.phone} />
@@ -82,8 +102,8 @@ export default function PhoneLoginPage() {
         </div>
 
         {/* ---
-            2. DESKTOP VIEW CONTENT (Centered Card)
-            --- */}
+R           2. DESKTOP VIEW CONTENT (Centered Card)
+            --- */}
         <div className="hidden md:flex flex-col h-full items-center justify-center w-full bg-[#F4F4F4]">
           {/* Desktop card: white */}
           <div className="relative bg-white shadow-xl rounded-2xl p-10 w-full max-w-md min-h-[600px] flex py-16">

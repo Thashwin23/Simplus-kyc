@@ -1,5 +1,11 @@
-import { Pie } from "@ant-design/plots";
+"use client";
+import dynamic from "next/dynamic";
 import { Card } from "antd";
+
+// ✅ Proper dynamic import for Pie chart
+const Pie = dynamic(() => import("@ant-design/plots").then((mod) => mod.Pie), {
+  ssr: false,
+});
 
 const PortfolioAssetAllocation = () => {
   // Placeholder data for the donut chart
@@ -32,22 +38,22 @@ const PortfolioAssetAllocation = () => {
   };
 
   return (
-    <Card className=" rounded-2xl! w-full">
-      <h2 className="text-base font-bold text-gray-[#32323E] mb-2">
+    <Card className=" rounded-2xl! w-full lg:h-146!">
+      <h2 className="text-base font-bold text-gray-[#32323E] mb-4">
         PORTFOLIO ASSET ALLOCATION
       </h2>
 
-      <div style={{ height: 200 }}>
+      <div className="h-[200px] lg:h-[280px]">
         <Pie {...config} />
       </div>
 
       {/* Custom Legend */}
-      <div className="mt-4">
+      <div className="mt-4 lg:mt-6">
         {/* <div className="flex justify-between text-sm px-4 text-[#737373] font-medium mb-4">
-          <span>Status</span>
-          <span>%</span>
-        </div> */}
-        <div className="space-y-2">
+          <span>Status</span>
+          <span>%</span>
+        </div> */}
+        <div className="space-y-2 lg:space-y-4">
           {data.map((item, index) => (
             <div key={item.type} className="flex justify-between items-center">
               <div className="flex items-center gap-2">

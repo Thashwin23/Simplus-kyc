@@ -1,9 +1,12 @@
+"use client";
 import React, { useState, useEffect } from "react";
 import { Button, Input, message } from "antd";
-import { ArrowLeft, ArrowLeft2 } from "iconsax-react";
+// [GEMINI] Commented out real imports for preview compatibility
+import { ArrowLeft2 } from "iconsax-react";
 import { useRouter } from "next/navigation";
 
-const OtpInput = ({ onContinue, onBack, phoneNumber }) => {
+// [GEMINI] Added isLoading prop
+const OtpInput = ({ onContinue, onBack, phoneNumber, isLoading }) => {
   const router = useRouter();
   const [otp, setOtp] = useState("");
   const [timer, setTimer] = useState(23);
@@ -19,8 +22,8 @@ const OtpInput = ({ onContinue, onBack, phoneNumber }) => {
 
   const handleContinue = () => {
     if (otp.length === 6) {
-      onContinue(otp);
-      router.push("/dashboard/home");
+      onContinue(otp); // [GEMINI] Only send OTP up to parent
+      // [GEMINI] Removed router.push, parent will handle navigation
     } else {
       message.error("Please enter the 6-digit OTP.");
     }
@@ -30,7 +33,7 @@ const OtpInput = ({ onContinue, onBack, phoneNumber }) => {
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
   useEffect(() => {
-    if (!window.visualViewport) return;
+    if (typeof window === "undefined" || !window.visualViewport) return;
 
     const handleViewportChange = () => {
       const heightDiff = window.innerHeight - window.visualViewport.height;
@@ -42,6 +45,7 @@ const OtpInput = ({ onContinue, onBack, phoneNumber }) => {
     window.visualViewport.addEventListener("scroll", handleViewportChange);
 
     return () => {
+      if (typeof window === "undefined" || !window.visualViewport) return;
       window.visualViewport.removeEventListener("resize", handleViewportChange);
       window.visualViewport.removeEventListener("scroll", handleViewportChange);
     };
@@ -66,7 +70,7 @@ const OtpInput = ({ onContinue, onBack, phoneNumber }) => {
         <span className="font-bold">+91 {phoneNumber}</span>
       </p>
       <div
-        className="p-0 flex justify-start text-[#324CEA] underline mb-1"
+        className="p-0 flex justify-start text-[#324CEA] underline mb-1 cursor-pointer"
         onClick={onBack}
       >
         Change number
@@ -107,14 +111,14 @@ const OtpInput = ({ onContinue, onBack, phoneNumber }) => {
           size="large"
           block
           onClick={handleContinue}
-          disabled={otp.length !== 6}
+          disabled={otp.length !== 6 || isLoading} // [GEMINI] Disable if loading
+          loading={isLoading} // [GEMINI] Show loading spinner
           className={`mt-6 text-white font-semibold 
-    ${
-      otp.length === 6
-        ? "bg-black! hover:bg-gray-800"
-        : "bg-[#C3C3C3]! text-[#EEEEEE]! cursor-not-allowed!"
-    }
-  `}
+${
+  otp.length === 6
+    ? "bg-black! hover:bg-gray-800"
+    : "bg-[#C3C3C3]! text-[#EEEEEE]! cursor-not-allowed!"
+}`}
         >
           Continue
         </Button>

@@ -1,6 +1,7 @@
 "use client";
 import { Card } from "antd";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 
 const YourPortfolio = () => {
   const router = useRouter();
@@ -87,7 +88,7 @@ const YourPortfolio = () => {
   );
 
   return (
-    <Card className=" rounded-2xl!  bg-white w-full mb-4! ">
+    <Card className=" rounded-2xl! 	bg-white w-full mb-4! ">
       {/* [GEMINI] Using your updated h2 style */}
       <h2 className="text-base font-extrabold font-stretch-50% text-[#32323E] mb-4">
         YOUR PORTFOLIO
@@ -125,4 +126,4 @@ const YourPortfolio = () => {
     </Card>
   );
 };
-export default YourPortfolio;
+export default dynamic(() => Promise.resolve(YourPortfolio), { ssr: false });

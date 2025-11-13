@@ -38,27 +38,26 @@ const PortfolioPerformance = () => {
       },
     },
     // tooltip: {
-    //   customContent: (title, items) => {
-    //     if (!items || !items.length) return "";
-    //     return `
-    //       <div class="p-2 bg-white border rounded-lg shadow-md">
-    //         <p class="text-sm text-gray-700 font-semibold">${title}</p>
-    //         ${items
-    //           .map(
-    //             (it) =>
-    //               `<p class="text-xs" style="color:${it.color}">
-    //                 ${it.name}: ₹${it.data.value.toLocaleString("en-IN")}
-    //               </p>`
-    //           )
-    //           .join("")}
-    //       </div>`;
-    //   },
+    //   customContent: (title, items) => {
+    //     if (!items || !items.length) return "";
+    // SAP
+    //   D
+    //         ${items
+    //           .map(
+    //             (it) =>
+    //               `<p class="text-xs" style="color:${it.color}">
+    //                 ${it.name}: ₹${it.data.value.toLocaleString("en-IN")}
+    //               </p>`
+    //           )
+    //           .join("")}
+    //       </div>`;
+    //   },
     // },
     color: ["#9541FF", "#7FD657"],
   };
 
   return (
-    <Card className="rounded-2xl w-full my-6!">
+    <Card className="rounded-2xl w-full my-6! lg:-my-3!">
       <div className="flex justify-between items-center mb-3">
         <h2 className="text-base font-bold text-[#32323E]">
           PORTFOLIO PERFORMANCE

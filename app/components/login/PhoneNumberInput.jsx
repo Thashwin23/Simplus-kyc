@@ -1,13 +1,15 @@
+"use client";
 import { Button, Input, message } from "antd";
 import { useEffect, useState } from "react";
 
-const PhoneNumberInput = ({ onProceed }) => {
+// [GEMINI] Added isLoading prop
+const PhoneNumberInput = ({ onProceed, isLoading }) => {
   const [phone, setPhone] = useState("");
 
   const handleProceed = () => {
     // Basic validation
     if (phone.length === 10) {
-      onProceed(phone);
+      onProceed(phone); // Send just the 10-digit number
     } else {
       message.error("Please enter a valid 10-digit mobile number.");
     }
@@ -26,7 +28,7 @@ const PhoneNumberInput = ({ onProceed }) => {
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
   useEffect(() => {
-    if (!window.visualViewport) return;
+    if (typeof window === "undefined" || !window.visualViewport) return;
 
     const handleViewportChange = () => {
       const heightDiff = window.innerHeight - window.visualViewport.height;
@@ -38,6 +40,7 @@ const PhoneNumberInput = ({ onProceed }) => {
     window.visualViewport.addEventListener("scroll", handleViewportChange);
 
     return () => {
+      if (typeof window === "undefined" || !window.visualViewport) return;
       window.visualViewport.removeEventListener("resize", handleViewportChange);
       window.visualViewport.removeEventListener("scroll", handleViewportChange);
     };
@@ -89,9 +92,10 @@ const PhoneNumberInput = ({ onProceed }) => {
           block
           className="mt-16 bg-gray-300 text-gray-500 hover:bg-gray-400 py-2! text-lg!"
           onClick={handleProceed}
-          disabled={phone.length !== 10} // Button is gray until 10 digits
+          disabled={phone.length !== 10 || isLoading} // [GEMINI] Disable if loading
+          loading={isLoading} // [GEMINI] Show loading spinner
           style={{
-            backgroundColor: phone.length === 10 ? "black" : "#C3C3C3", // Antd blue or gray
+            backgroundColor: phone.length === 10 ? "black" : "#C3C3C3",
             color: phone.length === 10 ? "#fff" : "#EEEEEE",
           }}
         >

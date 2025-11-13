@@ -1,3 +1,4 @@
+"use client";
 import { ArrowDown, ArrowRight2 } from "iconsax-react";
 
 const QuickLinks = () => {
@@ -33,23 +34,40 @@ const QuickLinks = () => {
       bgColor: "bg-yellow-100",
       textColor: "text-yellow-800",
     },
+    {
+      title: "Lorem Ipsums",
+      description:
+        "Placeholder for future tools or upcoming financial insights.",
+      href: "/fundss", // Placeholder link
+      bgColor: "bg-yellow-100",
+      textColor: "text-yellow-800",
+    },
+    {
+      title: "Lorem Ipsumss",
+      description:
+        "Placeholder for future tools or upcoming financial insights.",
+      href: "/fundsss", // Placeholder link
+      bgColor: "bg-yellow-100",
+      textColor: "text-yellow-800",
+    },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-2 mt-6">
+    // [GEMINI] Updated grid to be 2-column on mobile AND desktop
+    <div className="grid grid-cols-2 gap-4 mt-6 lg:-my-3!">
       {links.map((link) => (
         <a
           key={link.title}
           href={link.href}
           onClick={(e) => e.preventDefault()} // For preview
           // [GEMINI] Updated styling to match the new screenshot
-          className={` rounded-2xl p-4 flex flex-col justify-start text-left space-y-2   ${link.bgColor}`}
+          className={` rounded-2xl p-4 flex flex-col justify-start text-left space-y-2 	 ${link.bgColor}`}
         >
           <div className="flex justify-between items-start w-full">
             <h3 className={`text-lg font-semibold text-[#32323E] `}>
               {link.title}
             </h3>
-            {/* [GEMINI] Using the SVG placeholder for ArrowRight */}
+            {/* [GEMINI] Using the real icon import */}
             <ArrowRight2 size={24} color="black" />
           </div>
           <p className="text-sm font-semibold text-[#6A7878]">
