@@ -18,6 +18,17 @@ const MOCK_PROFILE_DATA = {
   _id: "6912b11e7bb6243c1ac24d2e",
   finProfileValues: [
     { type: "asset", name: "Savings", value: 100000, _id: "1" },
+    { type: "asset", name: "Savings", value: 100000, _id: "11" },
+    { type: "asset", name: "Savings", value: 100000, _id: "12" },
+    { type: "asset", name: "Savings", value: 100000, _id: "13" },
+    { type: "asset", name: "Savings", value: 100000, _id: "14" },
+    { type: "asset", name: "Savings", value: 100000, _id: "16" },
+    { type: "asset", name: "Savings", value: 100000, _id: "15" },
+    { type: "asset", name: "Savings", value: 100000, _id: "17" },
+    { type: "asset", name: "Savings", value: 100000, _id: "18" },
+    { type: "asset", name: "Savings", value: 100000, _id: "19" },
+    { type: "asset", name: "Savings", value: 100000, _id: "20" },
+    { type: "asset", name: "Savings", value: 100000, _id: "21" },
     { type: "asset", name: "Investments", value: 150000, _id: "5" },
     { type: "asset", name: "Real Estate", value: 500000, _id: "7" },
     { type: "liability", name: "Loan", value: 50000, _id: "2" },
@@ -210,12 +221,12 @@ const NetworthCalculator = () => {
     <div className="h-dvh flex flex-col bg-gray-100">
       {/* --- Sticky Header (Matches SS4) --- */}
       <div
-        className={`sticky top-0 z-20 w-full flex items-center justify-between p-4 transition-colors ${
+        className={`sticky top-0 z-20 w-full flex items-center justify-between p-2 px-4 transition-colors ${
           isSticky ? "bg-white shadow-sm" : "bg-transparent text-white"
         }`}
       >
         <Button
-          type="primary"
+          type="text"
           icon={<ArrowLeft size="28" color="black" />}
           onClick={() => router.back()}
           className="bg-white! p-2!"
@@ -225,10 +236,10 @@ const NetworthCalculator = () => {
             isSticky ? "opacity-100 text-black" : "opacity-0"
           }`}
         >
-          Your Networth
+          {dynamicCardContent.label}
         </h1>
         <Button
-          type="primary"
+          type="text"
           icon={<ArrowCircleDown2 size="28" color="black" />}
           className={`${
             isSticky ? "bg-gray-100" : "bg-white/20"
