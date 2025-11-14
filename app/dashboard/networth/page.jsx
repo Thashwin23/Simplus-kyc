@@ -221,7 +221,7 @@ const NetworthCalculator = () => {
     <div className="h-dvh flex flex-col bg-gray-100">
       {/* --- Sticky Header (Matches SS4) --- */}
       <div
-        className={`sticky top-0 z-20 w-full flex items-center justify-between p-2 px-4 transition-colors ${
+        className={`sticky top-0   z-20 w-full flex items-center justify-between py-2 px-4 transition-colors ${
           isSticky ? "bg-white shadow-sm" : "bg-transparent text-white"
         }`}
       >
@@ -229,7 +229,7 @@ const NetworthCalculator = () => {
           type="text"
           icon={<ArrowLeft size="28" color="black" />}
           onClick={() => router.back()}
-          className="bg-white! p-2!"
+          className="bg-white! p-2! mt-4!"
         />
         <h1
           className={`text-lg font-medium transition-opacity ${
@@ -243,12 +243,12 @@ const NetworthCalculator = () => {
           icon={<ArrowCircleDown2 size="28" color="black" />}
           className={`${
             isSticky ? "bg-gray-100" : "bg-white/20"
-          } bg-white! p-2!`}
+          } bg-white! p-2! mt-4!`}
         />
       </div>
 
       {/* --- Main Scrolling Content --- */}
-      <main id="main-content" className="flex-1 overflow-y-auto -mt-20">
+      <main id="main-content" className="flex-1 overflow-y-auto -mt-18">
         {/* Blue Header Section */}
         <div className="relative rounded-b-3xl text-white p-14 pb-28 overflow-hidden">
           {/* ✅ Gradient background */}
@@ -285,20 +285,20 @@ const NetworthCalculator = () => {
               {hasData ? (
                 <>
                   {/* [GEMINI] Using dynamic content */}
-                  <p className="text-base text-gray-500 mb-1">
+                  <p className="text-base text-[#32323E] font-bold mb-1">
                     {dynamicCardContent.label}
                   </p>
                   <Statistic
                     value={dynamicCardContent.value}
                     prefix="₹"
                     valueStyle={{
-                      fontSize: "2.5rem",
-                      fontWeight: 600,
+                      fontSize: "2.4rem",
+                      fontWeight: 700,
                       color: "#1f2937",
                     }}
                     className="mb-1"
                   />
-                  <p className="text-sm text-gray-400">
+                  <p className="text-sm font-medium text-[#707175]">
                     {dynamicCardContent.description}
                   </p>
                 </>
@@ -329,7 +329,7 @@ const NetworthCalculator = () => {
 
           {/* --- Tab Filters (SS1 & SS3) --- */}
           {/* [GEMINI] Using custom mapped Buttons for tabs */}
-          <div className="flex flex-wrap gap-2 my-4">
+          <div className="flex flex-wrap gap-2 my-6">
             {TAB_OPTIONS.map((tab) => {
               const isActive = selectedType === tab.value;
               const count = counts[tab.value] || 0;
@@ -338,19 +338,17 @@ const NetworthCalculator = () => {
                   key={tab.value}
                   type={isActive ? "primary" : "default"}
                   // [GEMINI] Applying exact styling from screenshot
-                  className={`rounded-full border font-medium px-4 py-1 h-auto ${
+                  className={`rounded-xl! border font-medium px-4! py-3! h-auto ${
                     isActive
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-white text-gray-500 border-gray-300"
+                      ? "bg-[#324CEA] text-white"
+                      : "bg-white text-[#324CEA]! border-gray-300"
                   }`}
                   // [GEMINI] Disabled styling from SS1
                   disabled={!hasData}
                   onClick={() => setSelectedType(tab.value)}
                 >
                   {tab.label}{" "}
-                  <span
-                    className={isActive ? "text-white/70" : "text-gray-400"}
-                  >
+                  <span className={isActive ? "text-white" : "text-[#324CEA]"}>
                     {count}
                   </span>
                 </Button>
@@ -362,11 +360,11 @@ const NetworthCalculator = () => {
           {hasData ? (
             <div className="bg-white rounded-2xl  p-3">
               {filteredValues.length > 0 ? (
-                <ul className="divide-y divide-gray-100">
+                <ul className="divide-y divide-gray-200">
                   {filteredValues.map((item) => (
                     <li
                       key={item._id}
-                      className="flex justify-between items-center py-2"
+                      className="flex justify-between items-center py-3"
                     >
                       <span className="text-base font-medium! text-black">
                         {item.name}
@@ -411,8 +409,10 @@ const NetworthCalculator = () => {
           size="large"
           icon={<Add size={24} color="white" />}
           onClick={() => setIsDrawerOpen(true)}
-          className=" w-fullfixed bottom-6 left-90 z-10 bg-blue-600 rounded-full shadow-lg h-14 w-14"
-        />
+          className=" w-36! fixed bottom-10 left-68 z-10 py-4! px-2! bg-[#324CEA] rounded-xl h-14"
+        >
+          Add Record
+        </Button>
       )}
 
       {/* --- Drawer --- */}
