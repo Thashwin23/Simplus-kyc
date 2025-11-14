@@ -20,7 +20,7 @@ const getButtonText = (category) => {
   }
 };
 
-const AddRecordDrawer = ({ open, onClose, onRecordAdded }) => {
+const AddRecordDrawer = ({ open, onClose }) => {
   const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("asset");
@@ -32,10 +32,10 @@ const AddRecordDrawer = ({ open, onClose, onRecordAdded }) => {
       name: values.name,
       value: values.value,
     };
+    console.log(payload, "payload");
     try {
       await clientApi.post("/financial-profile/add", payload);
       message.success(`Record added successfully!`);
-      if (onRecordAdded) onRecordAdded();
       handleClose();
     } catch (error) {
       console.error("Failed to add record:", error);

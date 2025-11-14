@@ -9,14 +9,14 @@ const QuickLinks = () => {
     {
       title: "Assets",
       description: "See how much of your income you actually keep every month.",
-      href: "/dashboard/networth?type=assets",
+      href: "/dashboard/networth?type=asset",
       bgColor: "bg-green-100",
       textColor: "text-green-800",
     },
     {
       title: "Liabilities",
       description: "Calculate your real financial snapshot.",
-      href: "/dashboard/networth?type=liabilities",
+      href: "/dashboard/networth?type=liability",
       bgColor: "bg-purple-100",
       textColor: "text-purple-800",
     },

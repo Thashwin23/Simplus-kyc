@@ -3,9 +3,16 @@ import { Button, Card, message, Spin, Statistic } from "antd";
 import { Suspense, useEffect, useMemo, useState } from "react";
 
 import clientApi from "@/app/helpers/ClientApi";
-import { Add, ArrowLeft2, ArrowCircleDown2, Edit2 } from "iconsax-react";
+import {
+  Add,
+  ArrowLeft2,
+  ArrowCircleDown2,
+  Edit2,
+  ArrowLeft,
+} from "iconsax-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import AddRecordDrawer from "@/app/components/dashboard/networth/AddRecordDrawer";
+import EditRecordDrawer from "@/app/components/dashboard/networth/EditRecordDrawer";
 
 const MOCK_PROFILE_DATA = {
   _id: "6912b11e7bb6243c1ac24d2e",
@@ -42,10 +49,10 @@ const NetworthCalculator = () => {
   const [profileData, setProfileData] = useState(MOCK_PROFILE_DATA);
   // [GEMINI] Set isLoading to false
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedType, setSelectedType] = useState(
-    searchParams.get("type") || "asset"
-  );
+  const [selectedType, setSelectedType] = useState("");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [editDrawerOpen, setEditDrawerOpen] = useState(false);
+  const [ListId, setListId] = useState("");
   const [isSticky, setIsSticky] = useState(false);
 
   // [GEMINI] Removed fetchProfile function and its useEffect
@@ -56,6 +63,8 @@ const NetworthCalculator = () => {
       setSelectedType(typeParam);
     }
   }, [searchParams]);
+
+  console.log(selectedType, "type");
 
   // [GEMINI] Memoized values to calculate counts and filtered list
   const { filteredValues, counts, hasData } = useMemo(() => {
@@ -94,43 +103,43 @@ const NetworthCalculator = () => {
   }, [isLoading]);
 
   // [GEMINI] Function to add new record to state locally
-  const handleAddRecordLocally = (newRecord) => {
-    setProfileData((prevData) => {
-      const updatedValues = [
-        ...prevData.finProfileValues,
-        // Add new record with a temp ID
-        { ...newRecord, _id: new Date().toISOString() },
-      ];
+  // const handleAddRecordLocally = (newRecord) => {
+  //   setProfileData((prevData) => {
+  //     const updatedValues = [
+  //       ...prevData.finProfileValues,
+  //       // Add new record with a temp ID
+  //       { ...newRecord, _id: new Date().toISOString() },
+  //     ];
 
-      // Recalculate totals
-      const totalAssets = updatedValues
-        .filter((i) => i.type === "asset")
-        .reduce((sum, i) => sum + (i.value || 0), 0);
-      const totalLiabilities = updatedValues
-        .filter((i) => i.type === "liability")
-        .reduce((sum, i) => sum + (i.value || 0), 0);
-      const totalMonthlyIncome = updatedValues
-        .filter((i) => i.type === "monthly income")
-        .reduce((sum, i) => sum + (i.value || 0), 0);
-      const totalMonthlyExpenses = updatedValues
-        .filter((i) => i.type === "monthly expense")
-        .reduce((sum, i) => sum + (i.value || 0), 0);
+  //     // Recalculate totals
+  //     const totalAssets = updatedValues
+  //       .filter((i) => i.type === "asset")
+  //       .reduce((sum, i) => sum + (i.value || 0), 0);
+  //     const totalLiabilities = updatedValues
+  //       .filter((i) => i.type === "liability")
+  //       .reduce((sum, i) => sum + (i.value || 0), 0);
+  //     const totalMonthlyIncome = updatedValues
+  //       .filter((i) => i.type === "monthly income")
+  //       .reduce((sum, i) => sum + (i.value || 0), 0);
+  //     const totalMonthlyExpenses = updatedValues
+  //       .filter((i) => i.type === "monthly expense")
+  //       .reduce((sum, i) => sum + (i.value || 0), 0);
 
-      const netWorth = totalAssets - totalLiabilities;
-      const monthlyCashFlow = totalMonthlyIncome - totalMonthlyExpenses;
+  //     const netWorth = totalAssets - totalLiabilities;
+  //     const monthlyCashFlow = totalMonthlyIncome - totalMonthlyExpenses;
 
-      return {
-        ...prevData,
-        finProfileValues: updatedValues,
-        totalAssets,
-        totalLiabilities,
-        netWorth,
-        totalMonthlyIncome,
-        totalMonthlyExpenses,
-        monthlyCashFlow,
-      };
-    });
-  };
+  //     return {
+  //       ...prevData,
+  //       finProfileValues: updatedValues,
+  //       totalAssets,
+  //       totalLiabilities,
+  //       netWorth,
+  //       totalMonthlyIncome,
+  //       totalMonthlyExpenses,
+  //       monthlyCashFlow,
+  //     };
+  //   });
+  // };
 
   if (isLoading) {
     return (
@@ -148,6 +157,55 @@ const NetworthCalculator = () => {
     }).format(value || 0);
   };
 
+  const dynamicCardContent = useMemo(() => {
+    if (!profileData) {
+      return {
+        label: "Your Networth",
+        value: 0,
+        description: "Total Assets - Total Liabilities",
+      };
+    }
+
+    switch (selectedType) {
+      case "asset":
+        return {
+          label: "Total Assets",
+          value: profileData.totalAssets,
+          description: "All your assets",
+        };
+      case "liability":
+        return {
+          label: "Total Liabilities",
+          value: profileData.totalLiabilities,
+          description: "All your liabilities",
+        };
+      case "monthly income":
+        return {
+          label: "Total Monthly Income",
+          value: profileData.totalMonthlyIncome,
+          description: "Your total monthly earnings",
+        };
+      case "monthly expense":
+        return {
+          label: "Total Monthly Expenses",
+          value: profileData.totalMonthlyExpenses,
+          description: "Your total monthly spending",
+        };
+      default:
+        return {
+          label: "Your Networth",
+          value: profileData.netWorth,
+          description: "Total Assets - Total Liabilities",
+        };
+    }
+  }, [profileData, selectedType]);
+
+  //related to edit drawer
+  const handleEditDrawerOpen = (id) => {
+    setEditDrawerOpen(true);
+    setListId(id);
+  };
+
   return (
     <div className="h-dvh flex flex-col bg-gray-100">
       {/* --- Sticky Header (Matches SS4) --- */}
@@ -157,11 +215,10 @@ const NetworthCalculator = () => {
         }`}
       >
         <Button
-          type="text"
-          shape="circle"
-          icon={<ArrowLeft2 size="28" color={isSticky ? "black" : "white"} />}
+          type="primary"
+          icon={<ArrowLeft size="28" color="black" />}
           onClick={() => router.back()}
-          className={isSticky ? "bg-gray-100" : "bg-white/20"}
+          className="bg-white! p-2!"
         />
         <h1
           className={`text-lg font-medium transition-opacity ${
@@ -171,39 +228,57 @@ const NetworthCalculator = () => {
           Your Networth
         </h1>
         <Button
-          type="text"
-          shape="circle"
-          icon={
-            <ArrowCircleDown2 size="28" color={isSticky ? "black" : "white"} />
-          }
-          className={isSticky ? "bg-gray-100" : "bg-white/20"}
+          type="primary"
+          icon={<ArrowCircleDown2 size="28" color="black" />}
+          className={`${
+            isSticky ? "bg-gray-100" : "bg-white/20"
+          } bg-white! p-2!`}
         />
       </div>
 
       {/* --- Main Scrolling Content --- */}
       <main id="main-content" className="flex-1 overflow-y-auto -mt-20">
         {/* Blue Header Section */}
-        <div className="relative h-48 rounded-b-3xl bg-gradient-to-r from-blue-900 to-black">
-          {/* Wave/Logo pattern from SS1 & SS3 */}
-          <img
-            src="/assets/wave-pattern.png" // Placeholder
-            alt="header pattern"
-            className="absolute inset-0 w-full h-full object-cover opacity-20"
-            onError={(e) => (e.target.style.display = "none")}
-          />
+        <div className="relative rounded-b-3xl text-white p-14 pb-28 overflow-hidden">
+          {/* ✅ Gradient background */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#111B22] to-[#2437b4]" />
+
+          {/* ✅ Logo image properly aligned to top-right */}
+          <div className="absolute inset-0 flex justify-end items-start z-0">
+            <img
+              src="/assets/LOGO_B.png"
+              alt="logo"
+              className="object-contain w-[55%] h-auto opacity-90 translate-y-[-55px] translate-x-[10px] md:w-[30%] md:translate-y-[-90px] md:translate-x-[20px]"
+              onError={(e) => (e.target.style.display = "none")}
+            />
+          </div>
+
+          {/* Foreground content */}
+          <div className="relative flex justify-between items-center z-10 px-4 max-w-7xl mx-auto">
+            <div className="flex items-center gap-3 mt-6">
+              {/* <div
+                onClick={() => console.log("Profile clicked")}
+                className="flex items-center justify-center w-12 h-12 bg-white rounded-xl hover:bg-white/30 cursor-pointer transition-all duration-200"
+              >
+                <User size={30} color="black" />
+              </div> */}
+            </div>
+          </div>
         </div>
 
         {/* Content Area (Overlapping card + tabs + list) */}
-        <div className="p-4 -mt-24 z-10 relative">
+        <div className="p-6 -mt-24 z-10 relative">
           {/* Overlapping Card (SS1 & SS3) */}
-          <Card className="rounded-2xl shadow-lg border-0">
-            <div className="text-center p-4">
+          <Card className="rounded-2xl! border-0">
+            <div className="text-center p-2">
               {hasData ? (
-                // --- Data State (SS3) ---
                 <>
-                  <p className="text-base text-gray-500 mb-1">Your Networth</p>
+                  {/* [GEMINI] Using dynamic content */}
+                  <p className="text-base text-gray-500 mb-1">
+                    {dynamicCardContent.label}
+                  </p>
                   <Statistic
-                    value={profileData.netWorth}
+                    value={dynamicCardContent.value}
                     prefix="₹"
                     valueStyle={{
                       fontSize: "2.5rem",
@@ -213,13 +288,16 @@ const NetworthCalculator = () => {
                     className="mb-1"
                   />
                   <p className="text-sm text-gray-400">
-                    Total Assets - Total Liabilities
+                    {dynamicCardContent.description}
                   </p>
                 </>
               ) : (
-                // --- Empty State (SS1) ---
                 <>
-                  <p className="text-base text-gray-700 mb-4">Your Networth</p>
+                  {/* Title Placeholder */}
+                  <p className="text-base text-gray-700 mb-4">
+                    {typeMap[selectedType].label}
+                  </p>
+
                   <Button
                     type="primary"
                     size="large"
@@ -229,10 +307,9 @@ const NetworthCalculator = () => {
                   >
                     Add Record
                   </Button>
+
                   <p className="text-sm text-gray-400 mt-4">
-                    In order to calculate your total networth,
-                    <br />
-                    add your first asset or liability.
+                    Add your first {selectedType} to see the total.
                   </p>
                 </>
               )}
@@ -272,27 +349,27 @@ const NetworthCalculator = () => {
 
           {/* --- List Area (SS3) --- */}
           {hasData ? (
-            <div className="bg-white rounded-2xl shadow-lg p-4">
+            <div className="bg-white rounded-2xl  p-3">
               {filteredValues.length > 0 ? (
                 <ul className="divide-y divide-gray-100">
                   {filteredValues.map((item) => (
                     <li
                       key={item._id}
-                      className="flex justify-between items-center py-4"
+                      className="flex justify-between items-center py-2"
                     >
-                      <span className="text-base text-gray-800">
+                      <span className="text-base font-medium! text-black">
                         {item.name}
                       </span>
                       <div className="flex items-center gap-3">
-                        <span className="text-base font-medium text-gray-900">
+                        <span className="text-base font-semibold! text-black">
                           {formatCurrency(item.value)}
                         </span>
                         <Button
                           type="text"
                           shape="circle"
-                          icon={<Edit2 size={20} className="text-gray-400" />}
+                          icon={<Edit2 size={20} color="black" />}
                           // Add edit handler later
-                          // onClick={() => handleEdit(item)}
+                          onClick={() => handleEditDrawerOpen(item?._id)}
                         />
                       </div>
                     </li>
@@ -331,8 +408,12 @@ const NetworthCalculator = () => {
       <AddRecordDrawer
         open={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        // [GEMINI] Updated onRecordAdded to call the new local function
-        onRecordAdded={handleAddRecordLocally}
+      />
+      <EditRecordDrawer
+        finProfileValues={profileData?.finProfileValues}
+        editItemId={ListId}
+        open={editDrawerOpen}
+        onClose={() => setEditDrawerOpen(false)}
       />
     </div>
   );
