@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Button, message, Drawer, Form, Input, InputNumber, Spin } from "antd";
 
-import { CloseCircle } from "iconsax-react";
+import { CloseCircle, Trash } from "iconsax-react";
 import clientApi from "@/app/helpers/ClientApi";
 import getButtonText from "@/app/helpers/getButtonText";
 
@@ -93,90 +93,112 @@ export default function EditRecordDrawer({
 
   return (
     <Drawer
-      title="Edit Record" // [GEMINI] Changed title
+      title={
+        <div className="flex items-center justify-between w-full">
+          {/* Left Title */}
+          <span className="text-lg font-semibold">Edit Record</span>
+
+          {/* Right Delete Icon */}
+          <CloseCircle
+            size={24}
+            color="black"
+            className="text-red-500 cursor-pointer"
+            onClick={onClose}
+          />
+        </div>
+      }
       placement="bottom"
       onClose={handleClose}
       open={open}
       height="60%"
-      className="rounded-t-2xl"
-      closeIcon={<CloseCircle size={24} />}
+      className="edit-record-drawer rounded-t-2xl"
+      closeIcon={false}
       destroyOnClose // [GEMINI] Ensure form resets when closed
     >
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={handleUpdateRecord}
-        initialValues={{
-          category: itemToEdit?.type,
-          name: itemToEdit?.name,
-          value: itemToEdit?.value,
-        }}
-      >
-        <Form.Item label="Select category" name="category">
-          {/* [GEMINI] Using custom mapped Buttons for tabs */}
-          <div className="flex flex-wrap gap-2">
-            {TAB_OPTIONS.map((tab) => {
-              const isActive = selectedCategory === tab.value;
-              return (
-                <Button
-                  key={tab.value}
-                  type={isActive ? "primary" : "default"}
-                  className={`rounded-full border font-medium ${
-                    isActive
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-white text-blue-600 border-blue-600"
-                  }`}
-                  onClick={() => setSelectedCategory(tab.value)}
-                >
-                  {tab.label}
-                </Button>
-              );
-            })}
-          </div>
-        </Form.Item>
-
-        <Form.Item
-          label="Name"
-          name="name"
-          rules={[{ required: true, message: "Please enter a name" }]}
+      <div className="relative">
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={handleUpdateRecord}
+          initialValues={{
+            category: itemToEdit?.type,
+            name: itemToEdit?.name,
+            value: itemToEdit?.value,
+          }}
         >
-          <Input
-            size="large"
-            placeholder="e.g., Savings Account, Car Loan"
-            className="rounded-lg"
-          />
-        </Form.Item>
+          <Form.Item label="Select category" name="category">
+            {/* [GEMINI] Using custom mapped Buttons for tabs */}
+            <div className="flex flex-wrap gap-2">
+              {TAB_OPTIONS.map((tab) => {
+                const isActive = selectedCategory === tab.value;
+                return (
+                  <Button
+                    key={tab.value}
+                    type={isActive ? "primary" : "default"}
+                    className={`rounded-lg! py-4! border font-medium ${
+                      isActive
+                        ? "bg-[#324cea]! text-white"
+                        : "bg-white text-[#324cea]! "
+                    }`}
+                    onClick={() => setSelectedCategory(tab.value)}
+                  >
+                    {tab.label}
+                  </Button>
+                );
+              })}
+            </div>
+          </Form.Item>
 
-        <Form.Item
-          label="Monetary Value"
-          name="value"
-          rules={[{ required: true, message: "Please enter a value" }]}
-        >
-          <InputNumber
-            size="large"
-            placeholder="e.g., Rs. 1000"
-            className="w-full rounded-lg"
-            prefix="₹"
-            formatter={(value) =>
-              `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-            }
-            parser={(value) => value.replace(/\₹\s?|(,*)/g, "")}
-          />
-        </Form.Item>
-
-        <Form.Item className="mt-6">
-          <Button
-            type="primary"
-            htmlType="submit"
-            size="large"
-            block
-            loading={isLoading}
-            className="bg-blue-600 rounded-lg h-12"
+          <Form.Item
+            label={<span className="text-[#707175] font-medium">Name</span>}
+            name="name"
+            rules={[{ required: true, message: "Please enter a name" }]}
           >
-            {getButtonText(selectedCategory)}
-          </Button>
-        </Form.Item>
-      </Form>
+            <Input
+              size="large"
+              placeholder="e.g., Savings Account, Car Loan"
+              className="rounded-lg"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <span className="text-[#707175] font-medium">Monetary Value</span>
+            }
+            name="value"
+            rules={[{ required: true, message: "Please enter a value" }]}
+          >
+            <InputNumber
+              size="large"
+              type="Number"
+              style={{ width: "100%" }}
+              placeholder="e.g., Rs. 1000"
+              className="w-full rounded-lg"
+              prefix="₹"
+            />
+          </Form.Item>
+
+          <Form.Item className="mt-14!">
+            <Button
+              type="primary"
+              htmlType="submit"
+              size="large"
+              block
+              loading={isLoading}
+              className="bg-[#324cea]! rounded-lg h-12"
+            >
+              {getButtonText(selectedCategory)}
+            </Button>
+          </Form.Item>
+        </Form>
+        <Button
+          type="text"
+          size="large"
+          icon={<Trash size={22} color="red" />}
+          // onClick={handleDelete}
+          className="absolute! top-[-3]! right-0!  bg-red-50! text-red-500! rounded-lg!"
+        ></Button>
+      </div>
     </Drawer>
   );
 }

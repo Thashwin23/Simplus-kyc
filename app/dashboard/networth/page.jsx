@@ -221,15 +221,15 @@ const NetworthCalculator = () => {
     <div className="h-dvh flex flex-col bg-gray-100">
       {/* --- Sticky Header (Matches SS4) --- */}
       <div
-        className={`sticky top-0   z-20 w-full flex items-center justify-between py-2 px-4 transition-colors ${
+        className={`sticky top-0   z-20 w-full flex items-center justify-between pb-2 px-4 transition-colors ${
           isSticky ? "bg-white shadow-sm" : "bg-transparent text-white"
         }`}
       >
         <Button
           type="text"
-          icon={<ArrowLeft size="28" color="black" />}
+          icon={<ArrowLeft size="28" color="black" className=" mt-1!" />}
           onClick={() => router.back()}
-          className="bg-white! p-2! mt-4!"
+          className="bg-white! mt-6!"
         />
         <h1
           className={`text-lg font-medium transition-opacity ${
@@ -240,10 +240,10 @@ const NetworthCalculator = () => {
         </h1>
         <Button
           type="text"
-          icon={<ArrowCircleDown2 size="28" color="black" />}
+          icon={<ArrowCircleDown2 size="28" color="black" className=" mt-1!" />}
           className={`${
             isSticky ? "bg-gray-100" : "bg-white/20"
-          } bg-white! p-2! mt-4!`}
+          } bg-white!  mt-6!`}
         />
       </div>
 
@@ -338,9 +338,9 @@ const NetworthCalculator = () => {
                   key={tab.value}
                   type={isActive ? "primary" : "default"}
                   // [GEMINI] Applying exact styling from screenshot
-                  className={`rounded-xl! border font-medium px-4! py-3! h-auto ${
+                  className={`rounded-xl! border font-medium px-4! py-5! h-auto ${
                     isActive
-                      ? "bg-[#324CEA] text-white"
+                      ? "bg-[#324CEA]! text-white"
                       : "bg-white text-[#324CEA]! border-gray-300"
                   }`}
                   // [GEMINI] Disabled styling from SS1
@@ -348,7 +348,7 @@ const NetworthCalculator = () => {
                   onClick={() => setSelectedType(tab.value)}
                 >
                   {tab.label}{" "}
-                  <span className={isActive ? "text-white" : "text-[#324CEA]"}>
+                  <span className={isActive ? "text-white" : "text-[#324CEA]!"}>
                     {count}
                   </span>
                 </Button>
@@ -364,7 +364,7 @@ const NetworthCalculator = () => {
                   {filteredValues.map((item) => (
                     <li
                       key={item._id}
-                      className="flex justify-between items-center py-3"
+                      className="flex justify-between items-center py-2"
                     >
                       <span className="text-base font-medium! text-black">
                         {item.name}
@@ -409,7 +409,7 @@ const NetworthCalculator = () => {
           size="large"
           icon={<Add size={24} color="white" />}
           onClick={() => setIsDrawerOpen(true)}
-          className=" w-36! fixed bottom-10 left-68 z-10 py-4! px-2! bg-[#324CEA] rounded-xl h-14"
+          className=" w-36! fixed bottom-10 left-68 z-10 py-4! px-2! bg-[#324CEA]! rounded-xl h-14"
         >
           Add Record
         </Button>

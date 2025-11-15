@@ -55,3 +55,9 @@ body {
     border-radius: 3px;
   }
 }
+
+/* //releted to edit drawer */
+.edit-record-drawer .ant-drawer-body {
+  padding-top: 12px !important; /* or whatever value you want */
+  /* padding: 8px 16px;  <-- full control if needed */
+}

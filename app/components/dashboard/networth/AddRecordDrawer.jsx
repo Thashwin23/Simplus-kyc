@@ -67,13 +67,26 @@ const AddRecordDrawer = ({ open, onClose }) => {
 
   return (
     <Drawer
-      title="Add Record"
+      title={
+        <div className="flex items-center justify-between w-full">
+          {/* Left Title */}
+          <span className="text-lg font-semibold">Add Record</span>
+
+          {/* Right Delete Icon */}
+          <CloseCircle
+            size={24}
+            color="black"
+            className="text-red-500 cursor-pointer"
+            onClick={onClose}
+          />
+        </div>
+      }
       placement="bottom"
       onClose={handleClose}
       open={open}
       height="60%"
       className="rounded-t-2xl"
-      closeIcon={<CloseCircle size={24} />}
+      closeIcon={false}
     >
       <Form form={form} layout="vertical" onFinish={handleAddRecord}>
         <Form.Item label="Select category" name="category" initialValue="asset">
@@ -86,10 +99,10 @@ const AddRecordDrawer = ({ open, onClose }) => {
                   key={tab.value}
                   type={isActive ? "primary" : "default"}
                   // [GEMINI] Applying exact styling from screenshot
-                  className={`rounded-full border font-medium ${
+                  className={`rounded-lg! py-4! border font-medium ${
                     isActive
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-white text-blue-600 border-blue-600"
+                      ? "bg-[#324CEA]! text-white "
+                      : "bg-white text-[#324CEA]! "
                   }`}
                   onClick={() => setSelectedCategory(tab.value)}
                 >
@@ -101,7 +114,7 @@ const AddRecordDrawer = ({ open, onClose }) => {
         </Form.Item>
 
         <Form.Item
-          label="Name"
+          label={<span className="text-[#707175] font-medium">Name</span>}
           name="name"
           rules={[{ required: true, message: "Please enter a name" }]}
         >
@@ -113,30 +126,30 @@ const AddRecordDrawer = ({ open, onClose }) => {
         </Form.Item>
 
         <Form.Item
-          label="Monetary Value"
+          label={
+            <span className="text-[#707175] font-medium">Monetary Value</span>
+          }
           name="value"
           rules={[{ required: true, message: "Please enter a value" }]}
         >
           <InputNumber
             size="large"
+            type="Number"
+            style={{ width: "100%" }}
             placeholder="e.g., Rs. 1000"
-            className="w-full rounded-lg"
+            className="rounded-lg"
             prefix="₹"
-            formatter={(value) =>
-              `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-            }
-            parser={(value) => value.replace(/\₹\s?|(,*)/g, "")}
           />
         </Form.Item>
 
-        <Form.Item className="mt-6">
+        <Form.Item className="mt-14!">
           <Button
             type="primary"
             htmlType="submit"
             size="large"
             block
             loading={isLoading}
-            className="bg-blue-600 rounded-lg h-12"
+            className="bg-[#324CEA]! rounded-lg h-12"
           >
             {getButtonText(selectedCategory)}
           </Button>
