@@ -216,7 +216,14 @@ export default function EditRecordDrawer({
           <Popconfirm
             title="Are you sure you want to delete this?"
             description="This action cannot be undone."
-            okText="Yes, Delete"
+            okButtonProps={{
+              style: {
+                backgroundColor: "#324CEA", // change YES button background
+                // borderColor: "#324CEA",
+                color: "white",
+              },
+            }}
+            okText="Yes"
             cancelText="Cancel"
             onConfirm={() => handleDelete(editItemId)} // ← your delete function here
           >
