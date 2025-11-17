@@ -66,7 +66,7 @@ export default function EditRecordDrawer({
       value: values.value,
     };
     try {
-      await clientApi.post(`/financial-profile/items/${editItemId}`, payload);
+      await clientApi.put(`/financial-profile/items/${editItemId}`, payload);
       handleClose();
       fetchFinancialData(false);
       handleClose();
