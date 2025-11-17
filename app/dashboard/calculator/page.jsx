@@ -1,0 +1,424 @@
+"use client";
+import { Button, Card, Spin, Statistic } from "antd";
+import { Suspense, useEffect, useMemo, useState } from "react";
+
+import AddRecordDrawer from "@/app/components/dashboard/calculator/AddRecordDrawer";
+import EditRecordDrawer from "@/app/components/dashboard/calculator/EditRecordDrawer";
+import clientApi from "@/app/helpers/ClientApi";
+import { Add, ArrowLeft, Edit2 } from "iconsax-react";
+import { useRouter, useSearchParams } from "next/navigation";
+
+const TAB_OPTIONS = [
+  { label: "Assets", value: "asset" },
+  { label: "Liabilities", value: "liability" },
+  { label: "Expenses", value: "monthly expense" },
+  { label: "Monthly Income", value: "monthly income" },
+];
+
+const NetworthCalculator = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [profileData, setProfileData] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedType, setSelectedType] = useState("");
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [editDrawerOpen, setEditDrawerOpen] = useState(false);
+  const [ListId, setListId] = useState("");
+  const [isSticky, setIsSticky] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  // [GEMINI] --- ALL HOOKS MOVED TO TOP (BEFORE EARLY RETURN) ---
+
+  //fetch financial data
+
+  const fetchFinancialData = async (showLoader = true) => {
+    if (showLoader) setIsLoading(true);
+
+    try {
+      const response = await clientApi.get("/financial-profile");
+      const data = response.data;
+      setProfileData(data);
+    } catch (error) {
+      console.error("Error fetching financial data:", error);
+    } finally {
+      if (showLoader) setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchFinancialData(true);
+  }, []);
+
+  useEffect(() => {
+    const typeParam = searchParams.get("type");
+    if (typeParam) {
+      setSelectedType(typeParam);
+    } else {
+      setSelectedType("asset"); // Default to asset if no param
+    }
+  }, [searchParams]);
+
+  // Sticky header logic
+  useEffect(() => {
+    if (!isLoading) {
+      const mainContent = document.getElementById("main-content");
+      if (!mainContent) return;
+
+      const handleScroll = () => {
+        const scrollTop = mainContent.scrollTop;
+        setIsSticky(scrollTop > 10);
+      };
+
+      mainContent.addEventListener("scroll", handleScroll);
+      return () => mainContent.removeEventListener("scroll", handleScroll);
+    }
+  }, [isLoading]);
+
+  // Effect to check screen size for drawer placement
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 768); // 768px is Tailwind's 'md' breakpoint
+    };
+
+    handleResize(); // Set initial value on mount
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Memoized values to calculate counts and filtered list
+  const { filteredValues, counts, hasData } = useMemo(() => {
+    const values = profileData?.finProfileValues || [];
+    const counts = {
+      asset: 0,
+      liability: 0,
+      "monthly income": 0,
+      "monthly expense": 0,
+    };
+    values.forEach((item) => {
+      if (counts.hasOwnProperty(item.type)) {
+        counts[item.type]++;
+      }
+    });
+    const filtered = values.filter((item) => item.type === selectedType);
+    const hasData = values.length > 0;
+    return { filteredValues: filtered, counts, hasData };
+  }, [profileData, selectedType]);
+
+  // Memoized dynamic content for the main card
+  const dynamicCardContent = useMemo(() => {
+    if (!profileData) {
+      return {
+        label: "Your Networth",
+        value: 0,
+        description: "Total Assets - Total Liabilities",
+      };
+    }
+    switch (selectedType) {
+      case "asset":
+        return {
+          label: "Total Assets",
+          value: profileData.totalAssets,
+          description: "All your assets",
+        };
+      case "liability":
+        return {
+          label: "Total Liabilities",
+          value: profileData.totalLiabilities,
+          description: "All your liabilities",
+        };
+      case "monthly income":
+        return {
+          label: "Total Monthly Income",
+          value: profileData.totalMonthlyIncome,
+          description: "Your total monthly earnings",
+        };
+      case "monthly expense":
+        return {
+          label: "Total Monthly Expenses",
+          value: profileData.totalMonthlyExpenses,
+          description: "Your total monthly spending",
+        };
+      default:
+        return {
+          label: "Your Networth",
+          value: profileData.netWorth,
+          description: "Total Assets - Total Liabilities",
+        };
+    }
+  }, [profileData, selectedType]);
+
+  // [GEMINI] --- END OF HOOKS ---
+
+  // Early return for loading state (NOW SAFE)
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-gray-50">
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  // --- Helper Functions ---
+
+  const formatCurrency = (value) => {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(value || 0);
+  };
+
+  const handleEditDrawerOpen = (id) => {
+    setEditDrawerOpen(true);
+    setListId(id);
+  };
+
+  // --- Render ---
+
+  return (
+    <div className="h-dvh flex flex-col bg-gray-100">
+      {/* --- Sticky/Static Header --- */}
+      <div
+        className={`
+    w-full z-30 transition-colors
+    ${isSticky ? "sticky top-0 bg-white shadow-sm" : "bg-transparent"} 
+  `}
+      >
+        <div
+          className={`
+      ${isDesktop ? "mx-auto pr-6 pl-6" : "mx-auto px-6"}
+      max-w-6xl mx-auto pt-5 pb-4  flex items-center justify-between
+    `}
+        >
+          {/* LEFT ICON */}
+          <Button
+            type="primary"
+            icon={<ArrowLeft size={28} color="black" className="mt-1!" />}
+            onClick={() => router.back()}
+            className="bg-white! rounded-xl! w-9! h-9!"
+          />
+          {/* TITLE (same behavior for both mobile + desktop) */}
+          <h1
+            className={`
+      text-base font-bold transition-opacity
+      ${isSticky ? "opacity-100 text-black" : "opacity-0"}
+    `}
+          >
+            {dynamicCardContent.label}
+          </h1>
+          {/* RIGHT ICON */}
+          {hasData && (
+            <Button
+              type="primary"
+              icon={<img src="/assets/download.svg" className="w-7 h-7" />}
+              className="bg-white! rounded-xl! w-9! h-9!"
+            />
+          )}
+        </div>
+      </div>
+
+      {/* --- Main Scrolling Content --- */}
+      <main id="main-content" className="flex-1 overflow-y-auto -mt-20">
+        {/* Blue Header Section */}
+        <div className="relative rounded-b-3xl text-white p-14 pb-34 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-[#111B22] to-[#2437b4]" />
+          <div className="absolute inset-0 flex justify-end items-start z-0">
+            <img
+              src="/assets/LOGO_B.png"
+              alt="logo"
+              className="object-contain w-[55%] h-auto opacity-90 translate-y-[-55px] translate-x-[10px] md:w-[30%] md:translate-y-[-90px] md:translate-x-[20px]"
+              onError={(e) => (e.target.style.display = "none")}
+            />
+          </div>
+        </div>
+
+        {/* Content Area (Overlapping card + tabs + list) */}
+        <div className="p-6 -mt-24 z-10 relative md:max-w-6xl md:mx-auto">
+          {/* Overlapping Card (SS1 & SS3) */}
+          <Card className="rounded-2xl! border-0">
+            <div className="text-center p-2">
+              {hasData ? (
+                <>
+                  <p className="text-base text-[#32323E] font-bold mb-1">
+                    {dynamicCardContent.label}
+                  </p>
+                  <Statistic
+                    value={dynamicCardContent.value}
+                    prefix="₹"
+                    valueStyle={{
+                      fontSize: "2.4rem",
+                      fontWeight: 700,
+                      color: "#1f2937",
+                    }}
+                    className="mb-1"
+                  />
+                  <p className="text-sm font-medium text-[#707175]">
+                    {dynamicCardContent.description}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-base font-bold text-gray-700 mb-4 capitalize">
+                    Total {selectedType}
+                  </p>
+                  <button
+                    onClick={() => setIsDrawerOpen(true)}
+                    className={`flex items-center gap-2 px-4 h-12 rounded-2xl text-lg font-semibold border border-dashed border-[#324CEA] text-[#324CEA] ${
+                      isDesktop ? "mx-auto" : "ml-20!"
+                    }`}
+                  >
+                    <Add size={28} color="#324CEA" />
+                    Add Record
+                  </button>
+                  <p className="text-sm font-medium text-gray-400 mt-4">
+                    In order to calculate your total networth, add your first{" "}
+                    {selectedType}.
+                  </p>
+                </>
+              )}
+            </div>
+          </Card>
+
+          {/* --- Tab Filters (SS1 & SS3) --- */}
+          <div className="flex justify-between items-center">
+            <div className="flex flex-wrap gap-2 my-6">
+              {TAB_OPTIONS.map((tab) => {
+                const isActive = selectedType === tab.value;
+                const count = counts[tab.value] || 0;
+                let buttonClass = "";
+                let spanClass = "";
+
+                if (!hasData) {
+                  buttonClass = isActive
+                    ? "bg-[#A4A4A4]! text-white! "
+                    : "bg-[#f4f4f4]! text-[#A4A4A4]! border-gray-300";
+                  spanClass = isActive ? "text-white/70" : "text-gray-400";
+                } else {
+                  buttonClass = isActive
+                    ? "bg-[#324CEA]! text-white!"
+                    : "bg-white text-[#324CEA]! border-gray-300";
+                  spanClass = isActive ? "text-white" : "text-[#324CEA]";
+                }
+
+                return (
+                  <Button
+                    key={tab.value}
+                    type="default"
+                    className={`rounded-xl! text-base! border font-semibold! px-4! py-5! h-auto ${buttonClass}`}
+                    disabled={!hasData}
+                    onClick={() => setSelectedType(tab.value)}
+                  >
+                    {tab.label}{" "}
+                    <span className={`${spanClass} text-sm`}>{count}</span>
+                  </Button>
+                );
+              })}
+            </div>
+            {hasData && isDesktop && (
+              <Button
+                type="primary"
+                size="large"
+                icon={<Add size={24} color="white" />}
+                onClick={() => setIsDrawerOpen(true)}
+                className="w-36!  z-10 py-4! px-2! bg-[#324CEA]! rounded-xl h-14"
+              >
+                Add Record
+              </Button>
+            )}
+          </div>
+
+          {/* --- List Area (SS3) --- */}
+          {hasData ? (
+            <div className="bg-white rounded-2xl p-4">
+              {filteredValues.length > 0 ? (
+                <ul className="divide-y divide-gray-200">
+                  {filteredValues.map((item) => (
+                    <li
+                      key={item._id}
+                      className="flex justify-between items-center py-3"
+                    >
+                      <span className="text-base font-medium! text-black">
+                        {item.name}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-base font-semibold! text-black">
+                          {formatCurrency(item.value)}
+                        </span>
+                        <Button
+                          type="text"
+                          shape="circle"
+                          icon={<Edit2 size={20} color="black" />}
+                          onClick={() => handleEditDrawerOpen(item?._id)}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-center text-gray-500 py-10">
+                  No records found for this category.
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="text-center font-medium text-[#707175] mt-25">
+              Your current {selectedType}s will appear here
+              <br />
+              once you add an entry.
+            </p>
+          )}
+        </div>
+      </main>
+
+      {/* --- Floating Add Button (SS3) --- */}
+      {hasData && !isDesktop && (
+        <Button
+          type="primary"
+          size="large"
+          icon={<Add size={28} color="white" />}
+          onClick={() => setIsDrawerOpen(true)}
+          className="w-38! text-base! fixed bottom-8 left-65 z-10 bg-[#324CEA]! rounded-xl! h-14!"
+        >
+          Add Record
+        </Button>
+      )}
+      {/* --- Drawer --- */}
+      <AddRecordDrawer
+        open={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        // [GEMINI] Pass placement prop
+        placement={isDesktop ? "right" : "bottom"}
+        isDesktop={isDesktop}
+        fetchFinancialData={fetchFinancialData}
+      />
+      <EditRecordDrawer
+        finProfileValues={profileData?.finProfileValues}
+        editItemId={ListId}
+        open={editDrawerOpen}
+        onClose={() => setEditDrawerOpen(false)}
+        // [GEMINI] Pass placement prop
+        placement={isDesktop ? "right" : "bottom"}
+        isDesktop={isDesktop}
+        fetchFinancialData={fetchFinancialData}
+      />
+    </div>
+  );
+};
+
+// [GEMINI] --- Main Page Export ---
+// Wrap the component in Suspense to support useSearchParams
+export default function NetworthPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-dvh flex-col bg-gray-100 items-center justify-center">
+          <Spin size="large" />
+        </div>
+      }
+    >
+      <NetworthCalculator />
+    </Suspense>
+  );
+}

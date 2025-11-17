@@ -1,6 +1,8 @@
 "use client";
 // [GEMINI] Removed Tabs, ConfigProvider. Added Suspense, useSearchParams, Form, Input, InputNumber
 import clientApi from "@/app/helpers/ClientApi";
+import { handleApiError } from "@/app/helpers/ErrorHandling";
+import clearCachesByServerAction from "@/app/helpers/RefreshPage";
 import { Button, Drawer, Form, Input, InputNumber, message } from "antd";
 import { CloseCircle } from "iconsax-react";
 import { useEffect, useState } from "react";
@@ -20,10 +22,21 @@ const getButtonText = (category) => {
   }
 };
 
-const AddRecordDrawer = ({ open, onClose }) => {
+const AddRecordDrawer = ({
+  open,
+  onClose,
+  placement,
+  isDesktop,
+  fetchFinancialData,
+}) => {
   const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("asset");
+
+  const nameValue = Form.useWatch("name", form);
+  const amountValue = Form.useWatch("value", form);
+
+  const isFormValid = !!nameValue && !!amountValue && !!selectedCategory;
 
   const handleAddRecord = async (values) => {
     setIsLoading(true);
@@ -34,12 +47,11 @@ const AddRecordDrawer = ({ open, onClose }) => {
     };
     console.log(payload, "payload");
     try {
-      await clientApi.post("/financial-profile/add", payload);
-      message.success(`Record added successfully!`);
+      await clientApi.post("/financial-profile/items", payload);
       handleClose();
+      fetchFinancialData(false);
     } catch (error) {
-      console.error("Failed to add record:", error);
-      message.error(error.message || "Failed to add record.");
+      handleApiError(error);
     } finally {
       setIsLoading(false);
     }
@@ -48,8 +60,8 @@ const AddRecordDrawer = ({ open, onClose }) => {
   const TAB_OPTIONS = [
     { label: "Assets", value: "asset" },
     { label: "Liabilities", value: "liability" },
-    { label: "Monthly Income", value: "monthly income" },
     { label: "Expenses", value: "monthly expense" },
+    { label: "Monthly Income", value: "monthly income" },
   ];
 
   const handleClose = () => {
@@ -81,15 +93,23 @@ const AddRecordDrawer = ({ open, onClose }) => {
           />
         </div>
       }
-      placement="bottom"
+      placement={placement}
       onClose={handleClose}
       open={open}
-      height="60%"
+      height="70%"
       className="rounded-t-2xl"
       closeIcon={false}
     >
       <Form form={form} layout="vertical" onFinish={handleAddRecord}>
-        <Form.Item label="Select category" name="category" initialValue="asset">
+        <Form.Item
+          label={
+            <span className="text-[#32323E] text-base font-medium">
+              Select Category
+            </span>
+          }
+          name="category"
+          initialValue="asset"
+        >
           {/* [GEMINI] Using custom mapped Buttons for tabs */}
           <div className="flex flex-wrap gap-2">
             {TAB_OPTIONS.map((tab) => {
@@ -99,7 +119,7 @@ const AddRecordDrawer = ({ open, onClose }) => {
                   key={tab.value}
                   type={isActive ? "primary" : "default"}
                   // [GEMINI] Applying exact styling from screenshot
-                  className={`rounded-lg! py-4! border font-medium ${
+                  className={`rounded-lg! text-base! py-5! border font-medium! ${
                     isActive
                       ? "bg-[#324CEA]! text-white "
                       : "bg-white text-[#324CEA]! "
@@ -121,7 +141,7 @@ const AddRecordDrawer = ({ open, onClose }) => {
           <Input
             size="large"
             placeholder="e.g., Savings Account, Car Loan"
-            className="rounded-lg"
+            className="rounded-lg! h-12!"
           />
         </Form.Item>
 
@@ -137,19 +157,27 @@ const AddRecordDrawer = ({ open, onClose }) => {
             type="Number"
             style={{ width: "100%" }}
             placeholder="e.g., Rs. 1000"
-            className="rounded-lg"
+            className="rounded-lg! h-12!"
             prefix="₹"
           />
         </Form.Item>
 
-        <Form.Item className="mt-14!">
+        <Form.Item className={isDesktop ? "mt-50!" : "mt-14!"}>
           <Button
             type="primary"
             htmlType="submit"
             size="large"
             block
             loading={isLoading}
-            className="bg-[#324CEA]! rounded-lg h-12"
+            disabled={!isFormValid}
+            className={`
+    rounded-xl! h-14! transition-all duration-200
+    ${
+      isFormValid
+        ? "bg-[#324CEA]! cursor-pointer"
+        : "bg-gray-300 cursor-not-allowed text-white"
+    }
+  `}
           >
             {getButtonText(selectedCategory)}
           </Button>

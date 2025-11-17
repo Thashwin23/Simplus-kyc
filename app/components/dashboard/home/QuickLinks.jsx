@@ -9,14 +9,14 @@ const QuickLinks = () => {
     {
       title: "Assets",
       description: "See how much of your income you actually keep every month.",
-      href: "/dashboard/networth?type=asset",
+      href: "/dashboard/calculator?type=asset",
       bgColor: "bg-green-100",
       textColor: "text-green-800",
     },
     {
       title: "Liabilities",
       description: "Calculate your real financial snapshot.",
-      href: "/dashboard/networth?type=liability",
+      href: "/dashboard/calculator?type=liability",
       bgColor: "bg-purple-100",
       textColor: "text-purple-800",
     },
@@ -24,7 +24,7 @@ const QuickLinks = () => {
       title: "Monthly Income",
       description:
         "Break down your income and expenses to spot where money moves.",
-      href: "/dashboard/networth?type=monthly income",
+      href: "/dashboard/calculator?type=monthly income",
       bgColor: "bg-blue-100",
       textColor: "text-blue-800",
     },
@@ -32,7 +32,7 @@ const QuickLinks = () => {
       title: "Monthly Expenses",
       description:
         "Placeholder for future tools or upcoming financial insights.",
-      href: "/dashboard/networth?type=monthly expense",
+      href: "/dashboard/calculator?type=monthly expense",
       bgColor: "bg-yellow-100",
       textColor: "text-yellow-800",
     },
