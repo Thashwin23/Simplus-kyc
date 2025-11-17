@@ -105,6 +105,7 @@ export default function EditRecordDrawer({
 
           <CloseCircle
             size={24}
+            variant="Bold"
             color="black"
             className="text-red-500 cursor-pointer"
             onClick={onClose}
@@ -115,7 +116,9 @@ export default function EditRecordDrawer({
       onClose={handleClose}
       open={open}
       height="70%"
-      className="edit-record-drawer rounded-t-2xl relative"
+      className={`edit-record-drawer relative ${
+        isDesktop ? "" : "rounded-t-2xl"
+      } `}
       closeIcon={false}
       destroyOnClose
     >

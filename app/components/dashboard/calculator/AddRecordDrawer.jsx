@@ -87,6 +87,7 @@ const AddRecordDrawer = ({
           {/* Right Delete Icon */}
           <CloseCircle
             size={24}
+            variant="Bold"
             color="black"
             className="text-red-500 cursor-pointer"
             onClick={onClose}
@@ -97,7 +98,7 @@ const AddRecordDrawer = ({
       onClose={handleClose}
       open={open}
       height="70%"
-      className="rounded-t-2xl"
+      className={` ${isDesktop ? "" : "rounded-t-2xl"} `}
       closeIcon={false}
     >
       <Form form={form} layout="vertical" onFinish={handleAddRecord}>
