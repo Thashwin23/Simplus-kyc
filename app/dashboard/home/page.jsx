@@ -15,10 +15,10 @@ export default function DashboardPage() {
 
         {/* Main Content Area (scrollable) */}
         {/* Using negative margin to pull the content up over the header */}
-        <main className="flex-1 gap-2 overflow-y-auto p-5 -mt-24 space-y-4">
-          <YourPortfolio />
+        <main className="flex-1 gap-2 overflow-y-auto p-5  space-y-4">
+          {/* <YourPortfolio />
           <PortfolioPerformance />
-          <PortfolioAssetAllocation />
+          <PortfolioAssetAllocation /> */}
           <QuickLinks />
 
           {/* Spacer at the bottom to ensure all content can be seen */}
@@ -31,16 +31,16 @@ export default function DashboardPage() {
       <div className="hidden md:flex flex-col min-h-screen bg-gray-100 ">
         <DashboardHeader />
         {/* [GEMINI] Using same overlap and scroll as mobile */}
-        <main className="flex-1 overflow-y-auto p-8 -mt-24 space-y-6">
+        <main className="flex-1 overflow-y-auto p-8  space-y-6">
           {/* [GEMINI] Using a 2-column grid for the main content area */}
           {/* [GEMINI] This now correctly maps to the screenshot's grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mx-auto max-w-7xl">
+          <div className="grid grid-cols-1 lg:grid-cols-1 gap-6 mx-auto max-w-7xl">
             {/* Row 1 */}
-            <YourPortfolio />
-            <PortfolioAssetAllocation />
+            {/* <YourPortfolio />
+            <PortfolioAssetAllocation /> */}
 
             {/* Row 2 */}
-            <PortfolioPerformance />
+            {/* <PortfolioPerformance /> */}
             <QuickLinks />
           </div>
         </main>
