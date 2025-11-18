@@ -7,50 +7,50 @@ const QuickLinks = () => {
 
   const links = [
     {
-      title: "Assets",
-      description: "See how much of your income you actually keep every month.",
-      href: "/dashboard/calculator?type=asset",
+      title: "Net Worth",
+      description: "Get a complete picture of your overall financial health.",
+      href: "/dashboard/calculator?type=net-worth",
       bgColor: "bg-green-100",
       textColor: "text-green-800",
     },
     {
-      title: "Liabilities",
-      description: "Calculate your real financial snapshot.",
-      href: "/dashboard/calculator?type=liability",
-      bgColor: "bg-purple-100",
-      textColor: "text-purple-800",
-    },
-    {
-      title: "Monthly Income",
+      title: "Monthly Cash Flow",
       description:
-        "Break down your income and expenses to spot where money moves.",
-      href: "/dashboard/calculator?type=monthly income",
+        "Measure how much money comes in versus goes out every month.",
+      href: "/dashboard/calculator?type=monthly-cash-flow",
       bgColor: "bg-blue-100",
       textColor: "text-blue-800",
     },
     {
-      title: "Monthly Expenses",
+      title: "Monthly Expense Ratio",
       description:
-        "Placeholder for future tools or upcoming financial insights.",
-      href: "/dashboard/calculator?type=monthly expense",
+        "Understand what percentage of your income is spent monthly.",
+      href: "/dashboard/calculator?type=monthly-expense-ratio",
       bgColor: "bg-yellow-100",
       textColor: "text-yellow-800",
     },
     {
-      title: "Lorem Ipsums",
-      description:
-        "Placeholder for future tools or upcoming financial insights.",
-      href: "/fundss",
-      bgColor: "bg-yellow-100",
-      textColor: "text-yellow-800",
+      title: "Monthly Loans EMI Ratio",
+      description: "Check how much of your income goes toward loan repayments.",
+      href: "/dashboard/calculator?type=monthly-emi-ratio",
+      bgColor: "bg-purple-100",
+      textColor: "text-purple-800",
     },
     {
-      title: "Lorem Ipsumss",
+      title: "Monthly Savings Ratio",
       description:
-        "Placeholder for future tools or upcoming financial insights.",
-      href: "/fundsss",
-      bgColor: "bg-yellow-100",
-      textColor: "text-yellow-800",
+        "See how much of your income you are able to save every month.",
+      href: "/dashboard/calculator?type=monthly-savings-ratio",
+      bgColor: "bg-pink-100",
+      textColor: "text-pink-800",
+    },
+    {
+      title: "Monthly Investment Ratio",
+      description:
+        "Track how much of your monthly income you invest consistently.",
+      href: "/dashboard/calculator?type=monthly-investment-ratio",
+      bgColor: "bg-indigo-100",
+      textColor: "text-indigo-800",
     },
   ];
 

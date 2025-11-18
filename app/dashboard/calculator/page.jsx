@@ -11,13 +11,41 @@ import { useRouter, useSearchParams } from "next/navigation";
 const TAB_OPTIONS = [
   { label: "Assets", value: "asset" },
   { label: "Liabilities", value: "liability" },
-  { label: "Expenses", value: "monthly expense" },
+  { label: "Monthly Expenses", value: "monthly expense" },
   { label: "Monthly Income", value: "monthly income" },
 ];
+
+const formatCurrency = (value) => {
+  const number = Number(value || 0);
+
+  return number % 1 === 0
+    ? new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(number)
+    : new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(number);
+};
+
+const formatValue = (value, type) => {
+  if (type.includes("Ratio")) {
+    // Format as percentage with 2 decimal places
+    return `${(value || 0).toFixed(2)}%`;
+  }
+  // Format as currency
+  return formatCurrency(value);
+};
 
 const NetworthCalculator = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const urlQueryType = searchParams.get("type"); // [GEMINI] Get the type from the URL
 
   const [profileData, setProfileData] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -51,11 +79,18 @@ const NetworthCalculator = () => {
   }, []);
 
   useEffect(() => {
+    // [GEMINI] This sets the *tab* state
     const typeParam = searchParams.get("type");
-    if (typeParam) {
+    if (
+      typeParam === "asset" ||
+      typeParam === "liability" ||
+      typeParam === "monthly income" ||
+      typeParam === "monthly expense"
+    ) {
       setSelectedType(typeParam);
     } else {
-      setSelectedType("asset"); // Default to asset if no param
+      // Default to asset for 'net-worth', 'monthly-cash-flow', etc.
+      setSelectedType("asset");
     }
   }, [searchParams]);
 
@@ -108,45 +143,67 @@ const NetworthCalculator = () => {
   // Memoized dynamic content for the main card
   const dynamicCardContent = useMemo(() => {
     if (!profileData) {
-      return {
-        label: "Your Networth",
-        value: 0,
-        description: "Total Assets - Total Liabilities",
-      };
+      return { label: "Loading...", value: 0, description: "" };
     }
-    switch (selectedType) {
+    // [GEMINI] Use urlQueryType from searchParams
+    switch (urlQueryType) {
+      case "net-worth":
+        return {
+          label: "Your Networth",
+          value: profileData.netWorth,
+          description: "Total Assets - Total Liabilities",
+          type: "currency",
+        };
+      case "monthly-cash-flow":
+        return {
+          label: "Monthly Cash Flow",
+          value: profileData.monthlyCashFlow,
+          description: "Income - Expenses",
+          type: "currency",
+        };
+      case "monthly-expense-ratio":
+        return {
+          label: "Monthly Expense Ratio",
+          value: profileData.monthlyExpenseRatio,
+          description: "Expenses / Income",
+          type: "ratio", // [GEMINI] Custom type
+        };
+      // [GEMINI] Add placeholders for other links
+      case "monthly-emi-ratio":
+        return {
+          label: "Monthly EMI Ratio",
+          value: 0, // Placeholder
+          description: "EMI / Income",
+          type: "ratio",
+        };
+      case "monthly-savings-ratio":
+        return {
+          label: "Monthly Savings Ratio",
+          value: 0, // Placeholder
+          description: "Savings / Income",
+          type: "ratio",
+        };
+      case "monthly-investment-ratio":
+        return {
+          label: "Monthly Investment Ratio",
+          value: 0, // Placeholder
+          description: "Investments / Income",
+          type: "ratio",
+        };
+      // [GEMINI] Default to Networth if type is 'asset' or anything else
       case "asset":
-        return {
-          label: "Total Assets",
-          value: profileData.totalAssets,
-          description: "All your assets",
-        };
       case "liability":
-        return {
-          label: "Total Liabilities",
-          value: profileData.totalLiabilities,
-          description: "All your liabilities",
-        };
       case "monthly income":
-        return {
-          label: "Total Monthly Income",
-          value: profileData.totalMonthlyIncome,
-          description: "Your total monthly earnings",
-        };
       case "monthly expense":
-        return {
-          label: "Total Monthly Expenses",
-          value: profileData.totalMonthlyExpenses,
-          description: "Your total monthly spending",
-        };
       default:
         return {
           label: "Your Networth",
           value: profileData.netWorth,
           description: "Total Assets - Total Liabilities",
+          type: "currency",
         };
     }
-  }, [profileData, selectedType]);
+  }, [profileData, urlQueryType]);
 
   // [GEMINI] --- END OF HOOKS ---
 
@@ -160,15 +217,6 @@ const NetworthCalculator = () => {
   }
 
   // --- Helper Functions ---
-
-  const formatCurrency = (value) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value || 0);
-  };
 
   const handleEditDrawerOpen = (id) => {
     setEditDrawerOpen(true);
@@ -244,23 +292,24 @@ const NetworthCalculator = () => {
                   <p className="text-base text-[#32323E] font-bold mb-1">
                     {dynamicCardContent.label}
                   </p>
-                  <Statistic
-                    value={dynamicCardContent.value}
-                    prefix="₹"
-                    valueStyle={{
-                      fontSize: "2.4rem",
-                      fontWeight: 700,
-                      color: "#1f2937",
-                    }}
-                    className="mb-1"
-                  />
-                  <p className="text-sm font-medium text-[#707175]">
+                  {/* [GEMINI] Using formatValue helper */}
+                  <span
+                    className="text-4xl font-bold text-[#1f2937] mb-1"
+                    style={{ fontSize: "2.4rem", fontWeight: 700 }}
+                  >
+                    {formatValue(
+                      dynamicCardContent.value,
+                      dynamicCardContent.type
+                    )}
+                  </span>
+                  <p className="text-sm font-medium text-[#707175] mt-2">
                     {dynamicCardContent.description}
                   </p>
                 </>
               ) : (
                 <>
                   <p className="text-base font-bold text-gray-700 mb-4 capitalize">
+                    {/* [GEMINI] Changed this to show the selected tab */}
                     Total {selectedType}
                   </p>
                   <button
@@ -322,7 +371,7 @@ const NetworthCalculator = () => {
                 size="large"
                 icon={<Add size={24} color="white" />}
                 onClick={() => setIsDrawerOpen(true)}
-                className="w-36!  z-10 py-4! px-2! bg-[#324CEA]! rounded-xl h-14"
+                className="w-36!  z-10 py-4! px-2! bg-[#02BA5D]! rounded-xl h-14"
               >
                 Add Record
               </Button>
@@ -379,7 +428,7 @@ const NetworthCalculator = () => {
           size="large"
           icon={<Add size={28} color="white" />}
           onClick={() => setIsDrawerOpen(true)}
-          className="w-38! text-base! fixed bottom-8 left-65 z-10 bg-[#324CEA]! rounded-xl! h-14!"
+          className="w-38! text-base! fixed bottom-8 left-65 z-10 bg-[#02BA5D]! rounded-xl! h-14!"
         >
           Add Record
         </Button>
