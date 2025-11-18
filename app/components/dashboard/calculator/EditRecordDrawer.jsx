@@ -19,7 +19,7 @@ import { handleApiError } from "@/app/helpers/ErrorHandling";
 const TAB_OPTIONS = [
   { label: "Assets", value: "asset" },
   { label: "Liabilities", value: "liability" },
-  { label: "Expenses", value: "monthly expense" },
+  { label: "Monthly Expense", value: "monthly expense" },
   { label: "Monthly Income", value: "monthly income" },
 ];
 

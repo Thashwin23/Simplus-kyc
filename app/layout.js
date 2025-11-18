@@ -14,6 +14,9 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: "Simplus - Simple Investing",
   description: "Your simple path to smart investing.",
+  icons: {
+    icon: "/assets/logo.png", // your logo path
+  },
 };
 
 export default function RootLayout({ children }) {
