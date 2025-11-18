@@ -1,76 +1,86 @@
 "use client";
+import {
+  ArrowRight2,
+  CalendarTick,
+  CardCoin,
+  DollarCircle,
+  MoneyRecive,
+  MoneySend,
+  StatusUp,
+} from "iconsax-react";
 import { useRouter } from "next/navigation";
-import { ArrowRight2 } from "iconsax-react";
 
 const QuickLinks = () => {
   const router = useRouter();
 
   const links = [
     {
-      title: "Net Worth",
-      description: "Get a complete picture of your overall financial health.",
+      title: "Networth",
+      description: "See how much of your income you actually keep every month.",
       href: "/dashboard/calculator?type=net-worth",
-      bgColor: "bg-green-100",
-      textColor: "text-green-800",
+      icon: <DollarCircle size={88} color="#07BC55" variant="Linear" />,
     },
     {
-      title: "Monthly Cash Flow",
-      description:
-        "Measure how much money comes in versus goes out every month.",
+      title: "Monthly cashflow",
+      description: "Calculate your real financial snapshot.",
       href: "/dashboard/calculator?type=monthly-cash-flow",
-      bgColor: "bg-blue-100",
-      textColor: "text-blue-800",
+      icon: <CardCoin size={88} color="#1772D4" variant="Linear" />,
     },
     {
-      title: "Monthly Expense Ratio",
+      title: "Monthly expense ratio",
       description:
-        "Understand what percentage of your income is spent monthly.",
+        "Break down your income and expenses to spot where money moves.",
       href: "/dashboard/calculator?type=monthly-expense-ratio",
-      bgColor: "bg-yellow-100",
-      textColor: "text-yellow-800",
+      icon: <MoneySend size={88} color="#E77131" variant="Linear" />,
     },
     {
       title: "Monthly Loans EMI Ratio",
-      description: "Check how much of your income goes toward loan repayments.",
+      description:
+        "Placeholder for future tools or upcoming financial insights.",
       href: "/dashboard/calculator?type=monthly-emi-ratio",
-      bgColor: "bg-purple-100",
-      textColor: "text-purple-800",
+      icon: <CalendarTick size={88} color="#862EBE" variant="Linear" />,
     },
     {
       title: "Monthly Savings Ratio",
       description:
-        "See how much of your income you are able to save every month.",
+        "Placeholder for future tools or upcoming financial insights.",
       href: "/dashboard/calculator?type=monthly-savings-ratio",
-      bgColor: "bg-pink-100",
-      textColor: "text-pink-800",
+      icon: <MoneyRecive size={88} color="#02BA5D" variant="Linear" />,
     },
     {
-      title: "Monthly Investment Ratio",
+      title: "Monthly Investments Ratio",
       description:
-        "Track how much of your monthly income you invest consistently.",
+        "Placeholder for future tools or upcoming financial insights.",
       href: "/dashboard/calculator?type=monthly-investment-ratio",
-      bgColor: "bg-indigo-100",
-      textColor: "text-indigo-800",
+      icon: <StatusUp size={88} color="#1772D4" variant="Linear" />,
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-4 mt-6 lg:-my-3!">
+    <div className="grid grid-cols-1 md:grid-cols-3 sm gap-4 border- border-black rounded-3xl p-4">
       {links.map((link) => (
         <div
           key={link.title}
-          onClick={() => router.push(link.href)} // ✅ navigate with router
-          className={`rounded-2xl p-4 flex flex-col justify-start text-left space-y-2 cursor-pointer transition hover:shadow-md ${link.bgColor}`}
+          onClick={() => router.push(link.href)}
+          className="relative bg-[#EFF1FE] rounded-2xl p-5 cursor-pointer  hover:shadow-md transition-all overflow-hidden"
         >
-          <div className="flex justify-between items-start w-full">
+          {/* TOP ROW */}
+          <div className="flex justify-between items-start mb-2">
             <h3 className="text-lg font-semibold text-[#32323E]">
               {link.title}
             </h3>
-            <ArrowRight2 size={24} color="black" />
+            <ArrowRight2 size={22} color="#32323E" />
           </div>
-          <p className="text-sm font-semibold text-[#6A7878]">
+
+          {/* Description */}
+          <p className="text-sm font-medium text-[#6A7878] mt-1 mb-10 w-[80%]">
             {link.description}
           </p>
+
+          {/* LARGE ICON (BOTTOM-RIGHT) */}
+          <div className="absolute -bottom-2 -right-2 opacity-90 ">
+            {link.icon}
+          </div>
         </div>
       ))}
     </div>
