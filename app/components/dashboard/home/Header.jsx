@@ -21,7 +21,7 @@ const DashboardHeader = ({ userData }) => {
       </div>
 
       {/* Foreground content */}
-      <div className="relative flex justify-between items-center z-10 px-3 max-w-7xl mx-auto">
+      <div className="relative flex justify-between items-center z-10 lg:px-0 px-6  max-w-7xl mx-auto">
         <div className="mt-8">
           <h1 className="text-2xl font-semibold">
             {userData?.full_name || "Micheal Scott"}
