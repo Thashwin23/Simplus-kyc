@@ -62,7 +62,7 @@ const QuickLinks = () => {
         <div
           key={link.title}
           onClick={() => router.push(link.href)}
-          className="relative bg-[#EFF1FE] rounded-2xl p-5 cursor-pointer  hover:shadow-md transition-all overflow-hidden"
+          className="relative bg-[#EFF1FE] rounded-2xl p-5 cursor-pointer  transition-all overflow-hidden"
         >
           {/* TOP ROW */}
           <div className="flex justify-between items-start mb-2">

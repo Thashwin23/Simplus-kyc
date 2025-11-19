@@ -17,7 +17,7 @@ const DashboardHeader = () => {
       {/* Logo */}
       <div className="absolute inset-0 flex justify-end items-start">
         <img
-          src="/assets/LOGO_B.png"
+          src="/assets/LOGO_B.svg"
           alt="logo"
           className="object-contain w-[55%] h-auto opacity-90 -translate-y-[55px] translate-x-[10px] md:w-[30%] md:-translate-y-[90px] md:translate-x-[20px]"
           onError={(e) => (e.target.style.display = "none")}
@@ -35,7 +35,7 @@ const DashboardHeader = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 mt-6">
+        <div className="flex items-center gap-3 mt-10">
           <Popconfirm
             title="Logout"
             description="Are you sure you want to logout?"
@@ -51,11 +51,9 @@ const DashboardHeader = () => {
             placement="left"
             onConfirm={() => handleLogout(router)}
           >
-            <Tooltip title="Logout">
-              <div className="flex items-center justify-center w-12 h-12 bg-white rounded-2xl cursor-pointer transition-all duration-200">
-                <Logout size={30} color="black" />
-              </div>
-            </Tooltip>
+            <div className="flex font-semibold items-center justify-center w-12 h-12 bg-white rounded-2xl cursor-pointer transition-all duration-200">
+              <Logout size={32} color="#e62c07" />
+            </div>
           </Popconfirm>
         </div>
       </div>

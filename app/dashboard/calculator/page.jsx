@@ -277,7 +277,7 @@ const NetworthCalculator = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-[#111B22] to-[#2437b4]" />
           <div className="absolute inset-0 flex justify-end items-start z-0">
             <img
-              src="/assets/LOGO_B.png"
+              src="/assets/LOGO_B.svg"
               alt="logo"
               className="object-contain w-[55%] h-auto opacity-90 translate-y-[-55px] translate-x-[10px] md:w-[30%] md:translate-y-[-90px] md:translate-x-[20px]"
               onError={(e) => (e.target.style.display = "none")}
