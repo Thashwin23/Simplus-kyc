@@ -69,7 +69,6 @@ export default function PinLoginPage() {
   const router = useRouter();
 
   const verifyPin = (currentPin) => {
-    console.log("Verifying PIN:", currentPin);
     // ---
     // DUMMY VERIFICATION: Replace with your API call
     // ---

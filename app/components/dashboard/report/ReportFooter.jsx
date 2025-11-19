@@ -9,7 +9,6 @@ const ReportFooter = ({ isPreviewReady, startDate, endDate }) => {
     }
 
     message.loading({ content: "Downloading PDF...", key: "download" });
-    console.log("Downloading PDF for:", { start: startDate, end: endDate });
 
     setTimeout(() => {
       message.success({ content: "PDF Downloaded!", key: "download" });

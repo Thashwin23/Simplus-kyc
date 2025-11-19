@@ -15,6 +15,17 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
     }
   };
 
+  useEffect(() => {
+    const listener = (e) => {
+      if (e.key === "Enter") {
+        handleProceed(); // Phone submit
+      }
+    };
+
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, [phone]);
+
   const SimplusLogo = () => (
     <div className="flex items-center justify-center gap-2 mb-14 mt-2">
       <img

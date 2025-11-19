@@ -4,17 +4,14 @@ import PortfolioAssetAllocation from "@/app/components/dashboard/home/PortfolioA
 import PortfolioPerformance from "@/app/components/dashboard/home/PortFolioPerformance";
 import QuickLinks from "@/app/components/dashboard/home/QuickLinks";
 import YourPortfolio from "@/app/components/dashboard/home/YourPortfolio";
-import { useDashboardContext } from "@/app/context/context";
 
 export default function DashboardPage() {
-  const { userData } = useDashboardContext();
-
   return (
     <>
       {/* --- MOBILE LAYOUT --- */}
       <div className="flex flex-col h-full min-h-screen bg-gray-100 md:hidden border- border-red-900">
         {/* Header with blue gradient */}
-        <DashboardHeader userData={userData} />
+        <DashboardHeader />
 
         {/* Main Content Area (scrollable) */}
         {/* Using negative margin to pull the content up over the header */}

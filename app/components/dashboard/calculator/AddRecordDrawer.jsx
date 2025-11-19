@@ -45,7 +45,6 @@ const AddRecordDrawer = ({
       name: values.name,
       value: values.value,
     };
-    console.log(payload, "payload");
     try {
       await clientApi.post("/financial-profile/items", payload);
       handleClose();

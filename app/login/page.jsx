@@ -24,7 +24,6 @@ export default function PhoneLoginPage() {
 
   // API call for sending OTP
   const handleSendOtp = async (phone) => {
-    console.log("Sending OTP to:", phone);
     setIsLoading(true);
 
     try {
@@ -62,6 +61,7 @@ export default function PhoneLoginPage() {
       // [GEMINI] Using placeholder cookie setter
       const token = data.token;
       setUserData(data?.user);
+      // localStorage.setItem("userData", JSON.stringify(data.user));
       Cookies.set("token", token);
 
       router.push("/dashboard/home");

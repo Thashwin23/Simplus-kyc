@@ -29,6 +29,17 @@ const OtpInput = ({ onContinue, onBack, phoneNumber, isLoading }) => {
     }
   };
 
+  useEffect(() => {
+    const listener = (e) => {
+      if (e.key === "Enter") {
+        handleContinue(); // OTP submit
+      }
+    };
+
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, [otp]);
+
   //related to button placeholder
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
@@ -87,7 +98,7 @@ const OtpInput = ({ onContinue, onBack, phoneNumber, isLoading }) => {
         />
       </div>
 
-      <p className="text-sm text-center text-gray-500">
+      <div className="text-sm text-center text-gray-500">
         <div className="font-medium">Didn't get the Code? </div>
         <Button
           type="link"
@@ -98,7 +109,7 @@ const OtpInput = ({ onContinue, onBack, phoneNumber, isLoading }) => {
           Resend code{" "}
           {timer > 0 ? `(0:${timer.toString().padStart(2, "0")}s)` : ""}
         </Button>
-      </p>
+      </div>
       <div
         className={`transition-all duration-300 w-[90%] px-1 ${
           isKeyboardOpen
@@ -113,12 +124,11 @@ const OtpInput = ({ onContinue, onBack, phoneNumber, isLoading }) => {
           onClick={handleContinue}
           disabled={otp.length !== 6 || isLoading} // [GEMINI] Disable if loading
           loading={isLoading} // [GEMINI] Show loading spinner
-          className={`mt-6 text-white font-semibold 
-${
-  otp.length === 6
-    ? "bg-black! hover:bg-gray-800"
-    : "bg-[#C3C3C3]! text-[#EEEEEE]! cursor-not-allowed!"
-}`}
+          style={{
+            backgroundColor: otp?.length === 6 ? "black" : "#C3C3C3",
+            color: otp?.length === 6 ? "#fff" : "#EEEEEE",
+          }}
+          className="mt-16 bg-gray-300 text-gray-500 hover:bg-gray-400 py-2! text-lg!"
         >
           Continue
         </Button>

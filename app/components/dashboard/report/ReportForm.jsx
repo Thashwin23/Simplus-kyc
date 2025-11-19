@@ -22,7 +22,6 @@ const ReportForm = ({
 
     setIsLoading(true);
     setIsPreviewReady(false); // Reset preview on new generation
-    console.log("Generating report for:", { start: startDate, end: endDate });
 
     // Simulate API call
     setTimeout(() => {
