@@ -11,35 +11,37 @@ import { useRouter, useSearchParams } from "next/navigation";
 const TAB_OPTIONS = [
   { label: "Assets", value: "asset" },
   { label: "Liabilities", value: "liability" },
-  { label: "Monthly Expense", value: "monthly expense" },
+  { label: "Monthly Expenses", value: "monthly expense" },
   { label: "Monthly Income", value: "monthly income" },
 ];
 
 const formatCurrency = (value) => {
   const number = Number(value || 0);
 
-  return number % 1 === 0
-    ? new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }).format(number)
-    : new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(number);
+  // If decimal → return % instead of ₹
+  if (number % 1 !== 0) {
+    return `${number.toFixed(2)}%`;
+  }
+
+  // If whole number → format as ₹
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(number);
 };
 
 const formatValue = (value, type) => {
+  const number = Number(value || 0);
+
+  // 1️⃣ Ratio fields → always %
   if (type.includes("Ratio")) {
-    // Format as percentage with 2 decimal places
-    return `${(value || 0).toFixed(2)}%`;
+    return `${number.toFixed(2)}%`;
   }
-  // Format as currency
-  return formatCurrency(value);
+
+  // 2️⃣ For all other fields → use rule (decimal→%, integer→₹)
+  return formatCurrency(number);
 };
 
 const NetworthCalculator = () => {
@@ -158,36 +160,37 @@ const NetworthCalculator = () => {
         return {
           label: "Monthly Cash Flow",
           value: profileData.monthlyCashFlow,
-          description: "Income - Expenses",
+          description: "Total Income - Total Expenses",
           type: "currency",
         };
       case "monthly-expense-ratio":
         return {
           label: "Monthly Expense Ratio",
           value: profileData.monthlyExpenseRatio,
-          description: "Expenses / Income",
+          description:
+            "Total Monthly Expenses / Total Monthly Net Income * 100",
           type: "ratio", // [GEMINI] Custom type
         };
       // [GEMINI] Add placeholders for other links
       case "monthly-emi-ratio":
         return {
-          label: "Monthly EMI Ratio",
+          label: "Monthly Loans EMI Ratio",
           value: 0, // Placeholder
-          description: "EMI / Income",
+          description: "More than 50% is dangerous",
           type: "ratio",
         };
       case "monthly-savings-ratio":
         return {
           label: "Monthly Savings Ratio",
           value: 0, // Placeholder
-          description: "Savings / Income",
+          description: "Less than 25% is dangerous",
           type: "ratio",
         };
       case "monthly-investment-ratio":
         return {
           label: "Monthly Investment Ratio",
           value: 0, // Placeholder
-          description: "Investments / Income",
+          description: "Less than 25% is dangerous",
           type: "ratio",
         };
       // [GEMINI] Default to Networth if type is 'asset' or anything else

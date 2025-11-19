@@ -59,7 +59,7 @@ const AddRecordDrawer = ({
   const TAB_OPTIONS = [
     { label: "Assets", value: "asset" },
     { label: "Liabilities", value: "liability" },
-    { label: "Monthly Expense", value: "monthly expense" },
+    { label: "Monthly Expenses", value: "monthly expense" },
     { label: "Monthly Income", value: "monthly income" },
   ];
 
