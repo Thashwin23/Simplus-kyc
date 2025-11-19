@@ -1,10 +1,13 @@
 "use client";
 import { useDashboardContext } from "@/app/context/context";
-import { Button } from "antd";
-import { Profile, User } from "iconsax-react";
+import { Button, Popconfirm, Tooltip } from "antd";
+import { Logout, Profile, User } from "iconsax-react";
+import { handleLogout } from "@/app/helpers/logout";
+import { useRouter } from "next/navigation";
 
 const DashboardHeader = () => {
   const { userData } = useDashboardContext();
+  const router = useRouter();
 
   return (
     <div className="max-md:absolute max-md:h-48 fixed w-full top-0 h-56 left-0 rounded-b-3xl lg:rounded-b-none text-white pb-28 overflow-hidden">
@@ -33,9 +36,27 @@ const DashboardHeader = () => {
         </div>
 
         <div className="flex items-center gap-3 mt-6">
-          <div className="flex items-center justify-center w-12 h-12 bg-white rounded-xl hover:bg-white/30 cursor-pointer transition-all duration-200">
-            <User size={30} color="black" />
-          </div>
+          <Popconfirm
+            title="Logout"
+            description="Are you sure you want to logout?"
+            okText="Yes"
+            okButtonProps={{
+              style: {
+                backgroundColor: "#324CEA", // change YES button background
+                // borderColor: "#324CEA",
+                color: "white",
+              },
+            }}
+            cancelText="No"
+            placement="left"
+            onConfirm={() => handleLogout(router)}
+          >
+            <Tooltip title="Logout">
+              <div className="flex items-center justify-center w-12 h-12 bg-white rounded-2xl cursor-pointer transition-all duration-200">
+                <Logout size={30} color="black" />
+              </div>
+            </Tooltip>
+          </Popconfirm>
         </div>
       </div>
     </div>
