@@ -4,20 +4,26 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 const DashboardContext = createContext();
 
 export const DashboardProvider = ({ children }) => {
-  const [userData, setUserData] = useState(null);
+  const [fullName, setFullName] = useState("");
+  const [panNumber, setPanNumber] = useState("");
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("userData");
-    if (storedUser) {
-      setUserData(JSON.parse(storedUser));
-    }
+    const savedName = localStorage.getItem("full_name");
+    const savedPan = localStorage.getItem("pan_number");
+
+    if (savedName) setFullName(savedName);
+    if (savedPan) setPanNumber(savedPan);
   }, []);
+
+  console.log(fullName, panNumber, "context");
 
   return (
     <DashboardContext.Provider
       value={{
-        userData,
-        setUserData,
+        fullName,
+        panNumber,
+        setFullName,
+        setPanNumber,
       }}
     >
       {children}
