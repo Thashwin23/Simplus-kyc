@@ -6,7 +6,7 @@ import { handleLogout } from "@/app/helpers/logout";
 import { useRouter } from "next/navigation";
 
 const DashboardHeader = () => {
-  const { userData } = useDashboardContext();
+  const { fullName, panNumber } = useDashboardContext();
   const router = useRouter();
 
   return (
@@ -27,11 +27,9 @@ const DashboardHeader = () => {
       {/* Foreground content */}
       <div className="relative flex justify-between items-center z-10 lg:px-0 px-6  max-w-7xl mx-auto">
         <div className="mt-8">
-          <h1 className="text-2xl font-semibold">
-            {userData?.full_name || "Micheal Scott"}
-          </h1>
+          <h1 className="text-2xl font-semibold">{fullName || "--"}</h1>
           <p className="text-sm font-normal text-[#EBEBF0]">
-            {userData?.pan_number || "EDPJD93843"}
+            {panNumber || "--"}
           </p>
         </div>
 
