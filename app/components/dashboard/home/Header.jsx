@@ -10,7 +10,7 @@ const DashboardHeader = () => {
   const router = useRouter();
 
   return (
-    <div className="max-md:absolute max-md:h-48 fixed w-full top-0 h-56 left-0 rounded-b-3xl lg:rounded-b-none text-white pb-28 overflow-hidden">
+    <div className="absolute max-md:h-48 w-full top-0 h-56 left-0 rounded-b-3xl lg:rounded-b-none text-white pb-28 overflow-hidden">
       {/* Gradient background */}
       <div className="absolute inset-0 bg-gradient-to-r from-[#111B22] to-[#2437b4]" />
 
