@@ -6,8 +6,10 @@ import OtpInput from "../components/login/OTPInput";
 import PhoneNumberInput from "../components/login/PhoneNumberInput";
 import clientApi from "../helpers/ClientApi";
 import { handleApiError } from "../helpers/ErrorHandling";
+import { useDashboardContext } from "../context/context";
 
 export default function PhoneLoginPage() {
+  const { setFullName, setPanNumber } = useDashboardContext();
   const [step, setStep] = useState("phone"); // 'phone' or 'otp'
   const [phoneNumber, setPhoneNumber] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -58,6 +60,8 @@ export default function PhoneLoginPage() {
 
       // [GEMINI] Using placeholder cookie setter
       const token = data.token;
+      setFullName(data.user.full_name);
+      setPanNumber(data.user.pan_number);
       localStorage.setItem("full_name", data.user.full_name);
       localStorage.setItem("pan_number", data.user.pan_number);
       Cookies.set("token", token);
