@@ -21,9 +21,9 @@ export default function DashboardPage() {
           {/* <PortfolioAssetAllocation />  */}
 
           <div className="bg-white rounded-3xl p-1 mt-5 relative z-60">
-            <div className="text-[#32323E] font-bold text-lg mx-4 m-2 ">
-              Calculators
-            </div>
+            <h2 className="text-base font-extrabold font-stretch-50% text-[#32323E] mx-4 m-2 ">
+              CALCULATORS
+            </h2>
             <QuickLinks />
           </div>
 
@@ -48,9 +48,9 @@ export default function DashboardPage() {
             {/* Row 2 */}
             {/* <PortfolioPerformance /> */}
             <div className="bg-white rounded-4xl  p-2 relative z-60 ">
-              <div className="text-[#32323E] font-bold text-lg mx-4 m-2 ">
-                Calculators
-              </div>
+              <h2 className="text-base! font-extrabold  text-[#32323E] mx-4 m-2 ">
+                CALCULATORS
+              </h2>
               <QuickLinks />
             </div>
           </div>
