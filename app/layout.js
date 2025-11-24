@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { DashboardProvider } from "./context/context";
+import { Toaster } from "react-hot-toast";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,7 +17,7 @@ export const metadata = {
   title: "Simplus - Simple Investing",
   description: "Your simple path to smart investing.",
   icons: {
-    icon: "/assets/logoM.png", // your logo path
+    icon: "/assets/logoM.png",
   },
 };
 
@@ -26,7 +27,10 @@ export default function RootLayout({ children }) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <DashboardProvider> {children}</DashboardProvider>
+        <DashboardProvider>{children}</DashboardProvider>
+
+        {/* Needed for all toast notifications */}
+        <Toaster position="top-center" />
       </body>
     </html>
   );

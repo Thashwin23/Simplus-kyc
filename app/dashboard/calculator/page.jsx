@@ -153,14 +153,14 @@ const NetworthCalculator = () => {
         return {
           label: "Your Networth",
           value: profileData.netWorth,
-          description: "Total Assets - Total Liabilities",
+          description: "Total Current Assets - Total Current Liabilities",
           type: "currency",
         };
       case "monthly-cash-flow":
         return {
           label: "Monthly Cash Flow",
           value: profileData.monthlyCashFlow,
-          description: "Total Income - Total Expenses",
+          description: "Total Monthly Income - Total Monthly Expenses",
           type: "currency",
         };
       case "monthly-expense-ratio":
@@ -176,21 +176,23 @@ const NetworthCalculator = () => {
         return {
           label: "Monthly Loans EMI Ratio",
           value: 0, // Placeholder
-          description: "More than 50% is dangerous",
+          description:
+            "Total Loans Monthly EMI / Total Monthly Net Income * 100",
           type: "ratio",
         };
       case "monthly-savings-ratio":
         return {
           label: "Monthly Savings Ratio",
           value: 0, // Placeholder
-          description: "Less than 25% is dangerous",
+          description: "Total Monthly Savings / Total Monthly Net Income * 100",
           type: "ratio",
         };
       case "monthly-investment-ratio":
         return {
           label: "Monthly Investment Ratio",
           value: 0, // Placeholder
-          description: "Less than 25% is dangerous",
+          description:
+            "Total Monthly Investments / Total Monthly Net Income * 100",
           type: "ratio",
         };
       // [GEMINI] Default to Networth if type is 'asset' or anything else
