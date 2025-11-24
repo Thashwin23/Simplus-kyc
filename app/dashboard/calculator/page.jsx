@@ -7,12 +7,14 @@ import EditRecordDrawer from "@/app/components/dashboard/calculator/EditRecordDr
 import clientApi from "@/app/helpers/ClientApi";
 import { Add, ArrowLeft, Edit2 } from "iconsax-react";
 import { useRouter, useSearchParams } from "next/navigation";
+import GlobalTabs from "@/app/components/dashboard/calculator/TabOptions";
 
 const TAB_OPTIONS = [
   { label: "Assets", value: "asset" },
   { label: "Liabilities", value: "liability" },
   { label: "Monthly Expenses", value: "monthly expense" },
   { label: "Monthly Income", value: "monthly income" },
+  { label: "Monthly Investment", value: "monthly investment" },
 ];
 
 const formatCurrency = (value) => {
@@ -87,6 +89,7 @@ const NetworthCalculator = () => {
       typeParam === "asset" ||
       typeParam === "liability" ||
       typeParam === "monthly income" ||
+      typeParam === "monthly investment" ||
       typeParam === "monthly expense"
     ) {
       setSelectedType(typeParam);
@@ -131,6 +134,7 @@ const NetworthCalculator = () => {
       liability: 0,
       "monthly income": 0,
       "monthly expense": 0,
+      "monthly investment": 0,
     };
     values.forEach((item) => {
       if (counts.hasOwnProperty(item.type)) {
@@ -166,7 +170,7 @@ const NetworthCalculator = () => {
       case "monthly-expense-ratio":
         return {
           label: "Monthly Expense Ratio",
-          value: profileData.monthlyExpenseRatio,
+          value: profileData?.monthlyExpenseRatio,
           description:
             "Total Monthly Expenses / Total Monthly Net Income * 100",
           type: "ratio", // [GEMINI] Custom type
@@ -175,7 +179,7 @@ const NetworthCalculator = () => {
       case "monthly-emi-ratio":
         return {
           label: "Monthly Loans EMI Ratio",
-          value: 0, // Placeholder
+          value: profileData?.monthlyLoansEMIRatio, // Placeholder
           description:
             "Total Loans Monthly EMI / Total Monthly Net Income * 100",
           type: "ratio",
@@ -183,14 +187,14 @@ const NetworthCalculator = () => {
       case "monthly-savings-ratio":
         return {
           label: "Monthly Savings Ratio",
-          value: 0, // Placeholder
+          value: profileData?.monthlySavingsRatio, // Placeholder
           description: "Total Monthly Savings / Total Monthly Net Income * 100",
           type: "ratio",
         };
       case "monthly-investment-ratio":
         return {
           label: "Monthly Investment Ratio",
-          value: 0, // Placeholder
+          value: profileData?.monthlyInvestmentRatio, // Placeholder
           description:
             "Total Monthly Investments / Total Monthly Net Income * 100",
           type: "ratio",
@@ -203,7 +207,7 @@ const NetworthCalculator = () => {
       default:
         return {
           label: "Your Networth",
-          value: profileData.netWorth,
+          value: profileData?.netWorth,
           description: "Total Assets - Total Liabilities",
           type: "currency",
         };
@@ -337,39 +341,13 @@ const NetworthCalculator = () => {
 
           {/* --- Tab Filters (SS1 & SS3) --- */}
           <div className="flex justify-between items-center">
-            <div className="flex flex-wrap gap-2 my-6">
-              {TAB_OPTIONS.map((tab) => {
-                const isActive = selectedType === tab.value;
-                const count = counts[tab.value] || 0;
-                let buttonClass = "";
-                let spanClass = "";
-
-                if (!hasData) {
-                  buttonClass = isActive
-                    ? "bg-[#A4A4A4]! text-white! "
-                    : "bg-[#f4f4f4]! text-[#A4A4A4]! border-gray-300";
-                  spanClass = isActive ? "text-white/70" : "text-gray-400";
-                } else {
-                  buttonClass = isActive
-                    ? "bg-[#324CEA]! text-white!"
-                    : "bg-white text-[#324CEA]! border-gray-300";
-                  spanClass = isActive ? "text-white" : "text-[#324CEA]";
-                }
-
-                return (
-                  <Button
-                    key={tab.value}
-                    type="default"
-                    className={`rounded-xl! text-base! border font-semibold! px-4! py-5! h-auto ${buttonClass}`}
-                    disabled={!hasData}
-                    onClick={() => setSelectedType(tab.value)}
-                  >
-                    {tab.label}{" "}
-                    <span className={`${spanClass} text-sm`}>{count}</span>
-                  </Button>
-                );
-              })}
-            </div>
+            <GlobalTabs
+              value={selectedType}
+              onChange={setSelectedType}
+              variant="stat"
+              hasData={hasData}
+              counts={counts}
+            />
             {hasData && isDesktop && (
               <Button
                 type="primary"

@@ -15,6 +15,7 @@ import { CloseCircle, Trash } from "iconsax-react";
 import clientApi from "@/app/helpers/ClientApi";
 import getButtonText from "@/app/helpers/getButtonText";
 import { handleApiError } from "@/app/helpers/ErrorHandling";
+import GlobalTabs from "./TabOptions";
 
 const TAB_OPTIONS = [
   { label: "Assets", value: "asset" },
@@ -116,6 +117,7 @@ export default function EditRecordDrawer({
       onClose={handleClose}
       open={open}
       height="70%"
+      width={isDesktop ? 580 : "100%"}
       className={`edit-record-drawer relative ${
         isDesktop ? "" : "rounded-t-2xl"
       } `}
@@ -147,25 +149,11 @@ export default function EditRecordDrawer({
               }
               name="category"
             >
-              <div className="flex flex-wrap gap-2">
-                {TAB_OPTIONS.map((tab) => {
-                  const isActive = selectedCategory === tab.value;
-                  return (
-                    <Button
-                      key={tab.value}
-                      type={isActive ? "primary" : "default"}
-                      className={`rounded-lg! py-5! text-base! border font-medium! ${
-                        isActive
-                          ? "bg-[#324cea]! text-white"
-                          : "bg-white text-[#324cea]! "
-                      }`}
-                      onClick={() => setSelectedCategory(tab.value)}
-                    >
-                      {tab.label}
-                    </Button>
-                  );
-                })}
-              </div>
+              <GlobalTabs
+                value={selectedCategory}
+                onChange={setSelectedCategory}
+                variant="simple"
+              />
             </Form.Item>
 
             <Form.Item
