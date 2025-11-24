@@ -86,7 +86,8 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
             setPhone(val);
           }
         }}
-        className="mt-1 "
+        className="mt-1! h-16! "
+        style={{ paddingTop: 14, paddingBottom: 14 }}
         type="tel"
         inputMode="numeric"
       />
@@ -101,7 +102,7 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
           type="primary"
           size="large"
           block
-          className="mt-16 bg-gray-300 text-gray-500 hover:bg-gray-400 py-2! text-lg!"
+          className="mt-16 bg-gray-300 text-gray-500 hover:bg-gray-400 py-2! text-lg! h-12!"
           onClick={handleProceed}
           disabled={phone.length !== 10 || isLoading} // [GEMINI] Disable if loading
           loading={isLoading} // [GEMINI] Show loading spinner

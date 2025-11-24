@@ -94,7 +94,7 @@ const OtpInput = ({ onContinue, onBack, phoneNumber, isLoading }) => {
           size="large"
           value={otp}
           onChange={setOtp}
-          className="custom-otp-input "
+          className="custom-otp-input h-12! "
         />
       </div>
 
@@ -128,7 +128,7 @@ const OtpInput = ({ onContinue, onBack, phoneNumber, isLoading }) => {
             backgroundColor: otp?.length === 6 ? "black" : "#C3C3C3",
             color: otp?.length === 6 ? "#fff" : "#EEEEEE",
           }}
-          className="mt-16 bg-gray-300 text-gray-500 hover:bg-gray-400 py-2! text-lg!"
+          className="mt-16 bg-gray-300 text-gray-500 hover:bg-gray-400 py-2! text-lg! h-12!"
         >
           Continue
         </Button>
