@@ -16,7 +16,7 @@ export const metadata = {
   title: "Simplus - Simple Investing",
   description: "Your simple path to smart investing.",
   icons: {
-    icon: "/assets/logo.png", // your logo path
+    icon: "/assets/logoM.png", // your logo path
   },
 };
 
