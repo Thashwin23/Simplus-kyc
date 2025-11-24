@@ -6,6 +6,7 @@ import clearCachesByServerAction from "@/app/helpers/RefreshPage";
 import { Button, Drawer, Form, Input, InputNumber, message } from "antd";
 import { CloseCircle } from "iconsax-react";
 import { useEffect, useState } from "react";
+import GlobalTabs from "./TabOptions";
 
 const getButtonText = (category) => {
   switch (category) {
@@ -15,6 +16,8 @@ const getButtonText = (category) => {
       return "Add a Liability";
     case "monthly income":
       return "Add Income";
+    case "monthly investment":
+      return "Add Investment";
     case "monthly expense":
       return "Add an Expense";
     default:
@@ -56,13 +59,6 @@ const AddRecordDrawer = ({
     }
   };
 
-  const TAB_OPTIONS = [
-    { label: "Assets", value: "asset" },
-    { label: "Liabilities", value: "liability" },
-    { label: "Monthly Expenses", value: "monthly expense" },
-    { label: "Monthly Income", value: "monthly income" },
-  ];
-
   const handleClose = () => {
     form.resetFields();
     setSelectedCategory("asset");
@@ -96,6 +92,7 @@ const AddRecordDrawer = ({
       placement={placement}
       onClose={handleClose}
       open={open}
+      width={isDesktop ? 580 : "100%"}
       height="70%"
       className={` ${isDesktop ? "" : "rounded-t-2xl"} `}
       closeIcon={false}
@@ -111,26 +108,11 @@ const AddRecordDrawer = ({
           initialValue="asset"
         >
           {/* [GEMINI] Using custom mapped Buttons for tabs */}
-          <div className="flex flex-wrap gap-2">
-            {TAB_OPTIONS.map((tab) => {
-              const isActive = selectedCategory === tab.value;
-              return (
-                <Button
-                  key={tab.value}
-                  type={isActive ? "primary" : "default"}
-                  // [GEMINI] Applying exact styling from screenshot
-                  className={`rounded-lg! text-base! py-5! border font-medium! ${
-                    isActive
-                      ? "bg-[#324CEA]! text-white "
-                      : "bg-white text-[#324CEA]! "
-                  }`}
-                  onClick={() => setSelectedCategory(tab.value)}
-                >
-                  {tab.label}
-                </Button>
-              );
-            })}
-          </div>
+          <GlobalTabs
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+            variant="simple"
+          />
         </Form.Item>
 
         <Form.Item

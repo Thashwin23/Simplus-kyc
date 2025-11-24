@@ -1,4 +1,5 @@
 // helpers/errorHandler.js
+import { toast } from "react-hot-toast";
 
 export const handleApiError = (
   error,
@@ -7,5 +8,5 @@ export const handleApiError = (
   const errorMessage =
     error?.response?.data?.message || error?.message || fallbackMessage;
 
-  console.error("API Error:", errorMessage);
+  toast.error(errorMessage);
 };
