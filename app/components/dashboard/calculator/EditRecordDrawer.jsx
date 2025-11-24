@@ -117,7 +117,7 @@ export default function EditRecordDrawer({
       onClose={handleClose}
       open={open}
       height="70%"
-      width={isDesktop ? 580 : "100%"}
+      width={isDesktop ? 600 : "100%"}
       className={`edit-record-drawer relative ${
         isDesktop ? "" : "rounded-t-2xl"
       } `}
