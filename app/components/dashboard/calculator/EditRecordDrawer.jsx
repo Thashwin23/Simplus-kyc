@@ -87,7 +87,7 @@ export default function EditRecordDrawer({
       const res = await clientApi.delete(`/financial-profile/items/${id}`);
       fetchFinancialData(false);
       onClose();
-      setFormData({});
+      // setFormData({});
     } catch (err) {
       handleApiError(err);
     } finally {
