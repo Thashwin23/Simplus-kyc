@@ -33,6 +33,7 @@ export default function EditRecordDrawer({
   editItemId,
   isDesktop,
   finProfileValues,
+  fetchFinancialData,
 }) {
   const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
