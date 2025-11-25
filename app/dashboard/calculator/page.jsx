@@ -20,30 +20,29 @@ const TAB_OPTIONS = [
 const formatCurrency = (value) => {
   const number = Number(value || 0);
 
-  // If decimal → return % instead of ₹
-  if (number % 1 !== 0) {
-    return `${number.toFixed(2)}%`;
-  }
-
-  // If whole number → format as ₹
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(number);
 };
 
 const formatValue = (value, type) => {
   const number = Number(value || 0);
 
-  // 1️⃣ Ratio fields → always %
-  if (type.includes("Ratio")) {
+  // Ratio → always percentage
+  if (type?.toLowerCase().includes("ratio")) {
     return `${number.toFixed(2)}%`;
   }
 
-  // 2️⃣ For all other fields → use rule (decimal→%, integer→₹)
-  return formatCurrency(number);
+  // Currency → always ₹
+  if (type?.toLowerCase().includes("currency")) {
+    return formatCurrency(number);
+  }
+
+  // Default → show plain number
+  return number;
 };
 
 const NetworthCalculator = () => {
