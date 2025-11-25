@@ -404,17 +404,20 @@ const NetworthCalculator = () => {
       </main>
 
       {/* --- Floating Add Button (SS3) --- */}
-      {hasData && !isDesktop && (
-        <Button
-          type="primary"
-          size="large"
-          icon={<Add size={28} color="white" />}
-          onClick={() => setIsDrawerOpen(true)}
-          className="w-38! text-base! fixed bottom-8 left-65 z-10 bg-[#02BA5D]! rounded-xl! h-14!"
-        >
-          Add Record
-        </Button>
-      )}
+      <div className="w-full flex justify-end pr-8 pb-8 items-center">
+        {hasData && !isDesktop && (
+          <Button
+            type="primary"
+            size="large"
+            icon={<Add size={28} color="white" />}
+            onClick={() => setIsDrawerOpen(true)}
+            className="w-38! text-base! z-10 bg-[#02BA5D]! rounded-xl! h-14!"
+          >
+            Add Record
+          </Button>
+        )}
+      </div>
+
       {/* --- Drawer --- */}
       <AddRecordDrawer
         open={isDrawerOpen}

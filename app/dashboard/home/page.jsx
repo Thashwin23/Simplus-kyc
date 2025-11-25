@@ -17,8 +17,8 @@ export default function DashboardPage() {
         {/* Using negative margin to pull the content up over the header */}
         <main className="flex-1 gap-2 overflow-y-auto p-5  space-y-4 max-md:mt-24">
           <YourPortfolio />
-          {/* <PortfolioPerformance /> */}
-          {/* <PortfolioAssetAllocation />  */}
+          <PortfolioPerformance />
+          <PortfolioAssetAllocation />
 
           <div className="bg-white rounded-3xl p-1 mt-5 relative z-60">
             <h2 className="text-base font-extrabold font-stretch-50% text-[#32323E] mx-4 m-2 ">
