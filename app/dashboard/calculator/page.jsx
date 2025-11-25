@@ -417,7 +417,6 @@ const NetworthCalculator = () => {
           </Button>
         )}
       </div>
-
       {/* --- Drawer --- */}
       <AddRecordDrawer
         open={isDrawerOpen}
