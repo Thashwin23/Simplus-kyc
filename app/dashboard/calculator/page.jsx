@@ -20,30 +20,29 @@ const TAB_OPTIONS = [
 const formatCurrency = (value) => {
   const number = Number(value || 0);
 
-  // If decimal → return % instead of ₹
-  if (number % 1 !== 0) {
-    return `${number.toFixed(2)}%`;
-  }
-
-  // If whole number → format as ₹
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(number);
 };
 
 const formatValue = (value, type) => {
   const number = Number(value || 0);
 
-  // 1️⃣ Ratio fields → always %
-  if (type.includes("Ratio")) {
+  // Ratio → always percentage
+  if (type?.toLowerCase().includes("ratio")) {
     return `${number.toFixed(2)}%`;
   }
 
-  // 2️⃣ For all other fields → use rule (decimal→%, integer→₹)
-  return formatCurrency(number);
+  // Currency → always ₹
+  if (type?.toLowerCase().includes("currency")) {
+    return formatCurrency(number);
+  }
+
+  // Default → show plain number
+  return number;
 };
 
 const NetworthCalculator = () => {
@@ -285,7 +284,7 @@ const NetworthCalculator = () => {
             <img
               src="/assets/LOGO_B.svg"
               alt="logo"
-              className="object-contain w-[55%] h-auto opacity-90 translate-y-[-55px] translate-x-[10px] md:w-[30%] md:translate-y-[-90px] md:translate-x-[20px]"
+              className="object-contain w-[60%] h-auto   opacity-90 translate-y-[10px] translate-x-[10px] md:w-[30%] md:translate-y-[-90px] md:translate-x-[20px]"
               onError={(e) => (e.target.style.display = "none")}
             />
           </div>

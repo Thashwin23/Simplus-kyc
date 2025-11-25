@@ -30,7 +30,7 @@ export default function GlobalTabs({
             <Button
               key={tab.value}
               type={isActive ? "primary" : "default"}
-              className={`rounded-lg! text-base! py-5! border font-medium! ${
+              className={`rounded-lg! text-sm! py-3! px-3! border font-medium! ${
                 isActive
                   ? "bg-[#324CEA]! text-white"
                   : "bg-white text-[#324CEA]!"
@@ -67,7 +67,7 @@ export default function GlobalTabs({
             key={tab.value}
             disabled={!hasData}
             type="default"
-            className={`rounded-xl! text-base! border font-semibold! px-4! py-5! h-auto ${buttonClass}`}
+            className={`rounded-xl! text-sm! lg:text-base! border font-semibold! px-3! py-3! lg:p-5! h-auto ${buttonClass}`}
             onClick={() => onChange(tab.value)}
           >
             {tab.label}

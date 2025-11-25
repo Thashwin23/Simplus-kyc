@@ -16,6 +16,7 @@ import clientApi from "@/app/helpers/ClientApi";
 import getButtonText from "@/app/helpers/getButtonText";
 import { handleApiError } from "@/app/helpers/ErrorHandling";
 import GlobalTabs from "./TabOptions";
+// console.log(g)
 
 const TAB_OPTIONS = [
   { label: "Assets", value: "asset" },
@@ -32,6 +33,7 @@ export default function EditRecordDrawer({
   editItemId,
   isDesktop,
   finProfileValues,
+  fetchFinancialData,
 }) {
   const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
@@ -85,7 +87,7 @@ export default function EditRecordDrawer({
       const res = await clientApi.delete(`/financial-profile/items/${id}`);
       fetchFinancialData(false);
       onClose();
-      setFormData({});
+      // setFormData({});
     } catch (err) {
       handleApiError(err);
     } finally {
