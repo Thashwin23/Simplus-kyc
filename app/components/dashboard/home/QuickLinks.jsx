@@ -16,41 +16,42 @@ const QuickLinks = () => {
   const links = [
     {
       title: "Networth",
-      description: "See how much of your income you actually keep every month.",
+      description:
+        "Check your financial Networth; what you own minus what you owe.",
       href: "/dashboard/calculator?type=net-worth",
       icon: <DollarCircle size={88} color="#07BC55" variant="Linear" />,
     },
     {
       title: "Monthly cashflow",
-      description: "Calculate your real financial snapshot.",
+      description:
+        "Calculate your net monthly cashflow (inflows minus outflows).",
       href: "/dashboard/calculator?type=monthly-cash-flow",
       icon: <CardCoin size={88} color="#1772D4" variant="Linear" />,
     },
     {
       title: "Monthly expense ratio",
-      description:
-        "Break down your income and expenses to spot where money moves.",
+      description: "See the percentage of income spent on all expenses.",
       href: "/dashboard/calculator?type=monthly-expense-ratio",
       icon: <MoneySend size={88} color="#E77131" variant="Linear" />,
     },
     {
       title: "Monthly Loans EMI Ratio",
       description:
-        "Placeholder for future tools or upcoming financial insights.",
+        "Determine the ratio of your monthly loan payments (EMI) to your income.",
       href: "/dashboard/calculator?type=monthly-emi-ratio",
       icon: <CalendarTick size={88} color="#862EBE" variant="Linear" />,
     },
     {
       title: "Monthly Savings Ratio",
       description:
-        "Placeholder for future tools or upcoming financial insights.",
+        "Track the percentage of your monthly income that goes into savings.",
       href: "/dashboard/calculator?type=monthly-savings-ratio",
       icon: <MoneyRecive size={88} color="#02BA5D" variant="Linear" />,
     },
     {
       title: "Monthly Investments Ratio",
       description:
-        "Placeholder for future tools or upcoming financial insights.",
+        "Measure the percentage of your monthly income allocated to investments.",
       href: "/dashboard/calculator?type=monthly-investment-ratio",
       icon: <StatusUp size={88} color="#1772D4" variant="Linear" />,
     },
