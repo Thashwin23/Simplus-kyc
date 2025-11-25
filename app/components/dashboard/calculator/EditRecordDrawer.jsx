@@ -16,6 +16,7 @@ import clientApi from "@/app/helpers/ClientApi";
 import getButtonText from "@/app/helpers/getButtonText";
 import { handleApiError } from "@/app/helpers/ErrorHandling";
 import GlobalTabs from "./TabOptions";
+// console.log(g)
 
 const TAB_OPTIONS = [
   { label: "Assets", value: "asset" },
