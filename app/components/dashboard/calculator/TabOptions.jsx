@@ -30,7 +30,7 @@ export default function GlobalTabs({
             <Button
               key={tab.value}
               type={isActive ? "primary" : "default"}
-              className={`rounded-lg! text-sm! py-3! px-3! border font-medium! ${
+              className={`rounded-lg! text-sm! lg:text-base! border font-semibold! px-3! py-3! lg:p-5! ${
                 isActive
                   ? "bg-[#324CEA]! text-white"
                   : "bg-white text-[#324CEA]!"
