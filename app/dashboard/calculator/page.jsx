@@ -9,14 +9,6 @@ import { Add, ArrowLeft, Edit2 } from "iconsax-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import GlobalTabs from "@/app/components/dashboard/calculator/TabOptions";
 
-const TAB_OPTIONS = [
-  { label: "Assets", value: "asset" },
-  { label: "Liabilities", value: "liability" },
-  { label: "Monthly Expenses", value: "monthly expense" },
-  { label: "Monthly Income", value: "monthly income" },
-  { label: "Monthly Investment", value: "monthly investment" },
-];
-
 const formatCurrency = (value) => {
   const number = Number(value || 0);
 
@@ -149,79 +141,194 @@ const NetworthCalculator = () => {
   const dynamicCardContent = useMemo(() => {
     if (!profileData) {
       return {
-        label: "Loading...",
+        label: "Your Networth",
         value: 0,
-        description: "",
+        description: "Total Assets - Total Liabilities",
+        type: "currency",
         isDanger: false,
+        actionText: null,
       };
     }
+
+    // Helper to safely get number
     const val = (key) => Number(profileData[key] || 0);
-    // [GEMINI] Use urlQueryType from searchParams
+
+    // Helper to format difference for action text (absolute value)
+    const formatDiff = (val) => formatCurrency(Math.abs(val));
+
     switch (urlQueryType) {
+      // --- Report Types (from QuickLinks) ---
       case "net-worth":
+        const netWorth = val("netWorth");
+        const isNwDanger = netWorth <= 0;
         return {
           label: "Your Networth",
-          value: profileData.netWorth,
-          description: "Total Current Assets - Total Current Liabilities",
+          value: netWorth,
+          description: "Total Assets - Total Liabilities",
           type: "currency",
-          isDanger: val("netWorth") <= 0,
+          isDanger: isNwDanger,
+          // [GEMINI] Action Text for Net Worth
+          actionText: isNwDanger
+            ? `Either increase your Current Assets AT LEAST by ${formatDiff(
+                netWorth
+              )} or decrease your Current Liabilities AT LEAST by ${formatDiff(
+                netWorth
+              )} to enter Safe Zone`
+            : null,
         };
+
       case "monthly-cash-flow":
+        const cashFlow = val("monthlyCashFlow");
+        const isCfDanger = cashFlow <= 0;
         return {
           label: "Monthly Cash Flow",
-          value: profileData.monthlyCashFlow,
+          value: cashFlow,
           description: "Total Monthly Income - Total Monthly Expenses",
           type: "currency",
-          isDanger: val("monthlyCashFlow") <= 0,
+          isDanger: isCfDanger,
+          // [GEMINI] Action Text for Cash Flow
+          actionText: isCfDanger
+            ? `Either increase your Monthly Income AT LEAST by ${formatDiff(
+                cashFlow
+              )} or decrease your Monthly Expenses AT LEAST by ${formatDiff(
+                cashFlow
+              )} amount to be in Safe Zone`
+            : null,
         };
+
       case "monthly-expense-ratio":
+        const expRatio = val("monthlyExpenseRatio");
+        const isExpDanger = expRatio > 50;
+
+        // Logic: Target is 50%.
+        // To reduce ratio to 50% by decreasing expenses: New Exp = 50% of Income. Diff = Current Exp - New Exp.
+        const targetExp = val("totalMonthlyIncome") * 0.5;
+        const expDiff = val("totalMonthlyExpenses") - targetExp;
+
+        // To reduce ratio to 50% by increasing income: New Inc = Current Exp / 50%. Diff = New Inc - Current Inc.
+        const targetIncExp = val("totalMonthlyExpenses") / 0.5;
+        const incDiffExp = targetIncExp - val("totalMonthlyIncome");
+
         return {
           label: "Monthly Expense Ratio",
-          value: profileData?.monthlyExpenseRatio,
+          value: expRatio,
           description:
             "Total Monthly Expenses / Total Monthly Net Income * 100",
-          type: "ratio", // [GEMINI] Custom type
-          isDanger: val("monthlyExpenseRatio") > 50,
+          type: "ratio",
+          isDanger: isExpDanger,
+          // [GEMINI] Action Text for Expense Ratio
+          actionText: isExpDanger
+            ? `Either increase your Monthly Income AT LEAST by ${formatCurrency(
+                incDiffExp
+              )} per month or decrease your Monthly Expenses AT LEAST by ${formatCurrency(
+                expDiff
+              )} per month to be in Safe Zone`
+            : null,
         };
-      // [GEMINI] Add placeholders for other links
+
       case "monthly-emi-ratio":
+        const emiRatio = val("monthlyLoansEMIRatio");
+        const isEmiDanger = emiRatio > 25;
+
+        // Logic: Target is 25%.
+        // Decrease EMI: New EMI = 25% of Income. Diff = Current EMI - New EMI.
+        const targetEmi = val("totalMonthlyIncome") * 0.25;
+        const emiDiff = val("totalMonthlyEMI") - targetEmi;
+
+        // Increase Income: New Inc = Current EMI / 25%. Diff = New Inc - Current Inc.
+        const targetIncEmi = val("totalMonthlyEMI") / 0.25;
+        const incDiffEmi = targetIncEmi - val("totalMonthlyIncome");
+
         return {
           label: "Monthly Loans EMI Ratio",
-          value: profileData?.monthlyLoansEMIRatio, // Placeholder
+          value: emiRatio,
           description:
             "Total Loans Monthly EMI / Total Monthly Net Income * 100",
           type: "ratio",
-          isDanger: val("monthlyLoansEMIRatio") > 25,
+          isDanger: isEmiDanger,
+          // [GEMINI] Action Text for EMI Ratio
+          actionText: isEmiDanger
+            ? `Either increase your Monthly Income AT LEAST by ${formatCurrency(
+                incDiffEmi
+              )} or decrease your EMIs AT LEAST by ${formatCurrency(
+                emiDiff
+              )} to be in Safe Zone`
+            : null,
         };
+
       case "monthly-savings-ratio":
+        const savRatio = val("monthlySavingsRatio");
+        const isSavDanger = savRatio < 25;
+
+        // Logic: Target is 25%.
+        // Increase Savings: Target Savings = 25% of Income. Diff = Target Savings - Current Savings.
+        const targetSav = val("totalMonthlyIncome") * 0.25;
+        const savDiff = targetSav - val("totalMonthlySavings");
+
+        // Decrease Expenses (assuming savings increase comes from expense cut): Same amount.
+
         return {
           label: "Monthly Savings Ratio",
-          value: profileData?.monthlySavingsRatio, // Placeholder
+          value: savRatio,
           description: "Total Monthly Savings / Total Monthly Net Income * 100",
           type: "ratio",
-          isDanger: val("monthlySavingsRatio") < 25,
+          isDanger: isSavDanger,
+          // [GEMINI] Action Text for Savings Ratio
+          actionText: isSavDanger
+            ? `Either Increase your Monthly Savings AT LEAST by ${formatCurrency(
+                savDiff
+              )} or decrease your Monthly Expenses AT LEAST by ${formatCurrency(
+                savDiff
+              )} to be in Safe Zone`
+            : null,
         };
+
       case "monthly-investment-ratio":
+        const invRatio = val("monthlyInvestmentRatio");
+        const isInvDanger = invRatio < 25;
+
+        // Logic: Target is 25%.
+        // Increase Investment: Target Inv = 25% of Income. Diff = Target Inv - Current Inv.
+        const targetInv = val("totalMonthlyIncome") * 0.25;
+        const invDiff = targetInv - val("totalMonthlyInvestment");
+
         return {
           label: "Monthly Investment Ratio",
-          value: profileData?.monthlyInvestmentRatio, // Placeholder
+          value: invRatio,
           description:
             "Total Monthly Investments / Total Monthly Net Income * 100",
           type: "ratio",
-          isDanger: val("monthlyInvestmentRatio") < 25,
+          isDanger: isInvDanger,
+          // [GEMINI] Action Text for Investment Ratio
+          actionText: isInvDanger
+            ? `Increase your Monthly Investment AT LEAST by ${formatCurrency(
+                invDiff
+              )} to be in Safe Zone`
+            : null,
         };
-      // [GEMINI] Default to Networth if type is 'asset' or anything else
+
+      // --- Default / Tabs ---
       case "asset":
       case "liability":
       case "monthly income":
       case "monthly expense":
       default:
+        // Default behavior for generic view (Networth)
+        const defNetWorth = val("netWorth");
+        const defIsDanger = defNetWorth <= 0;
         return {
           label: "Your Networth",
-          value: profileData?.netWorth,
-          description: "Total Current Assets - Total Current Liabilities",
+          value: defNetWorth,
+          description: "Total Assets - Total Liabilities",
           type: "currency",
-          isDanger: val("netWorth") <= 0,
+          isDanger: defIsDanger,
+          actionText: defIsDanger
+            ? `Either increase your Current Assets AT LEAST by ${formatDiff(
+                defNetWorth
+              )} or decrease your Current Liabilities AT LEAST by ${formatDiff(
+                defNetWorth
+              )} to enter Safe Zone`
+            : null,
         };
     }
   }, [profileData, urlQueryType]);
@@ -345,6 +452,13 @@ const NetworthCalculator = () => {
                       </Tag>
                     )}
                   </div>
+                  {/* [GEMINI] Action Text in Green (only if Danger) - Placed ABOVE description */}
+                  {dynamicCardContent.isDanger &&
+                    dynamicCardContent.actionText && (
+                      <p className="text-sm font-semibold text-green-600 mb-2 px-4">
+                        {dynamicCardContent.actionText}
+                      </p>
+                    )}
                   <p className="text-sm font-medium text-[#707175] mt-2">
                     {dynamicCardContent.description}
                   </p>
