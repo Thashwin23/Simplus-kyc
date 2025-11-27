@@ -94,7 +94,7 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
       <div
         className={`transition-all duration-300 w-[90%] px-1 ${
           isKeyboardOpen
-            ? "absolute bottom-[42%] right-5" // when keyboard open → move up
+            ? "absolute bottom-[39%] sm:bottom-[35%] right-5" // when keyboard open → move up
             : "absolute bottom-12 right-5" // normal position
         }`}
       >

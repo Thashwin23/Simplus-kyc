@@ -1,5 +1,5 @@
 "use client";
-import { Button, Card, Spin, Statistic } from "antd";
+import { Button, Card, Spin, Statistic, Tag } from "antd";
 import { Suspense, useEffect, useMemo, useState } from "react";
 
 import AddRecordDrawer from "@/app/components/dashboard/calculator/AddRecordDrawer";
@@ -148,8 +148,14 @@ const NetworthCalculator = () => {
   // Memoized dynamic content for the main card
   const dynamicCardContent = useMemo(() => {
     if (!profileData) {
-      return { label: "Loading...", value: 0, description: "" };
+      return {
+        label: "Loading...",
+        value: 0,
+        description: "",
+        isDanger: false,
+      };
     }
+    const val = (key) => Number(profileData[key] || 0);
     // [GEMINI] Use urlQueryType from searchParams
     switch (urlQueryType) {
       case "net-worth":
@@ -158,6 +164,7 @@ const NetworthCalculator = () => {
           value: profileData.netWorth,
           description: "Total Current Assets - Total Current Liabilities",
           type: "currency",
+          isDanger: val("netWorth") <= 0,
         };
       case "monthly-cash-flow":
         return {
@@ -165,6 +172,7 @@ const NetworthCalculator = () => {
           value: profileData.monthlyCashFlow,
           description: "Total Monthly Income - Total Monthly Expenses",
           type: "currency",
+          isDanger: val("monthlyCashFlow") <= 0,
         };
       case "monthly-expense-ratio":
         return {
@@ -173,6 +181,7 @@ const NetworthCalculator = () => {
           description:
             "Total Monthly Expenses / Total Monthly Net Income * 100",
           type: "ratio", // [GEMINI] Custom type
+          isDanger: val("monthlyExpenseRatio") > 50,
         };
       // [GEMINI] Add placeholders for other links
       case "monthly-emi-ratio":
@@ -182,6 +191,7 @@ const NetworthCalculator = () => {
           description:
             "Total Loans Monthly EMI / Total Monthly Net Income * 100",
           type: "ratio",
+          isDanger: val("monthlyLoansEMIRatio") > 25,
         };
       case "monthly-savings-ratio":
         return {
@@ -189,6 +199,7 @@ const NetworthCalculator = () => {
           value: profileData?.monthlySavingsRatio, // Placeholder
           description: "Total Monthly Savings / Total Monthly Net Income * 100",
           type: "ratio",
+          isDanger: val("monthlySavingsRatio") < 25,
         };
       case "monthly-investment-ratio":
         return {
@@ -197,6 +208,7 @@ const NetworthCalculator = () => {
           description:
             "Total Monthly Investments / Total Monthly Net Income * 100",
           type: "ratio",
+          isDanger: val("monthlyInvestmentRatio") < 25,
         };
       // [GEMINI] Default to Networth if type is 'asset' or anything else
       case "asset":
@@ -207,8 +219,9 @@ const NetworthCalculator = () => {
         return {
           label: "Your Networth",
           value: profileData?.netWorth,
-          description: "Total Assets - Total Liabilities",
+          description: "Total Current Assets - Total Current Liabilities",
           type: "currency",
+          isDanger: val("netWorth") <= 0,
         };
     }
   }, [profileData, urlQueryType]);
@@ -301,15 +314,37 @@ const NetworthCalculator = () => {
                     {dynamicCardContent.label}
                   </p>
                   {/* [GEMINI] Using formatValue helper */}
-                  <span
-                    className="text-4xl font-bold text-[#1f2937] mb-1"
-                    style={{ fontSize: "2.4rem", fontWeight: 700 }}
-                  >
-                    {formatValue(
-                      dynamicCardContent.value,
-                      dynamicCardContent.type
+                  <div className="flex items-center justify-center gap-3 flex-wrap">
+                    <span
+                      className="text-4xl font-bold text-[#1f2937]"
+                      style={{ fontSize: "2.4rem", fontWeight: 700 }}
+                    >
+                      {formatValue(
+                        dynamicCardContent.value,
+                        dynamicCardContent.type
+                      )}
+                    </span>
+
+                    {/* [GEMINI] Conditional Danger Tag */}
+                    {dynamicCardContent.isDanger && (
+                      <Tag
+                        color="#FF3B30" // iOS Red color
+                        className="
+                          border-0 rounded-xl! px-3! py-0.5! 
+                          text-white! font-semibold! text-sm!
+                          flex! items-center! justify-center! 
+                        
+                        "
+                        // Custom styling to mimic the "brush" or "sticker" look slightly
+                        style={{
+                          backgroundColor: "#FF3B30",
+                          color: "white",
+                        }}
+                      >
+                        Danger
+                      </Tag>
                     )}
-                  </span>
+                  </div>
                   <p className="text-sm font-medium text-[#707175] mt-2">
                     {dynamicCardContent.description}
                   </p>
