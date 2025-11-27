@@ -37,7 +37,6 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
   );
   //related to button placeholder
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
-  const [keyboardOffset, setKeyboardOffset] = useState(0);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.visualViewport) return;
@@ -47,7 +46,7 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
 
       if (keyboardHeight > 150) {
         setIsKeyboardOpen(true);
-        setKeyboardOffset(keyboardHeight + 20);
+        setKeyboardOffset(keyboardHeight - 50);
         // extra padding so button is ABOVE keyboard nicely
       } else {
         setIsKeyboardOpen(false);
@@ -100,10 +99,11 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
         inputMode="numeric"
       />
       <div
-        className="transition-all duration-300 w-[90%] px-1 absolute right-5"
-        style={{
-          bottom: isKeyboardOpen ? `${keyboardOffset}px` : "2.8rem",
-        }}
+        className={`  transition-all duration-300 w-[90%] px-1 ${
+          isKeyboardOpen
+            ? "absolute bottom-74 sm:bottom-[35%] right-5" // when keyboard open → move up
+            : "absolute bottom-12 right-5" // normal position
+        }`}
       >
         <Button
           type="primary"
