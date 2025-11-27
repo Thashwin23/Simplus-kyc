@@ -31,10 +31,13 @@ const AddRecordDrawer = ({
   placement,
   isDesktop,
   fetchFinancialData,
+  selectedType,
 }) => {
   const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState("asset");
+  const [selectedCategory, setSelectedCategory] = useState(
+    selectedType || "asset"
+  );
 
   const nameValue = Form.useWatch("name", form);
   const amountValue = Form.useWatch("value", form);
@@ -67,10 +70,10 @@ const AddRecordDrawer = ({
 
   useEffect(() => {
     if (open) {
-      form.setFieldsValue({ category: "asset" });
-      setSelectedCategory("asset");
+      form.setFieldsValue({ category: selectedType || "asset" });
+      setSelectedCategory(selectedType || "asset");
     }
-  }, [open, form]);
+  }, [open, selectedType, form]);
 
   return (
     <Drawer

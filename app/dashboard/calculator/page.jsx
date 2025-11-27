@@ -455,11 +455,13 @@ const NetworthCalculator = () => {
                   {/* [GEMINI] Action Text in Green (only if Danger) - Placed ABOVE description */}
                   {dynamicCardContent.isDanger &&
                     dynamicCardContent.actionText && (
-                      <p className="text-sm font-semibold text-green-600 mb-2 px-4">
-                        {dynamicCardContent.actionText}
-                      </p>
+                      <div className="flex w-full justify-center">
+                        <p className="text-sm font-bold text-green-600 mb-2 px-4 w-[65%] text-center mt-2">
+                          {dynamicCardContent.actionText}
+                        </p>
+                      </div>
                     )}
-                  <p className="text-sm font-medium text-[#707175] mt-2">
+                  <p className="text-sm font-medium text-[#707175] mt-1">
                     {dynamicCardContent.description}
                   </p>
                 </>
@@ -573,6 +575,7 @@ const NetworthCalculator = () => {
         // [GEMINI] Pass placement prop
         placement={isDesktop ? "right" : "bottom"}
         isDesktop={isDesktop}
+        selectedType={selectedType}
         fetchFinancialData={fetchFinancialData}
       />
       <EditRecordDrawer
