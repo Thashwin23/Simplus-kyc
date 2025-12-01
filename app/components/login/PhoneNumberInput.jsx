@@ -42,16 +42,23 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
     if (typeof window === "undefined" || !window.visualViewport) return;
 
     const handleViewportChange = () => {
-      const heightDiff = window.innerHeight - window.visualViewport.height;
-      // if height reduced by more than 150px → keyboard is open
-      setIsKeyboardOpen(heightDiff > 150);
+      const keyboardHeight = window.innerHeight - window.visualViewport.height;
+
+      if (keyboardHeight > 150) {
+        setIsKeyboardOpen(true);
+        setKeyboardOffset(keyboardHeight - 50);
+        // extra padding so button is ABOVE keyboard nicely
+      } else {
+        setIsKeyboardOpen(false);
+        setKeyboardOffset(0);
+      }
     };
 
     window.visualViewport.addEventListener("resize", handleViewportChange);
     window.visualViewport.addEventListener("scroll", handleViewportChange);
 
     return () => {
-      if (typeof window === "undefined" || !window.visualViewport) return;
+      if (!window.visualViewport) return;
       window.visualViewport.removeEventListener("resize", handleViewportChange);
       window.visualViewport.removeEventListener("scroll", handleViewportChange);
     };
@@ -92,9 +99,9 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
         inputMode="numeric"
       />
       <div
-        className={`transition-all duration-300 w-[90%] px-1 ${
+        className={`  transition-all duration-300 w-[90%] px-1 ${
           isKeyboardOpen
-            ? "absolute bottom-[39%] sm:bottom-[35%] right-5" // when keyboard open → move up
+            ? "absolute bottom-74 sm:bottom-[35%] right-5" // when keyboard open → move up
             : "absolute bottom-12 right-5" // normal position
         }`}
       >

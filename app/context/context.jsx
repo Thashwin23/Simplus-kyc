@@ -15,8 +15,6 @@ export const DashboardProvider = ({ children }) => {
     if (savedPan) setPanNumber(savedPan);
   }, []);
 
-  console.log(fullName, panNumber, "context");
-
   return (
     <DashboardContext.Provider
       value={{

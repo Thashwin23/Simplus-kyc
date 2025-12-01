@@ -145,16 +145,29 @@ const NetworthCalculator = () => {
         value: 0,
         description: "Total Assets - Total Liabilities",
         type: "currency",
-        isDanger: false,
+        status: null,
         actionText: null,
       };
     }
 
-    // Helper to safely get number
     const val = (key) => Number(profileData[key] || 0);
-
-    // Helper to format difference for action text (absolute value)
     const formatDiff = (val) => formatCurrency(Math.abs(val));
+
+    // Helper to determine status for Savings/Investment ratios
+    // Logic based on your screenshot:
+    // < 25% : Fail (Danger)
+    // 25% - 35% : Good
+    // 36% - 50% : Excellent
+    // > 50% : Outstanding
+    const getRatioStatus = (ratio) => {
+      if (ratio < 25) return { label: "Danger", color: "#FF3B30" }; // Red
+      if (ratio >= 25 && ratio <= 35)
+        return { label: "Good", color: "#5856D6" }; // Green
+      if (ratio > 35 && ratio <= 50)
+        return { label: "Excellent", color: "#007AFF" }; // Blue
+      if (ratio > 50) return { label: "Outstanding", color: "#34C759" }; // Purple/Indigo
+      return null;
+    };
 
     switch (urlQueryType) {
       // --- Report Types (from QuickLinks) ---
@@ -166,8 +179,7 @@ const NetworthCalculator = () => {
           value: netWorth,
           description: "Total Assets - Total Liabilities",
           type: "currency",
-          isDanger: isNwDanger,
-          // [GEMINI] Action Text for Net Worth
+          status: isNwDanger ? { label: "Danger", color: "#FF3B30" } : null,
           actionText: isNwDanger
             ? `Either increase your Current Assets AT LEAST by ${formatDiff(
                 netWorth
@@ -185,8 +197,7 @@ const NetworthCalculator = () => {
           value: cashFlow,
           description: "Total Monthly Income - Total Monthly Expenses",
           type: "currency",
-          isDanger: isCfDanger,
-          // [GEMINI] Action Text for Cash Flow
+          status: isCfDanger ? { label: "Danger", color: "#FF3B30" } : null,
           actionText: isCfDanger
             ? `Either increase your Monthly Income AT LEAST by ${formatDiff(
                 cashFlow
@@ -199,13 +210,9 @@ const NetworthCalculator = () => {
       case "monthly-expense-ratio":
         const expRatio = val("monthlyExpenseRatio");
         const isExpDanger = expRatio > 50;
-
-        // Logic: Target is 50%.
-        // To reduce ratio to 50% by decreasing expenses: New Exp = 50% of Income. Diff = Current Exp - New Exp.
+        // Target: 50% of Income
         const targetExp = val("totalMonthlyIncome") * 0.5;
         const expDiff = val("totalMonthlyExpenses") - targetExp;
-
-        // To reduce ratio to 50% by increasing income: New Inc = Current Exp / 50%. Diff = New Inc - Current Inc.
         const targetIncExp = val("totalMonthlyExpenses") / 0.5;
         const incDiffExp = targetIncExp - val("totalMonthlyIncome");
 
@@ -215,8 +222,7 @@ const NetworthCalculator = () => {
           description:
             "Total Monthly Expenses / Total Monthly Net Income * 100",
           type: "ratio",
-          isDanger: isExpDanger,
-          // [GEMINI] Action Text for Expense Ratio
+          status: isExpDanger ? { label: "Danger", color: "#FF3B30" } : null,
           actionText: isExpDanger
             ? `Either increase your Monthly Income AT LEAST by ${formatCurrency(
                 incDiffExp
@@ -229,13 +235,9 @@ const NetworthCalculator = () => {
       case "monthly-emi-ratio":
         const emiRatio = val("monthlyLoansEMIRatio");
         const isEmiDanger = emiRatio > 25;
-
-        // Logic: Target is 25%.
-        // Decrease EMI: New EMI = 25% of Income. Diff = Current EMI - New EMI.
+        // Target: 25% of Income
         const targetEmi = val("totalMonthlyIncome") * 0.25;
         const emiDiff = val("totalMonthlyEMI") - targetEmi;
-
-        // Increase Income: New Inc = Current EMI / 25%. Diff = New Inc - Current Inc.
         const targetIncEmi = val("totalMonthlyEMI") / 0.25;
         const incDiffEmi = targetIncEmi - val("totalMonthlyIncome");
 
@@ -245,8 +247,7 @@ const NetworthCalculator = () => {
           description:
             "Total Loans Monthly EMI / Total Monthly Net Income * 100",
           type: "ratio",
-          isDanger: isEmiDanger,
-          // [GEMINI] Action Text for EMI Ratio
+          status: isEmiDanger ? { label: "Danger", color: "#FF3B30" } : null,
           actionText: isEmiDanger
             ? `Either increase your Monthly Income AT LEAST by ${formatCurrency(
                 incDiffEmi
@@ -256,39 +257,38 @@ const NetworthCalculator = () => {
             : null,
         };
 
+      // [GEMINI] Updated logic for Savings Ratio
       case "monthly-savings-ratio":
         const savRatio = val("monthlySavingsRatio");
-        const isSavDanger = savRatio < 25;
+        const savStatus = getRatioStatus(savRatio);
 
-        // Logic: Target is 25%.
-        // Increase Savings: Target Savings = 25% of Income. Diff = Target Savings - Current Savings.
+        // Calc logic for Danger state (< 25%)
         const targetSav = val("totalMonthlyIncome") * 0.25;
         const savDiff = targetSav - val("totalMonthlySavings");
-
-        // Decrease Expenses (assuming savings increase comes from expense cut): Same amount.
 
         return {
           label: "Monthly Savings Ratio",
           value: savRatio,
           description: "Total Monthly Savings / Total Monthly Net Income * 100",
           type: "ratio",
-          isDanger: isSavDanger,
-          // [GEMINI] Action Text for Savings Ratio
-          actionText: isSavDanger
-            ? `Either Increase your Monthly Savings AT LEAST by ${formatCurrency(
-                savDiff
-              )} or decrease your Monthly Expenses AT LEAST by ${formatCurrency(
-                savDiff
-              )} to be in Safe Zone`
-            : null,
+          status: savStatus,
+          // Only show action text if status is Danger
+          actionText:
+            savStatus?.label === "Danger"
+              ? `Either Increase your Monthly Savings AT LEAST by ${formatCurrency(
+                  savDiff
+                )} or decrease your Monthly Expenses AT LEAST by ${formatCurrency(
+                  savDiff
+                )} to enter into Safe Zone`
+              : null,
         };
 
+      // [GEMINI] Updated logic for Investment Ratio
       case "monthly-investment-ratio":
         const invRatio = val("monthlyInvestmentRatio");
-        const isInvDanger = invRatio < 25;
+        const invStatus = getRatioStatus(invRatio);
 
-        // Logic: Target is 25%.
-        // Increase Investment: Target Inv = 25% of Income. Diff = Target Inv - Current Inv.
+        // Calc logic for Danger state (< 25%)
         const targetInv = val("totalMonthlyIncome") * 0.25;
         const invDiff = targetInv - val("totalMonthlyInvestment");
 
@@ -298,22 +298,21 @@ const NetworthCalculator = () => {
           description:
             "Total Monthly Investments / Total Monthly Net Income * 100",
           type: "ratio",
-          isDanger: isInvDanger,
-          // [GEMINI] Action Text for Investment Ratio
-          actionText: isInvDanger
-            ? `Increase your Monthly Investment AT LEAST by ${formatCurrency(
-                invDiff
-              )} to be in Safe Zone`
-            : null,
+          status: invStatus,
+          // Only show action text if status is Danger
+          actionText:
+            invStatus?.label === "Danger"
+              ? `Increase your Monthly Investment AT LEAST by ${formatCurrency(
+                  invDiff
+                )} to enter into Safe Zone`
+              : null,
         };
 
-      // --- Default / Tabs ---
       case "asset":
       case "liability":
       case "monthly income":
       case "monthly expense":
       default:
-        // Default behavior for generic view (Networth)
         const defNetWorth = val("netWorth");
         const defIsDanger = defNetWorth <= 0;
         return {
@@ -321,7 +320,7 @@ const NetworthCalculator = () => {
           value: defNetWorth,
           description: "Total Assets - Total Liabilities",
           type: "currency",
-          isDanger: defIsDanger,
+          status: defIsDanger ? { label: "Danger", color: "#FF3B30" } : null,
           actionText: defIsDanger
             ? `Either increase your Current Assets AT LEAST by ${formatDiff(
                 defNetWorth
@@ -332,8 +331,6 @@ const NetworthCalculator = () => {
         };
     }
   }, [profileData, urlQueryType]);
-
-  // [GEMINI] --- END OF HOOKS ---
 
   // Early return for loading state (NOW SAFE)
   if (isLoading) {
@@ -417,11 +414,11 @@ const NetworthCalculator = () => {
             <div className="text-center p-2">
               {hasData ? (
                 <>
-                  <p className="text-base text-[#32323E] font-bold mb-1">
+                  <p className="text-base text-[#32323E] font-bold ">
                     {dynamicCardContent.label}
                   </p>
-                  {/* [GEMINI] Using formatValue helper */}
-                  <div className="flex items-center justify-center gap-3 flex-wrap">
+                  {/* Value and Tag */}
+                  <div className="flex items-center justify-center gap-4 flex-wrap mb-2">
                     <span
                       className="text-4xl font-bold text-[#1f2937]"
                       style={{ fontSize: "2.4rem", fontWeight: 700 }}
@@ -432,36 +429,30 @@ const NetworthCalculator = () => {
                       )}
                     </span>
 
-                    {/* [GEMINI] Conditional Danger Tag */}
-                    {dynamicCardContent.isDanger && (
+                    {/* [GEMINI] Render Dynamic Tag */}
+                    {dynamicCardContent.status && (
                       <Tag
-                        color="#FF3B30" // iOS Red color
-                        className="
-                          border-0 rounded-xl! px-3! py-0.5! 
-                          text-white! font-semibold! text-sm!
-                          flex! items-center! justify-center! 
-                        
-                        "
-                        // Custom styling to mimic the "brush" or "sticker" look slightly
+                        color={dynamicCardContent.status.color}
+                        className="border-0 rounded-xl! px-3! py-1! text-white font-semibold text-sm flex items-center justify-center "
                         style={{
-                          backgroundColor: "#FF3B30",
+                          backgroundColor: dynamicCardContent.status.color,
                           color: "white",
                         }}
                       >
-                        Danger
+                        {dynamicCardContent.status.label}
                       </Tag>
                     )}
                   </div>
-                  {/* [GEMINI] Action Text in Green (only if Danger) - Placed ABOVE description */}
-                  {dynamicCardContent.isDanger &&
+                  {/* [GEMINI] Action Text (Green) - Only if Danger */}
+                  {dynamicCardContent.status?.label === "Danger" &&
                     dynamicCardContent.actionText && (
                       <div className="flex w-full justify-center">
-                        <p className="text-sm font-bold text-green-600 mb-2 px-4 w-[65%] text-center mt-2">
+                        <p className="text-sm font-bold text-green-600 mb-2 px-4 max-md:px-0 w-[65%] max-md:w-full text-center ">
                           {dynamicCardContent.actionText}
                         </p>
                       </div>
                     )}
-                  <p className="text-sm font-medium text-[#707175] mt-1">
+                  <p className="text-sm font-medium text-[#707175] ">
                     {dynamicCardContent.description}
                   </p>
                 </>
