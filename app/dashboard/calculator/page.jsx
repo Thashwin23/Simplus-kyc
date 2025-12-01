@@ -413,7 +413,7 @@ const NetworthCalculator = () => {
             <div className="text-center p-2">
               {hasData ? (
                 <>
-                  <p className="text-base text-[#32323E] font-bold mb-1">
+                  <p className="text-base text-[#32323E] font-bold ">
                     {dynamicCardContent.label}
                   </p>
                   {/* Value and Tag */}
@@ -445,11 +445,13 @@ const NetworthCalculator = () => {
                   {/* [GEMINI] Action Text (Green) - Only if Danger */}
                   {dynamicCardContent.status?.label === "Danger" &&
                     dynamicCardContent.actionText && (
-                      <p className="text-xs font-semibold text-green-600 mb-2 px-4">
-                        {dynamicCardContent.actionText}
-                      </p>
+                      <div className="flex w-full justify-center">
+                        <p className="text-sm font-bold text-green-600 mb-2 px-4 max-md:px-0 w-[65%] max-md:w-full text-center ">
+                          {dynamicCardContent.actionText}
+                        </p>
+                      </div>
                     )}
-                  <p className="text-sm font-medium text-[#707175] mt-1">
+                  <p className="text-sm font-medium text-[#707175] ">
                     {dynamicCardContent.description}
                   </p>
                 </>
