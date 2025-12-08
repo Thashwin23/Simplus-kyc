@@ -27,7 +27,7 @@ const ReportFooter = ({ isPreviewReady, startDate, endDate }) => {
         color: isPreviewReady ? "#fff" : "#EEEEEE",
         height: "auto",
       }}
-      className="p-2! rounded-xl! text-lg"
+      className="p-2! rounded-xl! text-lg h-12!"
     >
       Download
     </Button>

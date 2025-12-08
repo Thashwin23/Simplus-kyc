@@ -57,6 +57,7 @@ const QuickLinks = () => {
     },
   ];
 
+  console.log("hiii");
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 sm gap-4 border- border-black rounded-3xl p-4">
       {links.map((link) => (
