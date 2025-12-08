@@ -253,7 +253,7 @@ const NetworthCalculator = () => {
                   {dynamicCardContent.status?.label === "Danger" &&
                     dynamicCardContent.actionText && (
                       <div className="flex w-full justify-center">
-                        <p className="text-sm font-bold text-green-600 mb-2 px-4 max-md:px-0 w-[65%] max-md:w-full text-center ">
+                        <p className="text-sm font-bold text-green-600 mb-1 px-4 max-md:px-0 w-[55%] max-md:w-full text-center ">
                           {dynamicCardContent.actionText}
                         </p>
                       </div>
