@@ -222,8 +222,12 @@ const NetworthCalculator = () => {
                   {/* Value and Tag */}
                   <div className="flex items-center justify-center gap-4 flex-wrap mb-2 mt-1">
                     <span
-                      className="text-4xl max-md:text-3xl! font-bold text-[#1f2937]"
-                      style={{ fontSize: "2.4rem", fontWeight: 700 }}
+                      className={`text-4xl max-md:text-3xl! font-bold`}
+                      style={{
+                        color: dynamicCardContent?.status?.color || "#1f2937",
+                        fontSize: "2.4rem",
+                        fontWeight: 700,
+                      }}
                     >
                       {formatValue(
                         dynamicCardContent.value,
