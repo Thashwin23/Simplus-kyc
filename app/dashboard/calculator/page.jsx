@@ -41,6 +41,7 @@ const NetworthCalculator = () => {
   const [ListId, setListId] = useState("");
   const [isSticky, setIsSticky] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  console.log("hiii");
 
   // [GEMINI] --- ALL HOOKS MOVED TO TOP (BEFORE EARLY RETURN) ---
 
