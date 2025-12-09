@@ -1,11 +1,13 @@
 import React from "react";
-import { DatePicker, Button, message } from "antd";
+import { DatePicker, Button, message, Select } from "antd";
 
 const { RangePicker } = DatePicker;
 
 const ReportForm = ({
   startDate,
   endDate,
+  setSelectedFY,
+  selectedFY,
   dates,
   handleDateChange,
   setIsLoading,
@@ -31,6 +33,11 @@ const ReportForm = ({
     }, 1500);
   };
 
+  const options = [
+    { label: "Ongoing Financial Year", value: "ongoing" },
+    { label: "Previous Financial Year", value: "previous" },
+  ];
+
   return (
     <>
       {/* [GEMINI] Added wrapper div to create the white card from screenshot */}
@@ -39,20 +46,37 @@ const ReportForm = ({
           Generate Report
         </h2>
         <div className="md:flex justify-between items-center">
-          <div>
-            <p className="text-sm text-gray-500 mb-2">
-              Pick a date range to generate a detailed report
-            </p>
-            <RangePicker
-              size="large"
-              className="w-full "
-              value={dates}
-              onChange={(values) => handleDateChange(values)}
-              inputReadOnly
-              placement="bottomRight"
-              getPopupContainer={(trigger) => trigger.parentNode}
-            />
+          <div className="flex items-center gap-6 w-[40%] justify-between ">
+            <div>
+              <p className="text-sm text-gray-500 mb-2">
+                Pick a date range to generate a detailed report :
+              </p>
+              <RangePicker
+                size="large"
+                className="w-full "
+                value={dates}
+                onChange={(values) => handleDateChange(values)}
+                inputReadOnly
+                placement="bottomRight"
+                getPopupContainer={(trigger) => trigger.parentNode}
+              />
+            </div>
+            <div>
+              <p className="text-sm text-gray-500 mb-2">
+                Select Financial Year :
+              </p>
+
+              <Select
+                style={{ width: "100%" }}
+                placeholder="Select Financial Year   "
+                className="h-10! w-full!"
+                options={options}
+                value={selectedFY || undefined}
+                onChange={(value) => setSelectedFY(value)}
+              />
+            </div>
           </div>
+
           <Button
             type="primary"
             size="large"

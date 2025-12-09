@@ -19,6 +19,9 @@ function ReportContent() {
   const [endDate, setEndDate] = useState("");
   const [isPreviewReady, setIsPreviewReady] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedFY, setSelectedFY] = useState("");
+
+  // console.log(selectedFY, "year");
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -85,6 +88,8 @@ function ReportContent() {
               startDate,
               endDate,
               dates,
+              selectedFY,
+              setSelectedFY,
               handleDateChange,
               isLoading,
               setIsLoading,
