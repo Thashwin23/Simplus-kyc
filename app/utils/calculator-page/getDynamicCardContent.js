@@ -55,7 +55,8 @@ export function getDynamicCardContent(profileData, urlQueryType) {
       return {
         label: "Monthly Cash Flow",
         value: cashFlow,
-        description: "Total Monthly Income - Total Monthly Expenses",
+        description:
+          "Total Monthly Income - Total Monthly Expenses - Monthly Investment Outflow",
         type: "currency",
         status: isCfDanger ? { label: "Danger", color: "#FF3B30" } : null,
         actionText: isCfDanger
