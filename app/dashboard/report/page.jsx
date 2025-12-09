@@ -61,7 +61,7 @@ function ReportContent() {
     <div className="flex h-dvh flex-col bg-[#F4F4F4]">
       {/* Header */}
       {/* [GEMINI] Responsive Header: sticky on mobile, static/padded on desktop */}
-      <div className="sticky top-0 z-10 w-full flex items-center p-4 px-6 md:py-4 md:px-18 bg-white shadow-sm">
+      <div className="sticky top-0 z-10 w-full flex items-center p-4 px-6 md:py-4 md:px-18 bg-white ">
         <Button
           type="text"
           shape="circle"

@@ -34,7 +34,7 @@ const ReportForm = ({
   return (
     <>
       {/* [GEMINI] Added wrapper div to create the white card from screenshot */}
-      <div className="w-full bg-white rounded-xl shadow-sm p-4">
+      <div className="w-full bg-white rounded-xl shadow-xs p-4">
         <h2 className="text-xl font-semibold text-gray-900 mb-2 ">
           Generate Report
         </h2>
