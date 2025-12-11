@@ -8,8 +8,10 @@ import clientApi from "@/app/helpers/ClientApi";
 import { Add, ArrowLeft, Edit2 } from "iconsax-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import GlobalTabs from "@/app/components/dashboard/calculator/TabOptions";
-import { getDynamicCardContent } from "@/app/utils/calculator-page/getDynamicCardContent";
+
 import formatCurrency from "@/app/utils/calculator-page/formatCurrency";
+import { getDynamicCardContent } from "@/app/utils/calculator-page/getDynamicCardContent";
+import { prepareProfileData } from "@/app/utils/calculator-page/prepareProfileData";
 
 const formatValue = (value, type) => {
   const number = Number(value || 0);
@@ -52,8 +54,9 @@ const NetworthCalculator = () => {
 
     try {
       const response = await clientApi.get("/financial-profile");
-      const data = response.data;
-      setProfileData(data);
+      const enrichedProfile = prepareProfileData(response.data);
+
+      setProfileData(enrichedProfile);
     } catch (error) {
       console.error("Error fetching financial data:", error);
     } finally {
@@ -251,7 +254,7 @@ const NetworthCalculator = () => {
                     )}
                   </div>
                   {/* [GEMINI] Action Text (Green) - Only if Danger */}
-                  {dynamicCardContent.status?.label === "Danger" &&
+                  {dynamicCardContent.status?.label === "Danger zone" &&
                     dynamicCardContent.actionText && (
                       <div className="flex w-full justify-center">
                         <p className="text-sm font-bold text-green-600 mb-1 px-4 max-md:px-0 w-[55%] max-md:w-full text-center ">
@@ -261,6 +264,9 @@ const NetworthCalculator = () => {
                     )}
                   <p className="text-sm font-medium  max-md:font-semibold text-[#707175] ">
                     {dynamicCardContent.description}
+                  </p>
+                  <p className="text-sm font-medium  max-md:font-semibold text-gray-700 ">
+                    {dynamicCardContent?.formulaValues}
                   </p>
                 </>
               ) : (
