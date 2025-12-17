@@ -43,6 +43,9 @@ const NetworthCalculator = () => {
   const [ListId, setListId] = useState("");
   const [isSticky, setIsSticky] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+//   const [filteredValues, setFilteredValues] = useState([]);
+// const [totalValue, setTotalValue] = useState(0);
+
   console.log("hiii");
 
   // [GEMINI] --- ALL HOOKS MOVED TO TOP (BEFORE EARLY RETURN) ---
@@ -132,11 +135,40 @@ const NetworthCalculator = () => {
     return { filteredValues: filtered, counts, hasData };
   }, [profileData, selectedType]);
 
+  const totalValue = filteredValues?.reduce(
+  (sum, item) => sum + Number(item.value || 0),
+  0
+);
+
+
   // Memoized dynamic content for the main card
   const dynamicCardContent = useMemo(
     () => getDynamicCardContent(profileData, urlQueryType),
     [profileData, urlQueryType]
   );
+
+  useEffect(() => {
+  if (!dynamicCardContent?.description) return;
+
+  const desc = dynamicCardContent.description.toLowerCase();
+
+  const typeMap = [
+    { key: "asset", match: "asset" },
+    { key: "liability", match: "liability" },
+    { key: "monthly income", match: "monthly income" },
+    { key: "monthly expense", match: "monthly expense" },
+    { key: "monthly investment", match: "monthly investment" },
+  ];
+
+  const matchedType = typeMap.find((t) =>
+    desc.includes(t.match)
+  )?.key;
+
+  if (matchedType && matchedType !== selectedType) {
+    setSelectedType(matchedType);
+  }
+}, [dynamicCardContent?.description]);
+
 
   // Early return for loading state (NOW SAFE)
   if (isLoading) {
@@ -295,13 +327,16 @@ const NetworthCalculator = () => {
 
           {/* --- Tab Filters (SS1 & SS3) --- */}
           <div className="flex justify-between items-center">
-            <GlobalTabs
-              value={selectedType}
-              onChange={setSelectedType}
-              variant="stat"
-              hasData={hasData}
-              counts={counts}
-            />
+          <GlobalTabs
+  value={selectedType}
+  onChange={setSelectedType}
+  variant="stat"
+  hasData={hasData}
+  counts={counts}
+  disableTabsFiltering={true}
+  description={dynamicCardContent.description}
+/>
+
             {hasData && isDesktop && (
               <Button
                 type="primary"
@@ -314,6 +349,21 @@ const NetworthCalculator = () => {
               </Button>
             )}
           </div>
+
+
+          {hasData && filteredValues.length > 0 && (
+  <div className="bg-white rounded-2xl p-4 mb-4 flex justify-between items-center">
+    <div className="flex items-center gap-3">
+      <p className="text-md  text-gray-500">
+        Total {selectedType.charAt(0).toUpperCase() + selectedType.slice(1)} :
+      </p>
+      <p className="text-xl font-bold text-black">
+        {formatCurrency(totalValue)}
+      </p>
+    </div>
+  </div>
+)}
+
 
           {/* --- List Area (SS3) --- */}
           {hasData ? (

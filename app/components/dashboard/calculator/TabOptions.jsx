@@ -14,14 +14,44 @@ const TAB_OPTIONS = [
 export default function GlobalTabs({
   value,
   onChange,
-  variant = "simple", // "simple" | "stat"
+  variant = "simple",
   hasData = true,
   counts = {},
-  tabs = TAB_OPTIONS, // default to global tabs
+  tabs = TAB_OPTIONS,
+
+  // ✅ NEW PROPS
+  disableTabsFiltering = false,
+  description = "",
 }) {
+
+  // ===============================
+  // FILTER TABS BASED ON DESCRIPTION
+  // ===============================
+
+const normalizeDescription = (text = "") => {
+  return text
+    .toLowerCase()
+    // singular ↔ plural fixes
+    .replace("liabilities", "liability")
+    .replace("assets", "asset")
+    // business meaning fixes
+    .replace("monthly net income", "monthly income");
+};
+
+
+const normalizedDescription = normalizeDescription(description);
+
+
+  const visibleTabs =
+    disableTabsFiltering && description
+      ? tabs.filter((tab) =>
+          normalizedDescription.includes(tab.value)
+        )
+      : tabs;
+
   return (
     <div className="flex gap-3 flex-wrap my-5">
-      {tabs.map((tab) => {
+      {visibleTabs.map((tab) => {
         const isActive = value === tab.value;
 
         // ---------------- SIMPLE MODE ----------------

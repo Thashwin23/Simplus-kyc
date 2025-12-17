@@ -115,6 +115,8 @@ const AddRecordDrawer = ({
             value={selectedCategory}
             onChange={setSelectedCategory}
             variant="simple"
+  disableTabsFiltering={false}
+
           />
         </Form.Item>
 

@@ -154,6 +154,7 @@ export default function EditRecordDrawer({
                 value={selectedCategory}
                 onChange={setSelectedCategory}
                 variant="simple"
+             disableTabsFiltering={true}
               />
             </Form.Item>
 
