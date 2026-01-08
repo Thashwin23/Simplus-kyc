@@ -1,6 +1,20 @@
 "use client";
+
 import { Button, Input, message } from "antd";
 import { useEffect, useState } from "react";
+
+
+const SimplusLogo = () => (
+  <div className="flex items-center justify-center gap-2 mb-14 mt-2">
+    <img
+      src="/assets/logo.png" // Assumes you have a logo in /public
+      alt="Simplus Logo"
+      className="h-14 w-auto"
+    />
+  </div>
+);
+
+
 
 // [GEMINI] Added isLoading prop
 const PhoneNumberInput = ({ onProceed, isLoading }) => {
@@ -26,15 +40,7 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
     return () => window.removeEventListener("keydown", listener);
   }, [phone]);
 
-  const SimplusLogo = () => (
-    <div className="flex items-center justify-center gap-2 mb-14 mt-2">
-      <img
-        src="/assets/logo.png" // Assumes you have a logo in /public
-        alt="Simplus Logo"
-        className="h-14 w-auto"
-      />
-    </div>
-  );
+  
   //related to button placeholder
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
