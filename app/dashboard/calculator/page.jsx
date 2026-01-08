@@ -43,8 +43,8 @@ const NetworthCalculator = () => {
   const [ListId, setListId] = useState("");
   const [isSticky, setIsSticky] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
-//   const [filteredValues, setFilteredValues] = useState([]);
-// const [totalValue, setTotalValue] = useState(0);
+  //   const [filteredValues, setFilteredValues] = useState([]);
+  // const [totalValue, setTotalValue] = useState(0);
 
   console.log("hiii");
 
@@ -136,10 +136,9 @@ const NetworthCalculator = () => {
   }, [profileData, selectedType]);
 
   const totalValue = filteredValues?.reduce(
-  (sum, item) => sum + Number(item.value || 0),
-  0
-);
-
+    (sum, item) => sum + Number(item.value || 0),
+    0
+  );
 
   // Memoized dynamic content for the main card
   const dynamicCardContent = useMemo(
@@ -148,27 +147,24 @@ const NetworthCalculator = () => {
   );
 
   useEffect(() => {
-  if (!dynamicCardContent?.description) return;
+    if (!dynamicCardContent?.description) return;
 
-  const desc = dynamicCardContent.description.toLowerCase();
+    const desc = dynamicCardContent.description.toLowerCase();
 
-  const typeMap = [
-    { key: "asset", match: "asset" },
-    { key: "liability", match: "liability" },
-    { key: "monthly income", match: "monthly income" },
-    { key: "monthly expense", match: "monthly expense" },
-    { key: "monthly investment", match: "monthly investment" },
-  ];
+    const typeMap = [
+      { key: "asset", match: "asset" },
+      { key: "liability", match: "liability" },
+      { key: "monthly income", match: "monthly income" },
+      { key: "monthly expense", match: "monthly expense" },
+      { key: "monthly investment", match: "monthly investment" },
+    ];
 
-  const matchedType = typeMap.find((t) =>
-    desc.includes(t.match)
-  )?.key;
+    const matchedType = typeMap.find((t) => desc.includes(t.match))?.key;
 
-  if (matchedType && matchedType !== selectedType) {
-    setSelectedType(matchedType);
-  }
-}, [dynamicCardContent?.description]);
-
+    if (matchedType && matchedType !== selectedType) {
+      setSelectedType(matchedType);
+    }
+  }, [dynamicCardContent?.description]);
 
   // Early return for loading state (NOW SAFE)
   if (isLoading) {
@@ -186,7 +182,7 @@ const NetworthCalculator = () => {
     setListId(id);
   };
 
-  //table data 
+  //table data
   const columns = [
     {
       title: "Asset Name",
@@ -203,13 +199,17 @@ const NetworthCalculator = () => {
       title: "Current Value",
       dataIndex: "value",
       key: "value",
-      render: (val) => <b>₹{Number(val).toLocaleString()}</b>,
+      render: (val) => (
+        <b>₹{Math.round(Number(val)).toLocaleString("en-IN")}</b>
+      ),
     },
     {
       title: "XIRR",
       dataIndex: "xirr",
       key: "xirr",
-      render: (val) => <span className="text-blue-600 font-semibold">{val}%</span>,
+      render: (val) => (
+        <span className="text-blue-600 font-semibold">{val}%</span>
+      ),
     },
     {
       title: "Taxation",
@@ -232,7 +232,11 @@ const NetworthCalculator = () => {
         return (
           <Tag
             color={isSafe ? "green" : "red"}
-            style={{ borderRadius: "9999px", padding: "0 8px", fontWeight: 500 }}
+            style={{
+              borderRadius: "9999px",
+              padding: "0 8px",
+              fontWeight: 500,
+            }}
           >
             {isSafe ? `↑ ${val}% Safe Zone` : `↓ ${val}% Danger Zone`}
           </Tag>
@@ -245,18 +249,14 @@ const NetworthCalculator = () => {
       render: (_, record) => (
         <Button
           type="text"
-                  icon={<Edit2 size={20} color="black" />}
-       
+          icon={<Edit2 size={20} color="black" />}
           onClick={() => handleEditDrawerOpen(record._id)}
         />
       ),
     },
   ];
 
-
   // --- Render ---
-
-
 
   return (
     <div className="h-dvh flex flex-col bg-gray-100">
@@ -397,15 +397,15 @@ const NetworthCalculator = () => {
 
           {/* --- Tab Filters (SS1 & SS3) --- */}
           <div className="flex justify-between items-center">
-          <GlobalTabs
-  value={selectedType}
-  onChange={setSelectedType}
-  variant="stat"
-  hasData={hasData}
-  counts={counts}
-  disableTabsFiltering={true}
-  description={dynamicCardContent.description}
-/>
+            <GlobalTabs
+              value={selectedType}
+              onChange={setSelectedType}
+              variant="stat"
+              hasData={hasData}
+              counts={counts}
+              disableTabsFiltering={true}
+              description={dynamicCardContent.description}
+            />
 
             {hasData && isDesktop && (
               <Button
@@ -420,76 +420,76 @@ const NetworthCalculator = () => {
             )}
           </div>
 
-
           {hasData && filteredValues.length > 0 && (
-  <div className="bg-white rounded-2xl p-4 mb-4 flex justify-between items-center">
-    <div className="flex items-center gap-3">
-      <p className="text-md  text-gray-500">
-        Total {selectedType.charAt(0).toUpperCase() + selectedType.slice(1)} :
-      </p>
-      <p className="text-xl font-bold text-black">
-        {formatCurrency(totalValue)}
-      </p>
-    </div>
-  </div>
-)}
-
+            <div className="bg-white rounded-2xl p-4 mb-4 flex justify-between items-center">
+              <div className="flex items-center gap-3">
+                <p className="text-md  text-gray-500">
+                  Total{" "}
+                  {selectedType.charAt(0).toUpperCase() + selectedType.slice(1)}{" "}
+                  :
+                </p>
+                <p className="text-xl font-bold text-black">
+                  {formatCurrency(totalValue)}
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* --- List Area (SS3) --- */}
-        {hasData ? (
-  <div className="bg-white rounded-2xl p-4">
-    {filteredValues.length > 0 ? (
-      selectedType === "asset" || selectedType === "monthly investment" ? (
-       <Table
-          columns={columns}
-          dataSource={filteredValues}
-          pagination={false}
-          rowKey="_id"
-          rowClassName={(record, index) =>
-            index % 2 === 0 ? "bg-white" : "bg-gray-50"
-          }
-          bordered={false}
-        />
-      ) : (
-        // Default list view for other types
-        <ul className="divide-y divide-gray-200">
-          {filteredValues.map((item) => (
-            <li
-              key={item._id}
-              className="flex justify-between items-center py-3"
-            >
-              <span className="text-base font-medium! text-black">
-                {item.name}
-              </span>
-              <div className="flex items-center gap-3">
-                <span className="text-base font-semibold! text-black">
-                  {formatCurrency(item.value)}
-                </span>
-                <Button
-                  type="text"
-                  shape="circle"
-                  icon={<Edit2 size={20} color="black" />}
-                  onClick={() => handleEditDrawerOpen(item?._id)}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )
-    ) : (
-      <p className="text-center text-gray-500 py-10">
-        No records found for this category.
-      </p>
-    )}
-  </div>
-) : (
-  <p className="text-center font-medium text-[#707175] mt-25">
-    Your current {selectedType}s will appear here
-    <br />
-    once you add an entry.
-  </p>
-)}
-
+          {hasData ? (
+            <div className="bg-white rounded-2xl p-4">
+              {filteredValues.length > 0 ? (
+                selectedType === "asset" ||
+                selectedType === "monthly investment" ? (
+                  <Table
+                    columns={columns}
+                    dataSource={filteredValues}
+                    pagination={false}
+                    rowKey="_id"
+                    rowClassName={(record, index) =>
+                      index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                    }
+                    bordered={false}
+                  />
+                ) : (
+                  // Default list view for other types
+                  <ul className="divide-y divide-gray-200">
+                    {filteredValues.map((item) => (
+                      <li
+                        key={item._id}
+                        className="flex justify-between items-center py-3"
+                      >
+                        <span className="text-base font-medium! text-black">
+                          {item.name}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <span className="text-base font-semibold! text-black">
+                            {formatCurrency(item.value)}
+                          </span>
+                          <Button
+                            type="text"
+                            shape="circle"
+                            icon={<Edit2 size={20} color="black" />}
+                            onClick={() => handleEditDrawerOpen(item?._id)}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              ) : (
+                <p className="text-center text-gray-500 py-10">
+                  No records found for this category.
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="text-center font-medium text-[#707175] mt-25">
+              Your current {selectedType}s will appear here
+              <br />
+              once you add an entry.
+            </p>
+          )}
         </div>
       </main>
 
