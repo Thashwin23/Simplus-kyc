@@ -1,6 +1,7 @@
 "use client";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Button, Input, ConfigProvider, message } from "antd";
+import { RouteSquare } from "iconsax-react";
 
 // --- Icons (Inline SVGs) ---
 const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
@@ -115,7 +116,38 @@ const LocationIcon = () => (
   </svg>
 );
 
+const WarningIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle cx="12" cy="12" r="10" stroke="#EF4444" strokeWidth="2" />
+    <path d="M12 8V12" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" />
+    <path
+      d="M12 16H12.01"
+      stroke="#EF4444"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 // --- Components ---
+
+const ErrorMsg = ({ msg }) => {
+  if (!msg) return null;
+  return (
+    <div className="flex items-center gap-1.5 mt-1.5 animate-in slide-in-from-top-1 fade-in duration-200">
+      <WarningIcon />
+      <span className="text-[#EF4444] text-[12px] font-medium leading-none">
+        {msg}
+      </span>
+    </div>
+  );
+};
 
 const SelectionTag = ({ label, selected, onClick, className = "" }) => (
   <button
@@ -135,7 +167,7 @@ const SelectionTag = ({ label, selected, onClick, className = "" }) => (
   </button>
 );
 
-const PersonalDetails = ({ data, updateData }) => (
+const PersonalDetails = ({ data, updateData, errors }) => (
   <div className="flex flex-col gap-7 pb-2">
     <div>
       <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px] mb-2">
@@ -159,6 +191,7 @@ const PersonalDetails = ({ data, updateData }) => (
           />
         ))}
       </div>
+      <ErrorMsg msg={errors.gender} />
     </div>
 
     <div className="flex flex-col gap-2">
@@ -176,6 +209,7 @@ const PersonalDetails = ({ data, updateData }) => (
           />
         ))}
       </div>
+      <ErrorMsg msg={errors.maritalStatus} />
     </div>
 
     <div className="flex flex-col gap-2">
@@ -187,8 +221,10 @@ const PersonalDetails = ({ data, updateData }) => (
         size="large"
         value={data.fatherName}
         onChange={(e) => updateData({ fatherName: e.target.value })}
+        status={errors.fatherName ? "error" : ""}
         className="h-[45px] rounded-lg border-[#949494] border-opacity-50"
       />
+      <ErrorMsg msg={errors.fatherName} />
     </div>
 
     <div className="flex flex-col gap-2">
@@ -200,8 +236,10 @@ const PersonalDetails = ({ data, updateData }) => (
         size="large"
         value={data.motherName}
         onChange={(e) => updateData({ motherName: e.target.value })}
+        status={errors.motherName ? "error" : ""}
         className="h-[45px] rounded-lg border-[#949494] border-opacity-50"
       />
+      <ErrorMsg msg={errors.motherName} />
     </div>
 
     <div className="flex flex-col gap-2">
@@ -219,11 +257,12 @@ const PersonalDetails = ({ data, updateData }) => (
           />
         ))}
       </div>
+      <ErrorMsg msg={errors.pep} />
     </div>
   </div>
 );
 
-const FinancialDetails = ({ data, updateData }) => (
+const FinancialDetails = ({ data, updateData, errors }) => (
   <div className="flex flex-col gap-7 pb-2">
     <div>
       <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px] mb-2">
@@ -258,6 +297,7 @@ const FinancialDetails = ({ data, updateData }) => (
           />
         ))}
       </div>
+      <ErrorMsg msg={errors.occupation} />
     </div>
 
     <div className="flex flex-col gap-2">
@@ -281,11 +321,12 @@ const FinancialDetails = ({ data, updateData }) => (
           />
         ))}
       </div>
+      <ErrorMsg msg={errors.incomeSlab} />
     </div>
   </div>
 );
 
-const GeographicalDetails = ({ data, updateData }) => (
+const GeographicalDetails = ({ data, updateData, errors }) => (
   <div className="flex flex-col gap-7 pb-2">
     <div>
       <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px] mb-2">
@@ -311,6 +352,7 @@ const GeographicalDetails = ({ data, updateData }) => (
           />
         ))}
       </div>
+      <ErrorMsg msg={errors.countryOfBirth} />
     </div>
 
     <div className="flex flex-col gap-2">
@@ -318,60 +360,81 @@ const GeographicalDetails = ({ data, updateData }) => (
         Confirm current location
       </label>
       <Button
-        type="primary"
-        icon={<LocationIcon />}
+        icon={<RouteSquare variant="bulk" color="white" />}
         size="large"
         onClick={() => updateData({ locationConfirmed: true })}
-        // [Fixed] Use ! at start for important
-        className="!h-[49px] rounded-lg !bg-[#5A71FF] text-white font-semibold text-[14px] border-none hover:!bg-[#4a61ef]"
+        className="!h-[49px] rounded-lg !bg-[#5A71FF] !text-white font-semibold text-[14px] border-none hover:!bg-[#4a61ef] shadow-none"
         block
       >
         {data.locationConfirmed ? "Location Confirmed" : "Use Current Location"}
       </Button>
+      <ErrorMsg msg={errors.locationConfirmed} />
     </div>
   </div>
 );
 
-const DocumentVerification = ({ data, updateData }) => {
-  const UploadBox = ({ label, valueKey, description }) => (
-    <div className="flex flex-col gap-2">
-      {data[valueKey] ? (
-        <div className="flex items-center justify-between p-3 bg-[#EFEFEF] rounded-lg border border-transparent">
-          <div className="flex items-center gap-2 overflow-hidden">
-            <span className="text-[#324CEA]">📄</span>
-            <div className="flex flex-col">
-              <span className="text-[12px] font-semibold text-[#454E63] truncate max-w-[150px]">
-                {data[valueKey].name || "Document.pdf"}
-              </span>
-              <span className="text-[10px] text-[#707175]">Uploaded</span>
+const DocumentVerification = ({ data, updateData, errors }) => {
+  const UploadBox = ({ label, valueKey, description, hasError }) => {
+    const fileInputRef = useRef(null);
+
+    const handleContainerClick = () => {
+      fileInputRef.current.click();
+    };
+
+    const handleFileChange = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        updateData({ [valueKey]: { name: file.name, file } });
+        message.success(`${label} uploaded`);
+      }
+    };
+
+    return (
+      <div className="flex flex-col gap-2">
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          className="hidden"
+          accept="image/*,.pdf"
+        />
+        {data[valueKey] ? (
+          <div className="flex items-center justify-between p-3 bg-[#EFEFEF] rounded-lg border border-transparent">
+            <div className="flex items-center gap-2 overflow-hidden">
+              <span className="text-[#324CEA]">📄</span>
+              <div className="flex flex-col">
+                <span className="text-[12px] font-semibold text-[#454E63] truncate max-w-[150px]">
+                  {data[valueKey].name}
+                </span>
+                <span className="text-[10px] text-[#707175]">Uploaded</span>
+              </div>
             </div>
+            <button
+              onClick={() => updateData({ [valueKey]: null })}
+              className="text-red-500 text-xs font-bold"
+            >
+              Remove
+            </button>
           </div>
-          <button
-            onClick={() => updateData({ [valueKey]: null })}
-            className="text-red-500 text-xs font-bold"
+        ) : (
+          <div
+            className={`flex flex-col items-center justify-center p-5 bg-[#F7F7F7] border ${
+              hasError
+                ? "border-red-500 bg-red-50"
+                : "border-dashed border-[#111B22]"
+            } rounded-lg cursor-pointer hover:bg-gray-100 transition-colors`}
+            onClick={handleContainerClick}
           >
-            Remove
-          </button>
-        </div>
-      ) : (
-        <div
-          className="flex flex-col items-center justify-center p-5 bg-[#F7F7F7] border border-dashed border-[#111B22] rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
-          onClick={() => {
-            setTimeout(() => {
-              updateData({ [valueKey]: { name: `scanned_${valueKey}.pdf` } });
-              message.success(`${label} uploaded`);
-            }, 500);
-          }}
-        >
-          <UploadIcon />
-          <p className="mt-3 text-[12px] font-medium text-[#707175] text-center max-w-[280px]">
-            {description ||
-              "Choose a pdf or image file from your device to upload. Max allowed size 15MB."}
-          </p>
-        </div>
-      )}
-    </div>
-  );
+            <UploadIcon />
+            <p className="mt-3 text-[12px] font-medium text-[#707175] text-center max-w-[280px]">
+              {description ||
+                "Choose a pdf or image file from your device to upload. Max allowed size 15MB."}
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-7 pb-2">
@@ -380,18 +443,8 @@ const DocumentVerification = ({ data, updateData }) => {
           Document verification
         </h2>
         <p className="text-[14px] font-medium text-[#707175] leading-[17px]">
-          Please provide your Aadhaar number and signature
+          Verify your identity
         </p>
-      </div>
-
-      <div>
-        <label className="text-[20px] font-semibold text-[#454E63] block mb-1">
-          PAN card
-        </label>
-        <p className="text-[14px] text-[#707175] mb-4">
-          Scan or upload a photo of your PAN card
-        </p>
-        <UploadBox label="PAN Card" valueKey="panCard" />
       </div>
 
       <div className="flex flex-col gap-2">
@@ -399,10 +452,12 @@ const DocumentVerification = ({ data, updateData }) => {
           Verify address with digilocker
         </label>
         <Button
-          type="primary"
           size="large"
-          // [Fixed] Use ! at start for important
-          className="!h-[49px] rounded-lg !bg-[#5A71FF] text-white font-semibold text-[14px] border-none hover:!bg-[#4a61ef]"
+          className={`!h-[49px] rounded-lg font-semibold text-[14px] border-none shadow-none ${
+            data.digilockerVerified
+              ? "!bg-[#D7F1DC] !text-[#38B84F] hover:!bg-[#D7F1DC]"
+              : "!bg-[#5A71FF] !text-white hover:!bg-[#4a61ef]"
+          }`}
           block
           onClick={() => updateData({ digilockerVerified: true })}
         >
@@ -410,45 +465,43 @@ const DocumentVerification = ({ data, updateData }) => {
             ? "Verified with DigiLocker ✅"
             : "Verify address with DigiLocker"}
         </Button>
-      </div>
-
-      <div>
-        <label className="text-[14px] font-semibold text-[#32323E] block mb-2">
-          Your Signature
-        </label>
-        <UploadBox label="Signature" valueKey="signature" />
+        <ErrorMsg msg={errors.digilockerVerified} />
       </div>
 
       <div>
         <label className="text-[14px] font-semibold text-[#32323E] block mb-2">
           Your passport size photo
         </label>
-        <UploadBox label="Photo" valueKey="photo" />
+        <UploadBox label="Photo" valueKey="photo" hasError={!!errors.photo} />
+        <ErrorMsg msg={errors.photo} />
       </div>
     </div>
   );
 };
 
-// --- Updated Review Details with better separation ---
+// --- Review Details ---
 const ReviewDetails = ({ data, onEditStep }) => {
-  // A helper component to create visual separation blocks
   const SectionBlock = ({ title, stepIndex, children }) => (
-    <div className="bg-white border border-[#EBEBF0] rounded-xl p-4 mb-6 shadow-sm">
-      <div className="flex justify-between items-center mb-4 border-b border-[#F0F0F0] pb-2">
-        <h3 className="text-[16px] font-bold text-[#32323E]">{title}</h3>
+    <div className="bg-white rounded-[16px] p-4 mb-4 shadow-sm">
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-[16px] font-semibold text-[#32323E]">{title}</h3>
         <button
           onClick={() => onEditStep(stepIndex)}
-          className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+          className="p-1 hover:bg-gray-100 rounded-full transition-colors"
         >
           <EditIcon size={20} />
         </button>
       </div>
-      <div className="flex flex-col gap-4">{children}</div>
+      <div className="flex flex-col">{children}</div>
     </div>
   );
 
-  const DataRow = ({ label, value }) => (
-    <div className="flex flex-col gap-1">
+  const DataRow = ({ label, value, isLast }) => (
+    <div
+      className={`flex flex-col gap-1 ${
+        isLast ? "" : "border-b border-[#EBEBF0] pb-3 mb-3"
+      }`}
+    >
       <span className="text-[14px] font-medium text-[#707175]">{label}</span>
       <span className="text-[16px] font-semibold text-[#454E63]">
         {value || "-"}
@@ -457,10 +510,10 @@ const ReviewDetails = ({ data, onEditStep }) => {
   );
 
   return (
-    <div className="flex flex-col pb-2">
-      <div className="mb-8">
+    <div className="flex flex-col pb-4">
+      <div className="mb-6 px-1">
         <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px] mb-2">
-          Personal Details
+          Review Details
         </h2>
         <p className="text-[14px] font-medium text-[#707175] leading-[17px]">
           Take a moment to verify your details. Once submitted, these will be
@@ -475,12 +528,12 @@ const ReviewDetails = ({ data, onEditStep }) => {
         <DataRow label="Marital Status" value={data.maritalStatus} />
         <DataRow label="Father's Name" value={data.fatherName} />
         <DataRow label="Mother's Name" value={data.motherName} />
-        <DataRow label="PEP Status" value={data.pep} />
+        <DataRow label="PEP Status" value={data.pep} isLast={true} />
       </SectionBlock>
 
       <SectionBlock title="Financial Info" stepIndex={2}>
         <DataRow label="Occupation" value={data.occupation} />
-        <DataRow label="Income Slab" value={data.incomeSlab} />
+        <DataRow label="Income Slab" value={data.incomeSlab} isLast={true} />
       </SectionBlock>
 
       <SectionBlock title="Geographical Info" stepIndex={3}>
@@ -490,33 +543,44 @@ const ReviewDetails = ({ data, onEditStep }) => {
           value={
             data.locationConfirmed ? "12.9716° N, 77.5946° E" : "Not captured"
           }
+          isLast={true}
         />
       </SectionBlock>
 
-      {/* Documents Section Separated */}
       <SectionBlock title="Documents" stepIndex={4}>
         <div className="flex flex-col gap-3">
-          {[data.panCard, data.signature, data.photo]
-            .filter(Boolean)
-            .map((doc, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between bg-[#F9F9F9] p-3 rounded-lg border border-[#EBEBF0]"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-xl">📄</span>
-                  <span className="text-[14px] font-medium text-[#454E63]">
-                    {doc.name}
-                  </span>
-                </div>
-                <span className="text-[12px] font-bold text-[#324CEA]">
-                  100%
+          <div className="flex items-center justify-between bg-[#F9F9F9] p-3 rounded-lg border border-[#EBEBF0]">
+            <div className="flex items-center gap-3">
+              <span className="text-xl">🏛️</span>
+              <span className="text-[14px] font-medium text-[#454E63]">
+                DigiLocker
+              </span>
+            </div>
+            <span
+              className={`text-[12px] font-bold ${
+                data.digilockerVerified ? "text-green-600" : "text-orange-500"
+              }`}
+            >
+              {data.digilockerVerified ? "Verified" : "Pending"}
+            </span>
+          </div>
+
+          {data.photo && (
+            <div className="flex items-center justify-between bg-[#F9F9F9] p-3 rounded-lg border border-[#EBEBF0]">
+              <div className="flex items-center gap-3">
+                <span className="text-xl">📸</span>
+                <span className="text-[14px] font-medium text-[#454E63]">
+                  {data.photo.name}
                 </span>
               </div>
-            ))}
-          {![data.panCard, data.signature, data.photo].some(Boolean) && (
+              <span className="text-[12px] font-bold text-[#324CEA]">
+                Uploaded
+              </span>
+            </div>
+          )}
+          {!data.photo && (
             <p className="text-sm text-gray-400 italic">
-              No documents uploaded
+              Passport photo missing
             </p>
           )}
         </div>
@@ -529,6 +593,7 @@ export default function KYCFlow() {
   const [step, setStep] = useState(1);
   const totalSteps = 5;
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const [formData, setFormData] = useState({
     gender: "",
@@ -540,16 +605,65 @@ export default function KYCFlow() {
     incomeSlab: "",
     countryOfBirth: "",
     locationConfirmed: false,
-    panCard: null,
     digilockerVerified: false,
-    signature: null,
     photo: null,
   });
 
-  const updateFormData = (newData) =>
+  // Clear errors when specific fields are updated
+  const updateFormData = (newData) => {
     setFormData((prev) => ({ ...prev, ...newData }));
+    // Clear error for keys in newData
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      Object.keys(newData).forEach((key) => delete newErrors[key]);
+      return newErrors;
+    });
+  };
+
+  const validateStep = () => {
+    const newErrors = {};
+    let isValid = true;
+
+    switch (step) {
+      case 1:
+        if (!formData.gender) newErrors.gender = "Gender is required";
+        if (!formData.maritalStatus)
+          newErrors.maritalStatus = "Marital status is required";
+        if (!formData.fatherName)
+          newErrors.fatherName = "Father's name is required";
+        if (!formData.motherName)
+          newErrors.motherName = "Mother's name is required";
+        if (!formData.pep) newErrors.pep = "PEP selection is required";
+        break;
+      case 2:
+        if (!formData.occupation)
+          newErrors.occupation = "Occupation is required";
+        if (!formData.incomeSlab)
+          newErrors.incomeSlab = "Income slab is required";
+        break;
+      case 3:
+        if (!formData.countryOfBirth)
+          newErrors.countryOfBirth = "Country is required";
+        if (!formData.locationConfirmed)
+          newErrors.locationConfirmed = "Location confirmation required";
+        break;
+      case 4:
+        if (!formData.digilockerVerified)
+          newErrors.digilockerVerified = "DigiLocker verification required";
+        if (!formData.photo) newErrors.photo = "Passport photo required";
+        break;
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      isValid = false;
+    }
+
+    return isValid;
+  };
 
   const isStepValid = useMemo(() => {
+    // Only used for visual styling, logic mirrors validateStep
     switch (step) {
       case 1:
         return (
@@ -564,9 +678,7 @@ export default function KYCFlow() {
       case 3:
         return formData.countryOfBirth && formData.locationConfirmed;
       case 4:
-        return (
-          formData.digilockerVerified && formData.signature && formData.photo
-        );
+        return formData.digilockerVerified && formData.photo;
       case 5:
         return true;
       default:
@@ -575,15 +687,19 @@ export default function KYCFlow() {
   }, [step, formData]);
 
   const handleNext = () => {
-    if (!isStepValid) return;
+    if (!validateStep()) {
+      message.error("Please fill all required details");
+      return;
+    }
+
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
       if (step < totalSteps) {
         setStep(step + 1);
-        // On desktop, scroll content to top.
         const contentDiv = document.getElementById("kyc-scroll-container");
         if (contentDiv) contentDiv.scrollTop = 0;
+        window.scrollTo(0, 0);
       } else {
         message.success("KYC Submitted Successfully!");
       }
@@ -591,7 +707,10 @@ export default function KYCFlow() {
   };
 
   const handleBack = () => {
-    if (step > 1) setStep(step - 1);
+    if (step > 1) {
+      setStep(step - 1);
+      setErrors({}); // Clear errors when going back
+    }
   };
 
   const progressPercent = (step / totalSteps) * 100;
@@ -601,7 +720,12 @@ export default function KYCFlow() {
       theme={{
         token: { colorPrimary: "#111B22", fontFamily: "inherit" },
         components: {
-          Input: { activeBorderColor: "#111B22", hoverBorderColor: "#111B22" },
+          Input: {
+            activeBorderColor: "#111B22",
+            hoverBorderColor: "#111B22",
+            errorHoverBorderColor: "#EF4444",
+            errorBorderColor: "#EF4444",
+          },
           Button: {
             colorPrimary: "#111B22",
             borderRadius: 12,
@@ -610,23 +734,17 @@ export default function KYCFlow() {
         },
       }}
     >
-      {/* MAIN CONTAINER 
-          - On Mobile: fixed inset-0 with h-dvh ensures it takes full viewport height and stays there.
-      */}
+      {/* MAIN CONTAINER */}
       <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
-        {/* CARD CONTAINER 
-            - Flex column layout allows us to pin Header and Footer (shrink-0)
-            - Content (flex-1) scrolls in between.
-        */}
+        {/* CARD CONTAINER */}
         <div
           className="
             flex flex-col h-full w-full relative
             md:flex-none md:w-[512px] md:h-[600px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden
         "
         >
-          {/* HEADER (Fixed height, shrink-0 to prevent compression) */}
+          {/* HEADER */}
           <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
-            {/* Progress Bar */}
             <div className="absolute bottom-0 left-0 h-1 bg-[#F6F7F8] w-full">
               <div
                 className="h-full bg-[#324CEA] transition-all duration-500 ease-in-out"
@@ -645,59 +763,62 @@ export default function KYCFlow() {
             <span className="text-[16px] font-medium text-[#454E63]">KYC</span>
           </div>
 
-          {/* SCROLLABLE CONTENT (Flex-1 takes remaining space) */}
+          {/* SCROLLABLE CONTENT */}
           <div
             id="kyc-scroll-container"
             className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative"
           >
             <div className="p-4 md:p-8">
-              <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[400px]">
-                {step === 1 && (
-                  <PersonalDetails
-                    data={formData}
-                    updateData={updateFormData}
-                  />
-                )}
-                {step === 2 && (
-                  <FinancialDetails
-                    data={formData}
-                    updateData={updateFormData}
-                  />
-                )}
-                {step === 3 && (
-                  <GeographicalDetails
-                    data={formData}
-                    updateData={updateFormData}
-                  />
-                )}
-                {step === 4 && (
-                  <DocumentVerification
-                    data={formData}
-                    updateData={updateFormData}
-                  />
-                )}
-                {step === 5 && (
-                  <ReviewDetails data={formData} onEditStep={setStep} />
-                )}
-              </div>
+              {/* Conditionally render single white card wrapper for Steps 1-4, NO wrapper for Step 5 */}
+              {step === 5 ? (
+                <ReviewDetails data={formData} onEditStep={setStep} />
+              ) : (
+                <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[400px]">
+                  {step === 1 && (
+                    <PersonalDetails
+                      data={formData}
+                      updateData={updateFormData}
+                      errors={errors}
+                    />
+                  )}
+                  {step === 2 && (
+                    <FinancialDetails
+                      data={formData}
+                      updateData={updateFormData}
+                      errors={errors}
+                    />
+                  )}
+                  {step === 3 && (
+                    <GeographicalDetails
+                      data={formData}
+                      updateData={updateFormData}
+                      errors={errors}
+                    />
+                  )}
+                  {step === 4 && (
+                    <DocumentVerification
+                      data={formData}
+                      updateData={updateFormData}
+                      errors={errors}
+                    />
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
-          {/* FIXED FOOTER (Shrink-0 prevents it from moving, sits at bottom of flex container) */}
-          <div className="shrink-0 w-full bg-white shadow-[0_-5px_56px_rgba(0,0,0,0.11)] p-4 md:px-6 md:py-4 flex justify-center items-center z-30">
+          {/* FIXED FOOTER */}
+          <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-4 flex justify-center items-center z-30">
             <Button
-              type="primary"
               onClick={handleNext}
               loading={loading}
-              disabled={!isStepValid}
               block
-              // [Fixed] Added !h-[54px] and shadow-none, removed hover shadow
               className={`
-                        !h-[54px] text-[16px] font-semibold border-none shadow-none rounded-xl
+                        !h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl 
                         ${
                           isStepValid
-                            ? "!bg-[#111B22] text-[#F9F9F9]"
-                            : "!bg-[#E3E3E3] text-gray-400 cursor-not-allowed hover:!bg-[#E3E3E3] hover:text-gray-400"
+                            ? "!bg-[#111B22] !text-[#F9F9F9]"
+                            : "!bg-[#E3E3E3] !text-white  hover:!bg-[#E3E3E3] hover:text-gray-400"
                         }
                     `}
             >

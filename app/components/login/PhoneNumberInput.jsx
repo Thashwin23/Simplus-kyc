@@ -3,7 +3,6 @@
 import { Button, Input, message } from "antd";
 import { useEffect, useState } from "react";
 
-
 const SimplusLogo = () => (
   <div className="flex items-center justify-center gap-2 mb-14 mt-2">
     <img
@@ -13,8 +12,6 @@ const SimplusLogo = () => (
     />
   </div>
 );
-
-
 
 // [GEMINI] Added isLoading prop
 const PhoneNumberInput = ({ onProceed, isLoading }) => {
@@ -40,7 +37,6 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
     return () => window.removeEventListener("keydown", listener);
   }, [phone]);
 
-  
   //related to button placeholder
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
@@ -143,3 +139,26 @@ const PhoneNumberInput = ({ onProceed, isLoading }) => {
 };
 
 export default PhoneNumberInput;
+
+<div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-4 flex justify-center items-center z-30">
+  <Button
+    type="primary"
+    onClick={handleNext}
+    loading={loading}
+    disabled={!isStepValid}
+    block
+    className={`
+
+                        !h-[54px] text-[16px] font-semibold  rounded-xl
+
+                        ${
+                          isStepValid
+                            ? "!bg-[#111B22] text-[#F9F9F9]"
+                            : "!bg-[#E3E3E3] text-gray-400 cursor-not-allowed hover:!bg-[#E3E3E3] hover:text-gray-400"
+                        }
+
+                    `}
+  >
+    {step === totalSteps ? "Confirm" : "Next"}
+  </Button>
+</div>;
