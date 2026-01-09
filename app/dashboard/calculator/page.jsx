@@ -426,7 +426,7 @@ const NetworthCalculator = () => {
                 <p className="text-md  text-gray-500">
                   Total{" "}
                   {selectedType.charAt(0).toUpperCase() + selectedType.slice(1)}{" "}
-                  :
+                  Values :
                 </p>
                 <p className="text-xl font-bold text-black">
                   {formatCurrency(totalValue)}
