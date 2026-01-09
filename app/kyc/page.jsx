@@ -808,7 +808,7 @@ export default function KYCFlow() {
           </div>
 
           {/* FIXED FOOTER */}
-          <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-4 flex justify-center items-center z-30">
+          <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-6 flex justify-center items-center z-30">
             <Button
               onClick={handleNext}
               loading={loading}
@@ -822,7 +822,7 @@ export default function KYCFlow() {
                         }
                     `}
             >
-              {step === totalSteps ? "Confirm" : "Next"}
+              {step === totalSteps ? "Submit" : "Next"}
             </Button>
           </div>
         </div>
