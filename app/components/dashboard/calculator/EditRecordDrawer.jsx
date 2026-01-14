@@ -9,7 +9,7 @@ import {
   InputNumber,
   Spin,
   Popconfirm,
-  AutoComplete, // Added AutoComplete
+  AutoComplete,
 } from "antd";
 
 import { CloseCircle, Trash } from "iconsax-react";
@@ -32,9 +32,8 @@ export default function EditRecordDrawer({
   const [selectedCategory, setSelectedCategory] = useState("asset");
   const [delLoading, setDelLoading] = useState(false);
 
-  // --- NEW STATE FOR TAX LOGIC (Copied from Add Drawer) ---
+  // --- TAX STATE ---
   const [taxRegime, setTaxRegime] = useState("new");
-  const [taxationRate, setTaxationRate] = useState(0);
 
   // Watch form value for tax calculation
   const amountValue = Form.useWatch("value", form);
@@ -52,63 +51,77 @@ export default function EditRecordDrawer({
         name: itemToEdit.name,
         value: itemToEdit.value,
         category: itemToEdit.type,
+        // Pre-fill existing tax/inflation values if available
+        taxation: itemToEdit.taxation,
+        inflation: itemToEdit.inflation,
       });
       setSelectedCategory(itemToEdit.type);
 
-      // Pre-fill Tax details if they exist, otherwise default
       if (itemToEdit.type === "asset") {
         setTaxRegime(itemToEdit.taxRegime || "new");
-        // Rate will be recalculated by the useEffect below based on value
       }
     } else {
       form.resetFields();
       setTaxRegime("new");
-      setTaxationRate(0);
     }
   }, [itemToEdit, form, open]);
 
-  // --- TAX CALCULATION LOGIC (Copied from Add Drawer) ---
+  // --- TAX & INFLATION CALCULATION LOGIC ---
   useEffect(() => {
-    if (selectedCategory !== "asset") {
-      setTaxationRate(0);
-      return;
-    }
+    // Only calculate for Assets
+    if (selectedCategory !== "asset") return;
 
+    // We check if the form is touched or if we want to enforce calculation logic
+    // For Edit mode, often we want to recalculate if the user changes the Amount or Regime.
     const value = parseFloat(amountValue) || 0;
-    let rate = 0;
+    let calcTaxRate = 0;
+    let calcInflationRate = 0;
 
     if (taxRegime === "new") {
-      // New Regime FY 2025-26
-      if (value <= 400000) rate = 0;
-      else if (value <= 800000) rate = 5;
-      else if (value <= 1200000) rate = 10;
-      else if (value <= 1600000) rate = 15;
-      else if (value <= 2000000) rate = 20;
-      else if (value <= 2400000) rate = 25;
-      else rate = 30;
+      // --- NEW REGIME VALUES ---
+      calcInflationRate = 5.5;
+
+      // New Regime Slabs (FY 2025-26)
+      if (value <= 400000) calcTaxRate = 0;
+      else if (value <= 800000) calcTaxRate = 5;
+      else if (value <= 1200000) calcTaxRate = 10;
+      else if (value <= 1600000) calcTaxRate = 15;
+      else if (value <= 2000000) calcTaxRate = 20;
+      else if (value <= 2400000) calcTaxRate = 25;
+      else calcTaxRate = 30;
     } else {
+      // --- OLD REGIME VALUES ---
+      calcInflationRate = 6.0;
+
       // Old Regime Slabs
-      if (value <= 250000) rate = 0;
-      else if (value <= 500000) rate = 5;
-      else if (value <= 1000000) rate = 20;
-      else rate = 30;
+      if (value <= 250000) calcTaxRate = 0;
+      else if (value <= 500000) calcTaxRate = 5;
+      else if (value <= 1000000) calcTaxRate = 20;
+      else calcTaxRate = 30;
     }
 
-    setTaxationRate(rate);
-  }, [amountValue, taxRegime, selectedCategory]);
+    // Update the inputs
+    // Note: In a real edit scenario, you might want to check if the user manually edited these fields
+    // before overwriting them. For now, this mimics the "Add" behavior.
+    form.setFieldsValue({
+      taxation: calcTaxRate,
+      inflation: calcInflationRate,
+    });
+  }, [amountValue, taxRegime, selectedCategory, form]);
 
   const handleUpdateRecord = async (values) => {
     if (!editItemId) return;
     setIsLoading(true);
 
-    // Updated payload to include tax details for assets
+    // Updated payload to include taxation and inflation
     const payload = {
       type: selectedCategory,
       name: values.name,
       value: values.value,
       ...(selectedCategory === "asset" && {
         taxRegime: taxRegime,
-        taxRate: taxationRate,
+        taxation: values.taxation, // Send from input
+        inflation: values.inflation, // Send from input
       }),
     };
 
@@ -270,7 +283,7 @@ export default function EditRecordDrawer({
               <div className="pt-2 border-t border-gray-100 animate-fade-in mb-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-[#32323E] font-semibold text-base">
-                    Tax Details
+                    Tax & Inflation Details
                   </h3>
                 </div>
 
@@ -310,19 +323,43 @@ export default function EditRecordDrawer({
                   </p>
                 </div>
 
-                {/* Applicable Tax Rate Display */}
-                <div>
-                  <span className="text-[#707175] font-medium block mb-2">
-                    Applicable Tax Rate
-                  </span>
-                  <div className="w-full h-16 rounded-lg border border-[#d9d9d9] bg-white flex items-center justify-between px-4">
-                    <span className="text-2xl font-bold text-[#32323E]">
-                      {taxationRate}%
-                    </span>
-                    <span className="text-xs font-normal text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                      Calculated
-                    </span>
-                  </div>
+                {/* DYNAMIC INPUTS: TAXATION & INFLATION */}
+                <div className="grid grid-cols-2 gap-4">
+                  <Form.Item
+                    label={
+                      <span className="text-[#707175] font-medium">
+                        Tax Rate (%)
+                      </span>
+                    }
+                    name="taxation"
+                    rules={[{ required: true, message: "Required" }]}
+                  >
+                    <InputNumber
+                      size="large"
+                      placeholder="0"
+                      style={{ width: "100%" }}
+                      className="rounded-lg! h-12!"
+                      suffix="%"
+                    />
+                  </Form.Item>
+
+                  <Form.Item
+                    label={
+                      <span className="text-[#707175] font-medium">
+                        Inflation (%)
+                      </span>
+                    }
+                    name="inflation"
+                    rules={[{ required: true, message: "Required" }]}
+                  >
+                    <InputNumber
+                      size="large"
+                      placeholder="0"
+                      style={{ width: "100%" }}
+                      className="rounded-lg! h-12!"
+                      suffix="%"
+                    />
+                  </Form.Item>
                 </div>
               </div>
             )}

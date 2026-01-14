@@ -1,15 +1,7 @@
 "use client";
 import clientApi from "@/app/helpers/ClientApi";
 import { handleApiError } from "@/app/helpers/ErrorHandling";
-import {
-  Button,
-  Drawer,
-  Form,
-  Input,
-  InputNumber,
-  AutoComplete,
-  Select,
-} from "antd";
+import { Button, Drawer, Form, Input, InputNumber, AutoComplete } from "antd";
 import { CloseCircle } from "iconsax-react";
 import { useEffect, useState } from "react";
 import GlobalTabs from "./TabOptions";
@@ -45,15 +37,13 @@ const AddRecordDrawer = ({
     selectedType || "asset"
   );
 
-  // New State for Tax Logic
+  // Tax Regime State
   const [taxRegime, setTaxRegime] = useState("new");
-  const [taxationRate, setTaxationRate] = useState(0);
 
-  // Watch form values
+  // Watch form values to trigger calculations
   const nameValue = Form.useWatch("name", form);
-  const customNameValue = Form.useWatch("customName", form); // Watch custom name
+  const customNameValue = Form.useWatch("customName", form);
   const amountValue = Form.useWatch("value", form);
-  const assetTypeValue = Form.useWatch("assetType", form);
 
   // Validation Logic
   const isNameValid = nameValue === "Others" ? !!customNameValue : !!nameValue;
@@ -64,42 +54,49 @@ const AddRecordDrawer = ({
       : !!nameValue && !!amountValue && !!selectedCategory;
 
   // ---------------------------------------------------------
-  // TAX CALCULATION LOGIC
+  // TAX & INFLATION CALCULATION LOGIC
   // ---------------------------------------------------------
   useEffect(() => {
-    if (selectedCategory !== "asset") {
-      setTaxationRate(0);
-      return;
-    }
+    // Only calculate for Assets
+    if (selectedCategory !== "asset") return;
 
     const value = parseFloat(amountValue) || 0;
-    let rate = 0;
+    let calcTaxRate = 0;
+    let calcInflationRate = 0;
 
     if (taxRegime === "new") {
-      // New Regime FY 2025-26
-      if (value <= 400000) rate = 0;
-      else if (value <= 800000) rate = 5;
-      else if (value <= 1200000) rate = 10;
-      else if (value <= 1600000) rate = 15;
-      else if (value <= 2000000) rate = 20;
-      else if (value <= 2400000) rate = 25;
-      else rate = 30;
+      // --- NEW REGIME VALUES ---
+      calcInflationRate = 5.5; // Separate value for New
+
+      // New Regime Slabs (FY 2025-26)
+      if (value <= 400000) calcTaxRate = 0;
+      else if (value <= 800000) calcTaxRate = 5;
+      else if (value <= 1200000) calcTaxRate = 10;
+      else if (value <= 1600000) calcTaxRate = 15;
+      else if (value <= 2000000) calcTaxRate = 20;
+      else if (value <= 2400000) calcTaxRate = 25;
+      else calcTaxRate = 30;
     } else {
+      // --- OLD REGIME VALUES ---
+      calcInflationRate = 6.0; // Separate value for Old
+
       // Old Regime Slabs
-      if (value <= 250000) rate = 0;
-      else if (value <= 500000) rate = 5;
-      else if (value <= 1000000) rate = 20;
-      else rate = 30;
+      if (value <= 250000) calcTaxRate = 0;
+      else if (value <= 500000) calcTaxRate = 5;
+      else if (value <= 1000000) calcTaxRate = 20;
+      else calcTaxRate = 30;
     }
 
-    setTaxationRate(rate);
-  }, [amountValue, taxRegime, selectedCategory]);
+    // This updates the inputs immediately when you switch regimes
+    form.setFieldsValue({
+      taxation: calcTaxRate,
+      inflation: calcInflationRate,
+    });
+  }, [amountValue, taxRegime, selectedCategory, form]);
 
   const handleAddRecord = async (values) => {
     setIsLoading(true);
 
-    // Determine the final name to send
-    // If user selected "Others", use the custom input value
     const finalName =
       values.name === "Others" ? values.customName : values.name;
 
@@ -107,10 +104,12 @@ const AddRecordDrawer = ({
       type: selectedCategory,
       name: finalName,
       value: values.value,
+      // Pass the specific Tax/Inflation values visible in the input
       ...(selectedCategory === "asset" && {
         assetType: values.assetType,
         taxRegime: taxRegime,
-        taxRate: taxationRate,
+        taxation: values.taxation,
+        inflation: values.inflation,
       }),
     };
 
@@ -162,7 +161,6 @@ const AddRecordDrawer = ({
       closeIcon={false}
     >
       <Form form={form} layout="vertical" onFinish={handleAddRecord}>
-        {/* 1. Category Tabs */}
         <Form.Item
           label={
             <span className="text-[#32323E] text-base font-medium">
@@ -180,9 +178,6 @@ const AddRecordDrawer = ({
           />
         </Form.Item>
 
-        {/* --------------------------------------------------------- */}
-        {/* NAME SELECTION LOGIC                                      */}
-        {/* --------------------------------------------------------- */}
         {selectedCategory === "asset" ? (
           <Form.Item
             label={<span className="text-[#707175] font-medium">Name</span>}
@@ -214,7 +209,6 @@ const AddRecordDrawer = ({
             />
           </Form.Item>
         ) : (
-          // Standard Input for non-asset categories
           <Form.Item
             label={<span className="text-[#707175] font-medium">Name</span>}
             name="name"
@@ -228,7 +222,6 @@ const AddRecordDrawer = ({
           </Form.Item>
         )}
 
-        {/* 3. Common Value Input */}
         <Form.Item
           label={
             <span className="text-[#707175] font-medium">Monetary Value</span>
@@ -247,22 +240,18 @@ const AddRecordDrawer = ({
         </Form.Item>
 
         {/* --------------------------------------------------------- */}
-        {/* START: CONDITIONAL INPUTS FOR ASSET ONLY                  */}
+        {/* ASSET SPECIFIC: TAX & INFLATION INPUTS                    */}
         {/* --------------------------------------------------------- */}
         {selectedCategory === "asset" && (
           <div className="animate-fade-in space-y-4">
-            {/* Asset Type Dropdown */}
-
-            {/* --- TAX DETAILS SECTION --- */}
             <div className="pt-2 border-t border-gray-100">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-[#32323E] font-semibold text-base">
-                  Tax Details
+                  Tax & Inflation Details
                 </h3>
-                {/* [GEMINI] Removed the Automated tag as requested */}
               </div>
 
-              {/* Tax Regime Selector */}
+              {/* Tax Regime Toggle */}
               <div className="mb-4">
                 <span className="text-[#707175] font-medium block mb-2">
                   Select Tax Regime
@@ -298,27 +287,50 @@ const AddRecordDrawer = ({
                 </p>
               </div>
 
-              {/* Applicable Tax Rate Display */}
-              <div>
-                <span className="text-[#707175] font-medium block mb-2">
-                  Applicable Tax Rate
-                </span>
-                <div className="w-full h-16 rounded-lg border border-[#d9d9d9] bg-white flex items-center justify-between px-4">
-                  <span className="text-2xl font-bold text-[#32323E]">
-                    {taxationRate}%
-                  </span>
-                  <span className="text-xs font-normal text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                    Calculated
-                  </span>
-                </div>
+              {/* DYNAMIC INPUTS: TAXATION & INFLATION */}
+              <div className="grid grid-cols-2 gap-4">
+                <Form.Item
+                  label={
+                    <span className="text-[#707175] font-medium">
+                      Tax Rate (%)
+                    </span>
+                  }
+                  name="taxation"
+                  rules={[{ required: true, message: "Required" }]}
+                >
+                  <InputNumber
+                    size="large"
+                    placeholder="0"
+                    // Added style={{ width: "100%" }} to fix width issue
+                    style={{ width: "100%" }}
+                    className="rounded-lg! h-12!"
+                    suffix="%"
+                  />
+                </Form.Item>
+
+                <Form.Item
+                  label={
+                    <span className="text-[#707175] font-medium">
+                      Inflation (%)
+                    </span>
+                  }
+                  name="inflation"
+                  rules={[{ required: true, message: "Required" }]}
+                >
+                  <InputNumber
+                    size="large"
+                    placeholder="0"
+                    // Added style={{ width: "100%" }} to fix width issue
+                    style={{ width: "100%" }}
+                    className="rounded-lg! h-12!"
+                    suffix="%"
+                  />
+                </Form.Item>
               </div>
             </div>
-            {/* --- END TAX DETAILS --- */}
           </div>
         )}
-        {/* --------------------------------------------------------- */}
 
-        {/* Submit Button */}
         <Form.Item className={isDesktop ? "mt-10!" : "mt-8!"}>
           <Button
             type="primary"
