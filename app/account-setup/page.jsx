@@ -402,10 +402,7 @@ export default function AccountSetup() {
       <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
         {/* CARD CONTAINER */}
         <div
-          className="
-            flex flex-col h-full w-full relative
-            md:flex-none md:w-[512px] md:h-[684px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden
-        "
+          className={`flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[684px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden`}
         >
           {/* HEADER */}
           <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
@@ -458,14 +455,11 @@ export default function AccountSetup() {
               loading={loading}
               disabled={isButtonDisabled()}
               block
-              className={`
-                        !h-[49px] text-[18px] font-semibold border-none shadow-none rounded-xl 
-                        ${
-                          !isButtonDisabled()
-                            ? "!bg-[#111B22] text-[#F9F9F9] hover:!bg-[#2C343B]"
-                            : "!bg-[#C3C3C3] !text-[#EEEEEE] cursor-not-allowed hover:!bg-[#C3C3C3]"
-                        }
-                    `}
+              className={`!h-[49px] text-[18px] font-semibold border-none shadow-none rounded-xl ${
+                !isButtonDisabled()
+                  ? "!bg-[#111B22] text-[#F9F9F9] hover:!bg-[#2C343B]"
+                  : "!bg-[#C3C3C3] !text-[#EEEEEE] cursor-not-allowed hover:!bg-[#C3C3C3]"
+              }`}
             >
               {getButtonText()}
             </Button>
