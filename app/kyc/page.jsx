@@ -2,6 +2,8 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Button, Input, ConfigProvider, message } from "antd";
 import { RouteSquare } from "iconsax-react";
+import { Toaster, toast } from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 // --- Icons (Inline SVGs) ---
 const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
@@ -381,7 +383,9 @@ const DocumentVerification = ({ data, updateData, errors }) => {
       const file = e.target.files[0];
       if (file) {
         updateData({ [valueKey]: { name: file.name, file } });
-        message.success(`${label} uploaded`);
+        toast.success(`${label} uploaded`, {
+          duration: 3000,
+        });
       }
     };
 
@@ -586,6 +590,7 @@ const ReviewDetails = ({ data, onEditStep }) => {
 };
 
 export default function KYCFlow() {
+  const router = useRouter();
   const [step, setStep] = useState(1);
   const totalSteps = 5;
   const [loading, setLoading] = useState(false);
@@ -684,7 +689,8 @@ export default function KYCFlow() {
 
   const handleNext = () => {
     if (!validateStep()) {
-      message.error("Please fill all required details");
+      toast.error("Please fill all required details");
+
       return;
     }
 
@@ -697,7 +703,8 @@ export default function KYCFlow() {
         if (contentDiv) contentDiv.scrollTop = 0;
         window.scrollTo(0, 0);
       } else {
-        message.success("KYC Submitted Successfully!");
+        toast.success("KYC Submitted Successfully!");
+        router.push("/investorprofile");
       }
     }, 800);
   };
