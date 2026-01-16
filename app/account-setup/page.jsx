@@ -28,7 +28,7 @@ const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
 // --- Step 1: PAN & DOB ---
 const PanDobStep = ({ data, updateData }) => {
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-4">
       {/* Title Section */}
       <div className="flex flex-col gap-2">
         <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px]">
@@ -37,7 +37,6 @@ const PanDobStep = ({ data, updateData }) => {
         <p className="text-[14px] font-medium text-[#707175] leading-[17px]">
           Please enter 10 digit PAN number
         </p>
-        x
       </div>
 
       {/* Input Fields */}
@@ -47,7 +46,7 @@ const PanDobStep = ({ data, updateData }) => {
             PAN number
           </label>
           <Input
-            placeholder="QJ283P02I8"
+            placeholder="Please enter your PAN number"
             size="large"
             value={data.pan}
             onChange={(e) => updateData({ pan: e.target.value.toUpperCase() })}
@@ -95,7 +94,7 @@ const KycStatusStep = ({ status, userName }) => {
 
       {/* 2. User Name Middle (Prominent) */}
       {/* {userName && ( */}
-      <div className="flex flex-col items-center gap-1  items-center mt-8">
+      <div className="flex flex-col items-center gap-1  items-center mt-4">
         <h3 className="text-[16px] font-semibold text-[#454E63]">
           {"john_doe"}
         </h3>
@@ -106,11 +105,11 @@ const KycStatusStep = ({ status, userName }) => {
       {/* )} */}
 
       {/* 3. Large SVG (Center Visual) */}
-      <div className="flex-1 flex items-center justify-center w-full my-2">
+      <div className="flex-1 flex items-center justify-center w-full ">
         <img
           src={isVerified ? "/assets/kyc/kyc-1.svg" : "/assets/kyc/kyc-2.svg"}
           alt={isVerified ? "Verified" : "Pending"}
-          className="w-64 h-64 object-contain"
+          className="w-56 h-56 object-contain"
         />
       </div>
 
@@ -191,6 +190,7 @@ const OtpStep = ({ data, updateData, onResend, onBack }) => {
           <Input.OTP
             length={6}
             size="large"
+            inputMode="numeric"
             value={data.otp}
             onChange={(val) => updateData({ otp: val })}
             className="custom-otp-input"
@@ -224,11 +224,11 @@ const OtpStep = ({ data, updateData, onResend, onBack }) => {
 
 // --- Security Banner Component ---
 const SecurityBanner = () => (
-  <div className="bg-[#E2E7FF] border border-[#DAE0FF] rounded-2xl p-4 flex items-center justify-between relative overflow-hidden mt-6 h-[116px]">
+  <div className="bg-[#E2E7FF] border border-[#DAE0FF] rounded-2xl p-4 flex items-center justify-between relative overflow-hidden mt-6 h-[125px] mx-2">
     {/* Background Vectors simulation using gradients */}
-    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#E2E7FF] to-[#DAE0FF] opacity-10 rounded-full blur-2xl transform translate-x-10 -translate-y-10"></div>
+    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#E2E7FF] to-[#DAE0FF] opacity-10 rounded-full blur-2xl transform translate-x-10 -translate-y-10 "></div>
 
-    <div className="flex flex-col gap-2 z-10 max-w-[78%]">
+    <div className="flex flex-col gap-2 z-10 max-w-[78%] ">
       <div className="flex items-center gap-2">
         <h3 className="text-[16px] font-semibold text-[#111B22] leading-[20px]">
           Your Information Stays Secure
@@ -245,7 +245,7 @@ const SecurityBanner = () => (
       <img
         src="/assets/kyc/logo.svg"
         alt="Security Shield"
-        className="w-[110px] h-auto object-contain transform  opacity-90 translate-x-4 translate-y-1"
+        className="w-[110px] h-auto object-contain transform  opacity-90 translate-x-4 translate-y-2"
       />
     </div>
   </div>
@@ -402,7 +402,7 @@ export default function AccountSetup() {
           <div className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative">
             <div className="p-4 md:px-8 md:py-6">
               {/* Main White Card for Form */}
-              <div className="bg-white rounded-[16px] p-6  min-h-[300px] mb-6 m-2">
+              <div className="bg-white rounded-[16px] px-6 py-6  min-h-[240px] mb-6 m-2">
                 {step === "pan_dob" && (
                   <PanDobStep data={formData} updateData={updateFormData} />
                 )}
@@ -421,7 +421,7 @@ export default function AccountSetup() {
                   />
                 )}
               </div>
-              s{/* Security Banner (Only on first step) */}
+
               {isFirstStep && <SecurityBanner />}
             </div>
           </div>

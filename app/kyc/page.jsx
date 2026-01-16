@@ -1,9 +1,14 @@
 "use client";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Button, Input, ConfigProvider, message } from "antd";
-import { RouteSquare } from "iconsax-react";
+import { Document, RouteSquare } from "iconsax-react";
 import { Toaster, toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
+import {
+  EditOutlined,
+  FileOutlined,
+  CheckSquareFilled,
+} from "@ant-design/icons";
 
 // --- Icons (Inline SVGs) ---
 const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
@@ -325,7 +330,7 @@ const FinancialDetails = ({ data, updateData, errors }) => (
 );
 
 const GeographicalDetails = ({ data, updateData, errors }) => (
-  <div className="flex flex-col gap-7 pb-2">
+  <div className="flex flex-col gap-5 pb-2">
     <div>
       <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px] mb-2">
         Geographical details
@@ -401,7 +406,7 @@ const DocumentVerification = ({ data, updateData, errors }) => {
         {data[valueKey] ? (
           <div className="flex items-center justify-between p-3 bg-[#EFEFEF] rounded-lg border border-transparent">
             <div className="flex items-center gap-2 overflow-hidden">
-              <span className="text-[#324CEA]">📄</span>
+              <Document size={20} color="#292D32" />
               <div className="flex flex-col">
                 <span className="text-[12px] font-semibold text-[#454E63] truncate max-w-[150px]">
                   {data[valueKey].name}
@@ -547,41 +552,93 @@ const ReviewDetails = ({ data, onEditStep }) => {
         />
       </SectionBlock>
 
-      <SectionBlock title="Documents" stepIndex={4}>
+      <SectionBlock title="Document Verification" stepIndex={4}>
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between bg-[#F9F9F9] p-3 rounded-lg border border-[#EBEBF0]">
-            <div className="flex items-center gap-3">
-              <span className="text-xl">🏛️</span>
-              <span className="text-[14px] font-medium text-[#454E63]">
-                DigiLocker
-              </span>
-            </div>
-            <span
-              className={`text-[12px] font-bold ${
-                data.digilockerVerified ? "text-green-600" : "text-orange-500"
-              }`}
-            >
-              {data.digilockerVerified ? "Verified" : "Pending"}
-            </span>
-          </div>
+          {/* Header Title */}
 
-          {data.photo && (
-            <div className="flex items-center justify-between bg-[#F9F9F9] p-3 rounded-lg border border-[#EBEBF0]">
-              <div className="flex items-center gap-3">
-                <span className="text-xl">📸</span>
-                <span className="text-[14px] font-medium text-[#454E63]">
-                  {data.photo.name}
+          {/* Section 1: Address via DigiLocker */}
+          <div className="flex flex-col gap-2">
+            <span className="text-[14px] font-medium text-[#32323E]">
+              Address via DigiLocker
+            </span>
+
+            {data.digilockerVerified ? (
+              <div className="flex items-center justify-center gap-2.5 w-full h-[49px] bg-[#38B84F]/20 rounded-lg border border-transparent">
+                <span className="text-[14px] font-semibold text-[#38B84F]">
+                  Address verified using DigiLocker
                 </span>
               </div>
-              <span className="text-[12px] font-bold text-[#324CEA]">
-                Uploaded
+            ) : (
+              // Fallback state if not verified (Design not provided, assuming generic pending)
+              <div className="flex items-center justify-center gap-2 w-full h-[49px] bg-orange-100 rounded-lg text-orange-600 font-medium">
+                Verification Pending
+              </div>
+            )}
+          </div>
+
+          {/* Section 2: Signature */}
+          {/* <div className="flex flex-col gap-2">
+            <span className="text-[14px] font-medium text-[#32323E]">
+              Your Signature
+            </span>
+
+            {data.signature ? (
+              <div className="flex items-center justify-between w-full h-[54px] bg-[#EFEFEF] rounded-lg p-2 px-3">
+                <div className="flex items-center gap-3"> */}
+          {/* File Icon Placeholder */}
+          {/* <div className="w-[24px] h-[24px] flex items-center justify-center">
+                    <FileOutlined className="text-[24px] text-[#292D32]" />
+                  </div>
+
+                  <div className="flex flex-col">
+                    <span className="text-[12px] font-semibold text-[#454E63] leading-[15px]">
+                      {data.signature.name}
+                    </span>
+                    <span className="text-[12px] font-medium text-[#707175] leading-[15px]">
+                      {data.signature.size}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  className="text-[12px] font-medium text-[#FF383C] hover:underline"
+                  onClick={() => console.log("Remove clicked")}
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <div className="text-sm text-gray-400 italic">
+                Signature missing
+              </div>
+            )}
+          </div> */}
+
+          {/* Section 3: Photo (Optional based on your original code) */}
+          {data.photo && (
+            <div className="flex flex-col gap-2">
+              <span className="text-[14px] font-medium text-[#32323E]">
+                Your passport size photo
               </span>
+              <div className="flex items-center justify-between w-full h-[54px] bg-[#EFEFEF] rounded-lg p-2 px-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-[24px] h-[24px] flex items-center justify-center">
+                    <Document size={20} color="#292D32" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[12px] font-semibold text-[#454E63] leading-[15px]">
+                      {data.photo.name}
+                    </span>
+                    <span className="text-[12px] font-medium text-[#707175] leading-[15px]">
+                      {data.photo.size || "Unknown size"}
+                    </span>
+                  </div>
+                </div>
+                <button className="text-[12px] font-medium text-[#FF383C]">
+                  Remove
+                </button>
+              </div>
             </div>
-          )}
-          {!data.photo && (
-            <p className="text-sm text-gray-400 italic">
-              Passport photo missing
-            </p>
           )}
         </div>
       </SectionBlock>
@@ -771,7 +828,7 @@ export default function KYCFlow() {
               {step === 5 ? (
                 <ReviewDetails data={formData} onEditStep={setStep} />
               ) : (
-                <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[400px]">
+                <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[300px]">
                   {step === 1 && (
                     <PersonalDetails
                       data={formData}

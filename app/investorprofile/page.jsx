@@ -353,7 +353,7 @@ const FinancialDetails = ({ data, updateData, errors }) => (
 );
 
 const GeographicalDetails = ({ data, updateData, errors }) => (
-  <div className="flex flex-col gap-7 pb-2">
+  <div className="flex flex-col gap-5 pb-2">
     <div>
       <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px] mb-2">
         Geographical details
@@ -646,7 +646,7 @@ export default function InvestorProfile() {
               {step === 4 ? (
                 <ReviewDetails data={formData} onEditStep={setStep} />
               ) : (
-                <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[400px]">
+                <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[300px]">
                   {step === 1 && (
                     <PersonalDetails
                       data={formData}
