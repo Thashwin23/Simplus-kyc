@@ -406,7 +406,7 @@ const DocumentVerification = ({ data, updateData, errors }) => {
         {data[valueKey] ? (
           <div className="flex items-center justify-between p-3 bg-[#EFEFEF] rounded-lg border border-transparent">
             <div className="flex items-center gap-2 overflow-hidden">
-              <Document size={20} color="#292D32" />
+              <Document size={24} color="#292D32" />
               <div className="flex flex-col">
                 <span className="text-[12px] font-semibold text-[#454E63] truncate max-w-[150px]">
                   {data[valueKey].name}
@@ -623,7 +623,7 @@ const ReviewDetails = ({ data, onEditStep }) => {
               <div className="flex items-center justify-between w-full h-[54px] bg-[#EFEFEF] rounded-lg p-2 px-3">
                 <div className="flex items-center gap-3">
                   <div className="w-[24px] h-[24px] flex items-center justify-center">
-                    <Document size={20} color="#292D32" />
+                    <Document size={24} color="#292D32" />
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[12px] font-semibold text-[#454E63] leading-[15px]">
