@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Button, Input, ConfigProvider, DatePicker } from "antd";
 import { Toaster, toast } from "react-hot-toast";
 import dayjs from "dayjs";
+import { useRouter } from "next/navigation";
 
 // --- Icons (Inline SVGs) ---
 const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
@@ -24,81 +25,6 @@ const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
   </svg>
 );
 
-const SecurityIcon = () => (
-  <svg
-    width="60"
-    height="60"
-    viewBox="0 0 100 100"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    {/* Abstract Logo Placeholder based on gradients description */}
-    <rect
-      x="20"
-      y="20"
-      width="60"
-      height="60"
-      rx="12"
-      fill="url(#grad1)"
-      transform="rotate(10 50 50)"
-      opacity="0.8"
-    />
-    <path
-      d="M35 50L45 60L65 40"
-      stroke="white"
-      strokeWidth="6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <defs>
-      <linearGradient id="grad1" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#324CEA" />
-        <stop offset="100%" stopColor="#7D8DF0" />
-      </linearGradient>
-    </defs>
-  </svg>
-);
-
-const StatusIcon = ({ status }) => {
-  const color = status === "verified" ? "#38B84F" : "#F59E0B";
-  return (
-    <svg
-      width="80"
-      height="80"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <circle
-        cx="12"
-        cy="12"
-        r="10"
-        stroke={color}
-        strokeWidth="2"
-        fill={status === "verified" ? "#D7F1DC" : "#FEF3C7"}
-        fillOpacity="0.2"
-      />
-      {status === "verified" ? (
-        <path
-          d="M7.5 12L10.5 15L16.5 9"
-          stroke={color}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ) : (
-        <path
-          d="M12 8V12L14 14"
-          stroke={color}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      )}
-    </svg>
-  );
-};
-
 // --- Step 1: PAN & DOB ---
 const PanDobStep = ({ data, updateData }) => {
   return (
@@ -111,6 +37,7 @@ const PanDobStep = ({ data, updateData }) => {
         <p className="text-[14px] font-medium text-[#707175] leading-[17px]">
           Please enter 10 digit PAN number
         </p>
+        x
       </div>
 
       {/* Input Fields */}
@@ -125,7 +52,7 @@ const PanDobStep = ({ data, updateData }) => {
             value={data.pan}
             onChange={(e) => updateData({ pan: e.target.value.toUpperCase() })}
             maxLength={10}
-            className="!h-[45px] !rounded-lg border-[1px] !border-[#949494]/50 font-medium text-[#111B22] focus:!border-[#111B22] hover:!border-[#111B22] placeholder:text-[#707175]"
+            className="!h-[45px] !rounded-lg border-[1px] !border-[#949494]/50 font-medium text-[#707175] focus:!border-[#111B22] hover:!border-[#111B22] placeholder:text-[#707175]"
           />
         </div>
 
@@ -151,22 +78,51 @@ const PanDobStep = ({ data, updateData }) => {
 };
 
 // --- Step 2: KYC Status Check ---
-const KycStatusStep = ({ status }) => {
+const KycStatusStep = ({ status, userName }) => {
   const isVerified = status === "verified";
 
   return (
-    <div className="flex flex-col items-center justify-center h-full gap-6 pt-10 text-center animate-in fade-in zoom-in-95 duration-300">
-      <StatusIcon status={status} />
-
-      <div className="flex flex-col gap-2">
-        <h2 className="text-[24px] font-bold text-[#111B22]">
-          {isVerified ? "KYC Verified" : "KYC Pending"}
+    <div className="flex flex-col h-full pt-2 text-center animate-in fade-in zoom-in-95 duration-300">
+      {/* 1. Heading Top */}
+      <div className="flex flex-col gap-2 mb-6 items-start">
+        <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px]">
+          KYC status
         </h2>
-        <p className="text-[14px] font-medium text-[#707175] max-w-[280px] mx-auto leading-[20px]">
-          {isVerified
-            ? "Your KYC is already verified! You can proceed to your investor profile."
-            : "Your KYC details were not found. Please complete verification by providing your email."}
+        <p className="text-[14px] font-medium text-[#707175] leading-[17px]">
+          Verify if KYC details and status before we proceed.
         </p>
+      </div>
+
+      {/* 2. User Name Middle (Prominent) */}
+      {/* {userName && ( */}
+      <div className="flex flex-col items-center gap-1  items-center mt-8">
+        <h3 className="text-[16px] font-semibold text-[#454E63]">
+          {"john_doe"}
+        </h3>
+        <p className="text-[12px] font-medium text-[#32323E] ">
+          {"UP2H3H4UW7S"}
+        </p>
+      </div>
+      {/* )} */}
+
+      {/* 3. Large SVG (Center Visual) */}
+      <div className="flex-1 flex items-center justify-center w-full my-2">
+        <img
+          src={isVerified ? "/assets/kyc/kyc-1.svg" : "/assets/kyc/kyc-2.svg"}
+          alt={isVerified ? "Verified" : "Pending"}
+          className="w-64 h-64 object-contain"
+        />
+      </div>
+
+      {/* 4. Status Text (After Icon) */}
+      <div className="mt-auto ">
+        <h2
+          className={`text-[20px] font-semibold mb-2 ${
+            isVerified ? "text-[#02BA5D]" : "text-[#F8BA01]"
+          }`}
+        >
+          {isVerified ? "You are KYC verified" : "Your KYC setup is pending"}
+        </h2>
       </div>
     </div>
   );
@@ -203,7 +159,7 @@ const EmailStep = ({ data, updateData }) => {
 };
 
 // --- Step 4: OTP Verification ---
-const OtpStep = ({ data, updateData, onResend }) => {
+const OtpStep = ({ data, updateData, onResend, onBack }) => {
   const [timer, setTimer] = useState(30);
 
   useEffect(() => {
@@ -213,44 +169,53 @@ const OtpStep = ({ data, updateData, onResend }) => {
   }, [timer]);
 
   return (
-    <div className="flex flex-col gap-6 animate-in slide-in-from-right-8 duration-300">
-      <div>
-        <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px] mb-2">
-          Verify Email
+    <div className="flex flex-col gap-8 animate-in slide-in-from-right-8 duration-300">
+      <div className="flex flex-col gap-2">
+        <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px]">
+          Enter OTP
         </h2>
-        <p className="text-[14px] font-medium text-[#707175] leading-[20px]">
-          Enter the OTP sent to{" "}
-          <span className="font-bold text-[#111B22]">{data.email}</span>
+        <p className="text-[14px] font-medium text-[#707175] leading-[17px]">
+          We have sent a verification code to your email
         </p>
+        <button
+          onClick={onBack}
+          className="text-[#324CEA] text-[14px] font-medium underline self-start hover:opacity-80 transition-opacity"
+        >
+          Change email
+        </button>
       </div>
 
-      <div className="flex flex-col gap-4">
-        <Input.OTP
-          length={6}
-          size="large"
-          value={data.otp}
-          onChange={(val) => updateData({ otp: val })}
-          className="w-full"
-        />
+      <div className="flex flex-col gap-8 items-center w-full">
+        {/* Center the OTP input */}
+        <div className="w-full flex justify-center">
+          <Input.OTP
+            length={6}
+            size="large"
+            value={data.otp}
+            onChange={(val) => updateData({ otp: val })}
+            className="custom-otp-input"
+          />
+        </div>
 
-        <div className="text-center">
-          <p className="text-[13px] font-medium text-[#707175]">
-            Didn't receive code?{" "}
-            <button
-              onClick={() => {
-                setTimer(30);
-                onResend();
-              }}
-              disabled={timer > 0}
-              className={`font-bold underline ${
-                timer > 0
-                  ? "text-gray-400 cursor-not-allowed"
-                  : "text-[#111B22] hover:text-blue-600"
-              }`}
-            >
-              Resend {timer > 0 && `(${timer}s)`}
-            </button>
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-[14px] font-medium text-[#707175]">
+            Didn't get the Code?
           </p>
+          <button
+            onClick={() => {
+              setTimer(30);
+              onResend();
+            }}
+            disabled={timer > 0}
+            className={`font-medium underline text-[16px] ${
+              timer > 0
+                ? "text-gray-400 cursor-not-allowed"
+                : "text-[#324CEA] hover:text-blue-700"
+            }`}
+          >
+            Resend code{" "}
+            {timer > 0 && `(0:${timer.toString().padStart(2, "0")}s)`}
+          </button>
         </div>
       </div>
     </div>
@@ -259,20 +224,29 @@ const OtpStep = ({ data, updateData, onResend }) => {
 
 // --- Security Banner Component ---
 const SecurityBanner = () => (
-  <div className="bg-[#E2E7FF] border border-[#DAE0FF] rounded-2xl p-4 flex items-center gap-4 relative overflow-hidden mt-6">
+  <div className="bg-[#E2E7FF] border border-[#DAE0FF] rounded-2xl p-4 flex items-center justify-between relative overflow-hidden mt-6 h-[116px]">
     {/* Background Vectors simulation using gradients */}
-    <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-[#02BA5D] to-[#70FCB6] opacity-10 rounded-full blur-xl transform translate-x-10 -translate-y-10"></div>
+    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#E2E7FF] to-[#DAE0FF] opacity-10 rounded-full blur-2xl transform translate-x-10 -translate-y-10"></div>
 
-    <div className="shrink-0 z-10">
-      <SecurityIcon />
-    </div>
-    <div className="flex flex-col gap-1 z-10">
-      <h3 className="text-[16px] font-semibold text-[#111B22] leading-[20px]">
-        Your Information Stays Secure
-      </h3>
-      <p className="text-[12px] font-medium text-[#535353] leading-[15px]">
-        We are AMFI-registered and committed to safeguarding your data.
+    <div className="flex flex-col gap-2 z-10 max-w-[78%]">
+      <div className="flex items-center gap-2">
+        <h3 className="text-[16px] font-semibold text-[#111B22] leading-[20px]">
+          Your Information Stays Secure
+        </h3>
+      </div>
+      <p className="text-[14px] font-medium text-[#535353] leading-[17px]">
+        We are AMFI-registered and committed to safeguarding your data with the
+        highest compliance measures.
       </p>
+    </div>
+
+    {/* Icon on Right Side */}
+    <div className="shrink-0 z-10 relative">
+      <img
+        src="/assets/kyc/logo.svg"
+        alt="Security Shield"
+        className="w-[110px] h-auto object-contain transform  opacity-90 translate-x-4 translate-y-1"
+      />
     </div>
   </div>
 );
@@ -280,6 +254,8 @@ const SecurityBanner = () => (
 // --- Main Controller ---
 
 export default function AccountSetup() {
+  const userName = "John Doe";
+
   const [step, setStep] = useState("pan_dob");
   const [loading, setLoading] = useState(false);
   const [kycStatus, setKycStatus] = useState(null);
@@ -310,7 +286,7 @@ export default function AccountSetup() {
   const handleStatusAction = () => {
     if (kycStatus === "verified") {
       toast.success("Redirecting to Investor Profile...");
-      // In real app: router.push("/investorprofile");
+      router.push("/investorprofile");
     } else {
       setStep("email_input");
     }
@@ -336,10 +312,11 @@ export default function AccountSetup() {
       setLoading(false);
       toast.success("Email Verified! Proceeding to KYC.");
     }, 1000);
+    router.push("/kyc");
   };
 
   const handleBack = () => {
-    if (step === "pan_dob") return;
+    if (step === "pan_dob") router.push("/onboarding");
     if (step === "status_check") setStep("pan_dob");
     if (step === "email_input") setStep("status_check");
     if (step === "email_otp") setStep("email_input");
@@ -351,9 +328,9 @@ export default function AccountSetup() {
     if (loading) return "Processing...";
     if (step === "pan_dob") return "Proceed";
     if (step === "status_check")
-      return kycStatus === "verified" ? "Continue to Profile" : "Continue";
-    if (step === "email_input") return "Send OTP";
-    if (step === "email_otp") return "Verify & Proceed";
+      return kycStatus === "verified" ? "Continue to Profile" : "Proceed";
+    if (step === "email_input") return "Verify email";
+    if (step === "email_otp") return "Continue";
     return "Next";
   };
 
@@ -371,6 +348,8 @@ export default function AccountSetup() {
     else if (step === "email_input") handleEmailSubmit();
     else if (step === "email_otp") handleOtpVerify();
   };
+
+  const router = useRouter();
 
   return (
     <ConfigProvider
@@ -399,21 +378,21 @@ export default function AccountSetup() {
     >
       <Toaster position="top-center" />
       {/* MAIN CONTAINER */}
-      <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
+      <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans   overflow-hidden md:overflow-visible fixed inset-0 md:static">
         {/* CARD CONTAINER */}
         <div
-          className={`flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[684px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden`}
+          className={`flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[684px] md:bg-[#F4F4F4] md:rounded-[20px] md:shadow-lg md:overflow-hidden`}
         >
           {/* HEADER */}
           <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
-            {step !== "pan_dob" && step !== "status_check" && (
-              <button
-                onClick={handleBack}
-                className="absolute left-6 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-100 transition"
-              >
-                <ArrowLeft2 size={24} />
-              </button>
-            )}
+            {/* {step !== "pan_dob" && step !== "status_check" && ( */}
+            <button
+              onClick={handleBack}
+              className="absolute left-6 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-100 transition"
+            >
+              <ArrowLeft2 size={24} />
+            </button>
+            {/* )} */}
             <span className="text-[16px] font-medium text-[#454E63]">
               Account Setup
             </span>
@@ -423,7 +402,7 @@ export default function AccountSetup() {
           <div className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative">
             <div className="p-4 md:px-8 md:py-6">
               {/* Main White Card for Form */}
-              <div className="bg-white rounded-[16px] p-6 shadow-sm min-h-[300px] mb-6">
+              <div className="bg-white rounded-[16px] p-6  min-h-[300px] mb-6 m-2">
                 {step === "pan_dob" && (
                   <PanDobStep data={formData} updateData={updateFormData} />
                 )}
@@ -438,24 +417,24 @@ export default function AccountSetup() {
                     data={formData}
                     updateData={updateFormData}
                     onResend={() => toast.success("OTP Resent!")}
+                    onBack={() => setStep("email_input")}
                   />
                 )}
               </div>
-
-              {/* Security Banner (Only on first step) */}
+              s{/* Security Banner (Only on first step) */}
               {isFirstStep && <SecurityBanner />}
             </div>
           </div>
 
           {/* FIXED FOOTER */}
-          <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-4 flex flex-col items-center justify-center z-30 shadow-[0_-5px_56px_rgba(0,0,0,0.05)] md:shadow-none gap-3">
+          <div className="shrink-0 w-full bg-white p-4 pb-10 md:px-6 md:py-4 flex flex-col items-center justify-center z-30 shadow-[0_-5px_56px_rgba(0,0,0,0.05)] md:shadow-none gap-3">
             <Button
               type="primary"
               onClick={handleMainAction}
               loading={loading}
               disabled={isButtonDisabled()}
               block
-              className={`!h-[49px] text-[18px] font-semibold border-none shadow-none rounded-xl ${
+              className={`!h-[50px] text-[18px]! font-semibold! border-none shadow-none! rounded-xl! ${
                 !isButtonDisabled()
                   ? "!bg-[#111B22] text-[#F9F9F9] hover:!bg-[#2C343B]"
                   : "!bg-[#C3C3C3] !text-[#EEEEEE] cursor-not-allowed hover:!bg-[#C3C3C3]"
@@ -465,7 +444,7 @@ export default function AccountSetup() {
             </Button>
 
             {isFirstStep && (
-              <p className="text-[13px] text-[#6C6C6C] font-medium text-center px-4 leading-[16px]">
+              <p className="text-[12px] text-[#6C6C6C] font-medium text-center px-4 leading-[16px] w-[68%]">
                 By clicking proceed, you give Simplus permission to download
                 your KYC record.
               </p>

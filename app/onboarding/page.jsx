@@ -66,10 +66,10 @@ export default function OnboardingPage() {
   return (
     // 1. OUTER LAYOUT: Fixed height using 'dvh' (Dynamic Viewport Height)
     // overflow-hidden prevents the whole page from bouncing/scrolling
-    <div className="h-[100dvh] w-full bg-gray-100 flex flex-col overflow-hidden font-sans">
+    <div className="h-[100dvh] w-full bg-gray-100 flex flex-col overflow-hidden font-sans ">
       {/* --- HEADER (Fixed Top) --- */}
       {/* shrink-0 ensures this never gets crushed */}
-      <div className="shrink-0 relative w-full bg-gradient-to-r from-[#111B22] to-[#2437b4] pb-32 pt-8 px-6 transition-all">
+      <div className="shrink-0 relative w-full bg-gradient-to-r from-[#111B22] to-[#2437b4] pb-32 pt-8 px-6 transition-all rounded-b-3xl md:rounded-b-none">
         {/* Logo Overlay */}
         <div className="absolute inset-0 flex justify-end items-start pointer-events-none">
           <img
@@ -95,7 +95,7 @@ export default function OnboardingPage() {
             - Bottom: Fixed to bottom-4 (16px from bottom edge)
             - Flex-col: Enables internal structure
         */}
-        <div className="absolute -top-20 left-4 right-4 bottom-4 bg-white rounded-3xl shadow-xl flex flex-col overflow-hidden">
+        <div className="absolute -top-20 left-4 right-4 bottom-4 bg-white rounded-3xl   flex flex-col overflow-hidden">
           {/* A. Card Header (Fixed) */}
           <div className="shrink-0 px-6 pt-6 pb-2 bg-white z-10">
             <h2 className="text-lg font-bold text-[#111B22]">
@@ -161,14 +161,16 @@ export default function OnboardingPage() {
                     <div className="pb-6 pt-1">
                       <h3
                         className={`text-base font-bold ${
-                          isCurrent || isCompleted
-                            ? "text-[#111B22]"
-                            : "text-gray-900"
+                          isCompleted ? "text-[#868686]" : "text-[#000000]"
                         }`}
                       >
                         {step.title}
                       </h3>
-                      <p className="text-sm text-gray-500 mt-1 leading-snug">
+                      <p
+                        className={`text-sm font-medium text-gray-500 mt-1 leading-snug ${
+                          isCompleted ? "text-[#AEAEAE]" : "text-[#727272]"
+                        }`}
+                      >
                         {step.description}
                       </p>
                     </div>
@@ -181,13 +183,13 @@ export default function OnboardingPage() {
           {/* C. Button (Fixed Bottom) 
               - shrink-0: Prevents squashing
           */}
-          <div className="shrink-0 p-4 border-t border-gray-100 bg-white">
+          <div className="shrink-0 p-6 border-t border-gray-100 bg-white">
             <Button
               type="primary"
               size="large"
               block
-              className="h-12! rounded-xl text-base font-medium bg-[#111B22]! hover:bg-black border-none shadow-lg"
-              onClick={() => console.log("Next step")}
+              className="h-[50px]! rounded-xl text-[18px] font-semibold! bg-[#111B22]! hover:bg-black border-none "
+              onClick={() => router.push("/account-setup")}
             >
               Continue Onboarding
             </Button>
