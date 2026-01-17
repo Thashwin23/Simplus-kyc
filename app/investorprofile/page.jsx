@@ -1,6 +1,8 @@
 "use client";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Button, Input, ConfigProvider, message } from "antd";
+import { Edit, RouteSquare } from "iconsax-react";
+import { Toaster, toast } from "react-hot-toast";
 
 // --- Icons (Inline SVGs) ---
 const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
@@ -18,100 +20,6 @@ const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
       strokeMiterlimit="10"
       strokeLinecap="round"
       strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const EditIcon = ({ size = 22, color = "#454E63" }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path
-      d="M13.26 3.59997L5.04997 12.29C4.73997 12.62 4.43997 13.27 4.37997 13.72L4.00997 16.96C3.87997 18.13 4.71997 18.93 5.87997 18.73L9.09997 18.18C9.54997 18.1 10.18 17.77 10.49 17.43L18.7 8.73997C20.12 7.23997 20.76 5.52997 18.55 3.43997C16.35 1.36997 14.68 2.09997 13.26 3.59997Z"
-      stroke={color}
-      strokeWidth="1.5"
-      strokeMiterlimit="10"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M11.89 5.05005C12.32 7.81005 14.56 9.92005 17.3 10.2"
-      stroke={color}
-      strokeWidth="1.5"
-      strokeMiterlimit="10"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M3 22H21"
-      stroke={color}
-      strokeWidth="1.5"
-      strokeMiterlimit="10"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const UploadIcon = () => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path
-      d="M9 17V11L7 13"
-      stroke="#292D32"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M9 11L11 13"
-      stroke="#292D32"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M22 10V15C22 20 20 22 15 22H9C4 22 2 20 2 15V9C2 4 4 2 9 2H14"
-      stroke="#292D32"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M22 10H18C15 10 14 9 14 6V2L22 10Z"
-      stroke="#292D32"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const RouteSquareIcon = ({ size = 24, color = "white" }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path
-      d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z"
-      fill={color}
-      opacity="0.4"
-    />
-    <path
-      d="M12 18.75C12.41 18.75 12.75 18.41 12.75 18V13.25H17.5C17.91 13.25 18.25 12.91 18.25 12.5C18.25 12.09 17.91 11.75 17.5 11.75H12.75V7C12.75 6.59 12.41 6.25 12 6.25C11.59 6.25 11.25 6.59 11.25 7V11.75H6.5C6.09 11.75 5.75 12.09 5.75 12.5C5.75 12.91 6.09 13.25 6.5 13.25H11.25V18C11.25 18.41 11.59 18.75 12 18.75Z"
-      fill={color}
     />
   </svg>
 );
@@ -352,53 +260,125 @@ const FinancialDetails = ({ data, updateData, errors }) => (
   </div>
 );
 
-const GeographicalDetails = ({ data, updateData, errors }) => (
-  <div className="flex flex-col gap-5 pb-2">
-    <div>
-      <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px] mb-2">
-        Geographical details
-      </h2>
-      <p className="text-[14px] font-medium text-[#707175] leading-[17px]">
-        Enter details as per your PAN card for verification.
-      </p>
-    </div>
+const GeographicalDetails = ({ data, updateData, errors }) => {
+  const [loading, setLoading] = useState(false);
 
-    <div className="flex flex-col gap-2">
-      <label className="text-[14px] font-semibold text-[#454E63]">
-        Country of birth
-      </label>
-      <div className="flex gap-[6px]">
-        {["Indian", "Other"].map((opt) => (
-          <SelectionTag
-            key={opt}
-            label={opt}
-            selected={data.countryOfBirth === opt}
-            onClick={() => updateData({ countryOfBirth: opt })}
-            className="min-w-[108px]"
-          />
-        ))}
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error("Geolocation is not supported by your browser");
+      return;
+    }
+
+    setLoading(true);
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+
+        // Update global state with coordinates and confirmation
+        updateData({
+          locationConfirmed: true,
+          latitude: latitude,
+          longitude: longitude,
+        });
+
+        setLoading(false);
+        toast.success("Location verified successfully!");
+      },
+      (error) => {
+        setLoading(false);
+        console.error(error);
+
+        let msg = "Unable to retrieve location.";
+        if (error.code === 1)
+          msg = "Location permission denied. Please allow access.";
+        else if (error.code === 2) msg = "Location unavailable.";
+        else if (error.code === 3) msg = "Location request timed out.";
+
+        toast.error(msg);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-5 pb-2">
+      <div>
+        <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px] mb-2">
+          Geographical details
+        </h2>
+        <p className="text-[14px] font-medium text-[#707175] leading-[17px]">
+          Enter details as per your PAN card for verification.
+        </p>
       </div>
-      <ErrorMsg msg={errors.countryOfBirth} />
-    </div>
 
-    <div className="flex flex-col gap-2">
-      <label className="text-[14px] font-semibold text-[#454E63]">
-        Confirm current location
-      </label>
-      <Button
-        icon={<RouteSquareIcon color="white" />}
-        size="large"
-        onClick={() => updateData({ locationConfirmed: true })}
-        className="!h-[49px] rounded-lg !bg-[#5A71FF] !text-white font-semibold text-[14px] border-none hover:!bg-[#4a61ef] shadow-none"
-        block
-      >
-        {data.locationConfirmed ? "Location Confirmed" : "Use Current Location"}
-      </Button>
-      <ErrorMsg msg={errors.locationConfirmed} />
-    </div>
-  </div>
-);
+      <div className="flex flex-col gap-2">
+        <label className="text-[14px] font-semibold text-[#454E63]">
+          Country of birth
+        </label>
+        <div className="flex gap-[6px]">
+          {["Indian", "Other"].map((opt) => (
+            <SelectionTag
+              key={opt}
+              label={opt}
+              selected={data.countryOfBirth === opt}
+              onClick={() => updateData({ countryOfBirth: opt })}
+              className="min-w-[108px]"
+            />
+          ))}
+        </div>
+        <ErrorMsg msg={errors.countryOfBirth} />
+      </div>
 
+      <div className="flex flex-col gap-2">
+        <label className="text-[14px] font-semibold text-[#454E63]">
+          Confirm current location
+        </label>
+        <Button
+          size="large"
+          loading={loading}
+          icon={null}
+          onClick={handleGetLocation}
+          className={`!h-[49px] rounded-lg font-semibold text-[14px] border-none shadow-none ${
+            data.locationConfirmed
+              ? "!bg-[#D7F1DC] !text-[#38B84F] hover:!bg-[#D7F1DC]"
+              : "!bg-[#5A71FF] !text-white hover:!bg-[#4a61ef]"
+          }`}
+          block
+        >
+          <span className="flex items-center justify-center gap-2">
+            {/* ICON 1 */}
+            <span className="w-[28px] flex justify-center">
+              <RouteSquare
+                variant="Bulk"
+                size={28}
+                color={data.locationConfirmed ? "#38B84F" : "white"}
+              />
+            </span>
+
+            {/* ICON 2 (spinner replacement optional) */}
+
+            {/* TEXT */}
+            {loading
+              ? "Fetching Location..."
+              : data.locationConfirmed
+              ? "Location Confirmed"
+              : "Use Current Location"}
+          </span>
+        </Button>
+
+        <ErrorMsg msg={errors.locationConfirmed} />
+
+        {/* Optional: Show coordinates below button if confirmed */}
+        {data.locationConfirmed && data.latitude && (
+          <p className="text-xs text-gray-500 text-center mt-1">
+            Lat: {data.latitude.toFixed(4)}, Long: {data.longitude.toFixed(4)}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
 // --- Step 4: Review Details ---
 const ReviewDetails = ({ data, onEditStep }) => {
   const SectionBlock = ({ title, stepIndex, children }) => (
@@ -409,7 +389,7 @@ const ReviewDetails = ({ data, onEditStep }) => {
           onClick={() => onEditStep(stepIndex)}
           className="p-1 hover:bg-gray-100 rounded-full transition-colors"
         >
-          <EditIcon size={20} />
+          <Edit size={24} color="#454E63" />
         </button>
       </div>
       <div className="flex flex-col">{children}</div>
@@ -462,7 +442,11 @@ const ReviewDetails = ({ data, onEditStep }) => {
         <DataRow
           label="Current Location"
           value={
-            data.locationConfirmed ? "12.9716° N, 77.5946° E" : "Not captured"
+            data.locationConfirmed && data.latitude && data.longitude
+              ? `${data.latitude.toFixed(4)}° N, ${data.longitude.toFixed(
+                  4
+                )}° E`
+              : "Not captured"
           }
           isLast={true}
         />
@@ -489,6 +473,8 @@ export default function InvestorProfile() {
     incomeSlab: "",
     countryOfBirth: "",
     locationConfirmed: false,
+    latitude: null,
+    longitude: null,
   });
 
   const updateFormData = (newData) => {
@@ -564,7 +550,7 @@ export default function InvestorProfile() {
 
   const handleNext = () => {
     if (!validateStep()) {
-      message.error("Please fill all required details");
+      toast.error("Please fill all required details");
       return;
     }
 
@@ -577,7 +563,7 @@ export default function InvestorProfile() {
         if (contentDiv) contentDiv.scrollTop = 0;
         window.scrollTo(0, 0);
       } else {
-        message.success("Investor Profile Updated!");
+        toast.success("Investor Profile Updated!");
       }
     }, 800);
   };
