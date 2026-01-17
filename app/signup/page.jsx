@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Button, Input, ConfigProvider, message } from "antd";
 import { Toaster, toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
@@ -230,113 +230,67 @@ const OtpStep = ({ phone, otp, setOtp, onResend, onChangeNumber }) => {
   );
 };
 
-const NumericKeypad = ({ onKeyPress, onDelete }) => {
-  const keys = [
-    { label: "1", sub: "" },
-    { label: "2", sub: "ABC" },
-    { label: "3", sub: "DEF" },
-    { label: "4", sub: "GHI" },
-    { label: "5", sub: "JKL" },
-    { label: "6", sub: "MNO" },
-    { label: "7", sub: "PQRS" },
-    { label: "8", sub: "TUV" },
-    { label: "9", sub: "WXYZ" },
-  ];
-
-  return (
-    <div className="w-full bg-[#D1D5DB] pb-safe pt-2 rounded-t-[26px] mt-auto md:hidden">
-      {/* iOS Style Grid */}
-      <div className="grid grid-cols-3 gap-y-3 gap-x-2 px-2 pb-4">
-        {keys.map((k) => (
-          <button
-            key={k.label}
-            onClick={() => onKeyPress(k.label)}
-            className="flex flex-col items-center justify-center bg-white rounded-lg h-12 shadow-sm active:bg-gray-200 transition-colors"
-          >
-            <span className="text-xl font-medium text-black leading-none">
-              {k.label}
-            </span>
-            {k.sub && (
-              <span className="text-[10px] font-bold text-black tracking-[2px] leading-none mt-1">
-                {k.sub}
-              </span>
-            )}
-          </button>
-        ))}
-        {/* Bottom Row */}
-        <div className="bg-transparent"></div> {/* Empty Left */}
-        <button
-          onClick={() => onKeyPress("0")}
-          className="flex flex-col items-center justify-center bg-white rounded-lg h-12 shadow-sm active:bg-gray-200"
-        >
-          <span className="text-xl font-medium text-black">0</span>
-        </button>
-        <button
-          onClick={onDelete}
-          className="flex items-center justify-center rounded-lg h-12 active:bg-gray-300"
-        >
-          {/* <DeleteOutlined className="text-xl text-gray-600" /> */}
-        </button>
-      </div>
-    </div>
-  );
-};
-
-// --- 3. Custom OTP Display Box (The Square UI) ---
-const OtpDisplayBox = ({ digit, isActive, isError }) => {
-  // Styles based on Figma "Rectangle 430"
-  let borderColor = "#DADADA";
-  if (isError) borderColor = "#CA3229";
-  else if (isActive) borderColor = "#324CEA";
+const PinDigitBox = ({ digit, isFocused, isError }) => {
+  // Border Colors based on Figma
+  let borderColor = "#DADADA"; // Default Grey
+  if (isError) borderColor = "#CA3229"; // Red Error
+  else if (isFocused) borderColor = "#324CEA"; // Active Blue
 
   return (
     <div
-      className="w-[50px] h-[50px] flex items-center justify-center border rounded-[10px] bg-white transition-all duration-200"
+      className="w-[50px] h-[50px] flex items-center justify-center border bg-white transition-all duration-200"
       style={{
         borderWidth: "1px",
         borderColor: borderColor,
-        boxShadow: isActive ? "0 0 0 2px rgba(50, 76, 234, 0.1)" : "none",
+        borderRadius: "10px",
+        boxShadow: isFocused ? "0 4px 10px rgba(50, 76, 234, 0.15)" : "none",
+        transform: isFocused ? "scale(1.05)" : "scale(1)",
       }}
     >
-      <span className="font-gilroy font-medium text-[20px] text-black">
-        {digit ? "•" : ""}{" "}
-        {/* Show dot for security, or {digit} to see number */}
+      <span className="font-gilroy font-semibold text-[24px] text-black">
+        {digit ? "•" : ""} {/* Display dot for security */}
       </span>
     </div>
   );
 };
 
-// --- 4. Main PinStep Component ---
-const PinStep = ({ title, subtitle, pin, setPin, error }) => {
-  // Mobile detection logic (simple version)
-  const [isMobile, setIsMobile] = useState(false);
+// --- Main Component ---
+const PinStep = ({
+  title,
+  subtitle,
+  pin,
+  setPin,
+  error,
+  showLogo = false, // Default to false, only enable for Login step
+}) => {
+  const inputRef = useRef(null);
 
+  // Auto-focus input on mount
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
   }, []);
 
-  // Handle Mobile Keypad Input
-  const handleKeypadPress = (num) => {
-    if (pin.length < 4) {
-      setPin(pin + num);
-    }
-  };
-
-  const handleDelete = () => {
-    if (pin.length > 0) {
-      setPin(pin.slice(0, -1));
+  const handleChange = (e) => {
+    const val = e.target.value;
+    // Allow only numbers and max 4 digits
+    if (/^\d{0,4}$/.test(val)) {
+      setPin(val);
     }
   };
 
   return (
-    <div className="flex flex-col h-full md:h-auto w-full max-w-md mx-auto relative animate-in slide-in-from-right-8 duration-300">
-      {/* Header Section */}
-      <div className="flex flex-col items-center text-center mt-4 md:mt-0 px-4">
-        <SimplusLogo />
+    <div className="flex flex-col w-full max-w-md mx-auto relative animate-in slide-in-from-right-8 duration-300">
+      {/* 1. Logo - Only renders if showLogo is true */}
+      {showLogo && <SimplusLogo />}
 
+      {/* 2. Text Header */}
+      <div
+        className={`flex flex-col items-center text-center px-4 ${
+          showLogo ? "mt-0" : "mt-10 md:mt-0"
+        }`}
+      >
         <h3 className="text-[20px] font-semibold text-[#454E63] font-gilroy mb-2">
           {title}
         </h3>
@@ -347,51 +301,41 @@ const PinStep = ({ title, subtitle, pin, setPin, error }) => {
             <span className="text-lg">⚠</span> {error}
           </div>
         ) : (
-          <p className="text-sm font-medium text-[#707175] mb-8 underline-offset-4">
-            {subtitle}
-          </p>
+          <p className="text-sm font-medium text-[#707175] mb-8">{subtitle}</p>
         )}
       </div>
 
-      {/* PIN Input Area */}
-      <div className="flex justify-center gap-4 mb-8">
-        {[0, 1, 2, 3].map((index) => (
-          <OtpDisplayBox
-            key={index}
-            digit={pin[index]}
-            isActive={pin.length === index && !error} // Highlight current box
-            isError={!!error}
-          />
-        ))}
-      </div>
-
-      {/* Desktop: Hidden Standard Input for Keyboard Support */}
-      {!isMobile && (
-        <div className="opacity-0 absolute top-0 left-0 w-full h-full -z-10">
-          <Input
-            autoFocus
-            value={pin}
-            onChange={(e) => {
-              // Allow only numbers and max 4 digits
-              const val = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
-              setPin(val);
-            }}
-            maxLength={4}
-          />
+      {/* 3. PIN Input Area */}
+      <div className="relative w-full flex justify-center mb-6">
+        {/* Visual Boxes */}
+        <div className="flex gap-4">
+          {[0, 1, 2, 3].map((index) => (
+            <PinDigitBox
+              key={index}
+              digit={pin[index]}
+              isFocused={pin.length === index} // Highlight the next empty box
+              isError={!!error}
+            />
+          ))}
         </div>
-      )}
 
-      {/* Mobile: Custom Numeric Dial at Bottom */}
-      {isMobile && (
-        <NumericKeypad onKeyPress={handleKeypadPress} onDelete={handleDelete} />
-      )}
-
-      {/* Desktop Hint */}
-      {!isMobile && (
-        <p className="text-xs text-center text-gray-400 mt-4">
-          Use your keyboard to enter PIN
-        </p>
-      )}
+        {/* The "Ghost" Input 
+           - Sits on top of the boxes (absolute inset-0)
+           - Is invisible (opacity-0)
+           - Triggers native mobile numeric keypad (inputMode="numeric")
+        */}
+        <input
+          ref={inputRef}
+          type="text"
+          inputMode="numeric" // Crucial for mobile numpad
+          pattern="[0-9]*"
+          autoComplete="one-time-code"
+          value={pin}
+          onChange={handleChange}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer caret-transparent"
+          style={{ maxWidth: "300px", margin: "0 auto" }} // Keep click area centered
+        />
+      </div>
     </div>
   );
 };
@@ -549,11 +493,10 @@ export default function SignupFlow() {
 
           {step === "setPin" && (
             <AuthLayout
-              title="Setup PIN" // Using generic title or custom logic
+              title="Setup PIN"
               onBack={() => setStep("otp")}
               actionLabel="Next"
               onAction={handlePinSetNext}
-              isLoading={isLoading}
               isActionDisabled={formData.pin.length !== 4}
             >
               <PinStep
@@ -562,17 +505,18 @@ export default function SignupFlow() {
                 pin={formData.pin}
                 setPin={(v) => updateForm({ pin: v })}
                 error={errorMsg}
+                showLogo={false} // <--- Hidden
               />
             </AuthLayout>
           )}
 
+          {/* Step 2: Confirm PIN (No Logo) */}
           {step === "confirmPin" && (
             <AuthLayout
               title="Confirm PIN"
               onBack={() => setStep("setPin")}
               actionLabel="Save"
               onAction={handleConfirmPin}
-              isLoading={isLoading}
               isActionDisabled={formData.confirmPin.length !== 4}
             >
               <PinStep
@@ -581,25 +525,26 @@ export default function SignupFlow() {
                 pin={formData.confirmPin}
                 setPin={(v) => updateForm({ confirmPin: v })}
                 error={errorMsg}
+                showLogo={false} // <--- Hidden
               />
             </AuthLayout>
           )}
 
+          {/* Step 3: Final Login / Lock Screen (HAS LOGO) */}
           {step === "finalLogin" && (
             <AuthLayout
-              title="Welcome Back"
-              // No back button on final login usually
+              title="Welcome"
               actionLabel="Login"
               onAction={handleFinalVerify}
-              isLoading={isLoading}
               isActionDisabled={formData.loginPin.length !== 4}
             >
               <PinStep
                 title="Welcome Back"
-                subtitle="Please enter your login PIN to continue"
+                subtitle="Please enter your login PIN"
                 pin={formData.loginPin}
                 setPin={(v) => updateForm({ loginPin: v })}
                 error={errorMsg}
+                showLogo={true} // <--- Logo Visible Here Only
               />
             </AuthLayout>
           )}
