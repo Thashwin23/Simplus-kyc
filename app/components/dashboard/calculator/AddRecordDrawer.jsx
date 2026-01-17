@@ -66,7 +66,7 @@ const AddRecordDrawer = ({
 
     if (taxRegime === "new") {
       // --- NEW REGIME VALUES ---
-      calcInflationRate = 5.5; // Separate value for New
+      calcInflationRate = 7; // Separate value for New
 
       // New Regime Slabs (FY 2025-26)
       if (value <= 400000) calcTaxRate = 0;

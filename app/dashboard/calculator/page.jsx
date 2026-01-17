@@ -205,8 +205,8 @@ const NetworthCalculator = () => {
     },
     {
       title: "XIRR",
-      dataIndex: "xirr",
-      key: "xirr",
+      dataIndex: "inflation",
+      key: "inflation",
       render: (val) => (
         <span className="text-blue-600 font-semibold">{val}%</span>
       ),
@@ -225,8 +225,8 @@ const NetworthCalculator = () => {
     },
     {
       title: "Real Rate of Return",
-      dataIndex: "realRate",
-      key: "realRate",
+      dataIndex: "inflation",
+      key: "inflation",
       render: (val) => {
         const isSafe = val > 0;
         return (

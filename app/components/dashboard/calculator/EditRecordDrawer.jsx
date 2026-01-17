@@ -79,7 +79,7 @@ export default function EditRecordDrawer({
 
     if (taxRegime === "new") {
       // --- NEW REGIME VALUES ---
-      calcInflationRate = 5.5;
+      calcInflationRate = 7;
 
       // New Regime Slabs (FY 2025-26)
       if (value <= 400000) calcTaxRate = 0;
