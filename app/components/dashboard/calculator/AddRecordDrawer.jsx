@@ -34,7 +34,7 @@ const AddRecordDrawer = ({
   const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(
-    selectedType || "asset"
+    selectedType || "asset",
   );
 
   // Tax Regime State
@@ -62,13 +62,12 @@ const AddRecordDrawer = ({
 
     const value = parseFloat(amountValue) || 0;
     let calcTaxRate = 0;
-    let calcInflationRate = 0;
+
+    // Inflation is constant 7% regardless of regime
+    const calcInflationRate = 7;
 
     if (taxRegime === "new") {
-      // --- NEW REGIME VALUES ---
-      calcInflationRate = 7; // Separate value for New
-
-      // New Regime Slabs (FY 2025-26)
+      // --- NEW REGIME TAX SLABS (FY 2025-26) ---
       if (value <= 400000) calcTaxRate = 0;
       else if (value <= 800000) calcTaxRate = 5;
       else if (value <= 1200000) calcTaxRate = 10;
@@ -77,17 +76,14 @@ const AddRecordDrawer = ({
       else if (value <= 2400000) calcTaxRate = 25;
       else calcTaxRate = 30;
     } else {
-      // --- OLD REGIME VALUES ---
-      calcInflationRate = 6.0; // Separate value for Old
-
-      // Old Regime Slabs
+      // --- OLD REGIME TAX SLABS ---
       if (value <= 250000) calcTaxRate = 0;
       else if (value <= 500000) calcTaxRate = 5;
       else if (value <= 1000000) calcTaxRate = 20;
       else calcTaxRate = 30;
     }
 
-    // This updates the inputs immediately when you switch regimes
+    // Set values (Tax varies by regime, Inflation is constant)
     form.setFieldsValue({
       taxation: calcTaxRate,
       inflation: calcInflationRate,
@@ -104,12 +100,13 @@ const AddRecordDrawer = ({
       type: selectedCategory,
       name: finalName,
       value: values.value,
-      // Pass the specific Tax/Inflation values visible in the input
+      // Pass the specific Tax/Inflation/XIRR values
       ...(selectedCategory === "asset" && {
         assetType: values.assetType,
         taxRegime: taxRegime,
         taxation: values.taxation,
         inflation: values.inflation,
+        xirr: values.xirr, // Added XIRR to payload
       }),
     };
 
@@ -240,14 +237,14 @@ const AddRecordDrawer = ({
         </Form.Item>
 
         {/* --------------------------------------------------------- */}
-        {/* ASSET SPECIFIC: TAX & INFLATION INPUTS                    */}
+        {/* ASSET SPECIFIC: TAX, INFLATION & XIRR                     */}
         {/* --------------------------------------------------------- */}
         {selectedCategory === "asset" && (
           <div className="animate-fade-in space-y-4">
             <div className="pt-2 border-t border-gray-100">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-[#32323E] font-semibold text-base">
-                  Tax & Inflation Details
+                  Asset Details
                 </h3>
               </div>
 
@@ -287,7 +284,7 @@ const AddRecordDrawer = ({
                 </p>
               </div>
 
-              {/* DYNAMIC INPUTS: TAXATION & INFLATION */}
+              {/* DYNAMIC INPUTS: TAXATION, INFLATION, XIRR */}
               <div className="grid grid-cols-2 gap-4">
                 <Form.Item
                   label={
@@ -301,7 +298,6 @@ const AddRecordDrawer = ({
                   <InputNumber
                     size="large"
                     placeholder="0"
-                    // Added style={{ width: "100%" }} to fix width issue
                     style={{ width: "100%" }}
                     className="rounded-lg! h-12!"
                     suffix="%"
@@ -319,8 +315,25 @@ const AddRecordDrawer = ({
                 >
                   <InputNumber
                     size="large"
-                    placeholder="0"
-                    // Added style={{ width: "100%" }} to fix width issue
+                    placeholder="7"
+                    style={{ width: "100%" }}
+                    className="rounded-lg! h-12!"
+                    suffix="%"
+                  />
+                </Form.Item>
+
+                {/* New XIRR Input */}
+                <Form.Item
+                  label={
+                    <span className="text-[#707175] font-medium">XIRR (%)</span>
+                  }
+                  name="xirr"
+                  className="col-span-2" // Spans full width of the grid
+                  rules={[{ required: true, message: "Please enter XIRR" }]}
+                >
+                  <InputNumber
+                    size="large"
+                    placeholder="e.g. 12"
                     style={{ width: "100%" }}
                     className="rounded-lg! h-12!"
                     suffix="%"

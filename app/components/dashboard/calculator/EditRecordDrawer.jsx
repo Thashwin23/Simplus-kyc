@@ -51,9 +51,10 @@ export default function EditRecordDrawer({
         name: itemToEdit.name,
         value: itemToEdit.value,
         category: itemToEdit.type,
-        // Pre-fill existing tax/inflation values if available
+        // Pre-fill existing tax/inflation/xirr values if available
         taxation: itemToEdit.taxation,
         inflation: itemToEdit.inflation,
+        xirr: itemToEdit.xirr, // Pre-fill XIRR
       });
       setSelectedCategory(itemToEdit.type);
 
@@ -71,17 +72,14 @@ export default function EditRecordDrawer({
     // Only calculate for Assets
     if (selectedCategory !== "asset") return;
 
-    // We check if the form is touched or if we want to enforce calculation logic
-    // For Edit mode, often we want to recalculate if the user changes the Amount or Regime.
     const value = parseFloat(amountValue) || 0;
     let calcTaxRate = 0;
-    let calcInflationRate = 0;
+
+    // Inflation is constant 7% regardless of regime
+    const calcInflationRate = 7;
 
     if (taxRegime === "new") {
-      // --- NEW REGIME VALUES ---
-      calcInflationRate = 7;
-
-      // New Regime Slabs (FY 2025-26)
+      // --- NEW REGIME SLABS (FY 2025-26) ---
       if (value <= 400000) calcTaxRate = 0;
       else if (value <= 800000) calcTaxRate = 5;
       else if (value <= 1200000) calcTaxRate = 10;
@@ -90,10 +88,7 @@ export default function EditRecordDrawer({
       else if (value <= 2400000) calcTaxRate = 25;
       else calcTaxRate = 30;
     } else {
-      // --- OLD REGIME VALUES ---
-      calcInflationRate = 6.0;
-
-      // Old Regime Slabs
+      // --- OLD REGIME SLABS ---
       if (value <= 250000) calcTaxRate = 0;
       else if (value <= 500000) calcTaxRate = 5;
       else if (value <= 1000000) calcTaxRate = 20;
@@ -101,8 +96,8 @@ export default function EditRecordDrawer({
     }
 
     // Update the inputs
-    // Note: In a real edit scenario, you might want to check if the user manually edited these fields
-    // before overwriting them. For now, this mimics the "Add" behavior.
+    // Note: Since this is an Edit form, this logic runs when Amount or Regime changes.
+    // Use care if you want to preserve manually overwritten values.
     form.setFieldsValue({
       taxation: calcTaxRate,
       inflation: calcInflationRate,
@@ -113,15 +108,16 @@ export default function EditRecordDrawer({
     if (!editItemId) return;
     setIsLoading(true);
 
-    // Updated payload to include taxation and inflation
+    // Updated payload to include taxation, inflation, and xirr
     const payload = {
       type: selectedCategory,
       name: values.name,
       value: values.value,
       ...(selectedCategory === "asset" && {
         taxRegime: taxRegime,
-        taxation: values.taxation, // Send from input
-        inflation: values.inflation, // Send from input
+        taxation: values.taxation,
+        inflation: values.inflation,
+        xirr: values.xirr, // Send XIRR to API
       }),
     };
 
@@ -278,12 +274,12 @@ export default function EditRecordDrawer({
               />
             </Form.Item>
 
-            {/* --- TAX DETAILS SECTION (ASSETS ONLY) --- */}
+            {/* --- ASSET SPECIFIC: TAX, INFLATION & XIRR --- */}
             {selectedCategory === "asset" && (
               <div className="pt-2 border-t border-gray-100 animate-fade-in mb-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-[#32323E] font-semibold text-base">
-                    Tax & Inflation Details
+                    Asset Details
                   </h3>
                 </div>
 
@@ -323,7 +319,7 @@ export default function EditRecordDrawer({
                   </p>
                 </div>
 
-                {/* DYNAMIC INPUTS: TAXATION & INFLATION */}
+                {/* DYNAMIC INPUTS: TAXATION, INFLATION, XIRR */}
                 <div className="grid grid-cols-2 gap-4">
                   <Form.Item
                     label={
@@ -354,7 +350,27 @@ export default function EditRecordDrawer({
                   >
                     <InputNumber
                       size="large"
-                      placeholder="0"
+                      placeholder="7"
+                      style={{ width: "100%" }}
+                      className="rounded-lg! h-12!"
+                      suffix="%"
+                    />
+                  </Form.Item>
+
+                  {/* New XIRR Input */}
+                  <Form.Item
+                    label={
+                      <span className="text-[#707175] font-medium">
+                        XIRR (%)
+                      </span>
+                    }
+                    name="xirr"
+                    className="col-span-2" // Spans full width
+                    rules={[{ required: true, message: "Please enter XIRR" }]}
+                  >
+                    <InputNumber
+                      size="large"
+                      placeholder="e.g. 12"
                       style={{ width: "100%" }}
                       className="rounded-lg! h-12!"
                       suffix="%"

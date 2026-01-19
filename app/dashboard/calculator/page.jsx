@@ -137,13 +137,13 @@ const NetworthCalculator = () => {
 
   const totalValue = filteredValues?.reduce(
     (sum, item) => sum + Number(item.value || 0),
-    0
+    0,
   );
 
   // Memoized dynamic content for the main card
   const dynamicCardContent = useMemo(
     () => getDynamicCardContent(profileData, urlQueryType),
-    [profileData, urlQueryType]
+    [profileData, urlQueryType],
   );
 
   useEffect(() => {
@@ -205,8 +205,8 @@ const NetworthCalculator = () => {
     },
     {
       title: "XIRR",
-      dataIndex: "inflation",
-      key: "inflation",
+      dataIndex: "xirr",
+      key: "xirr",
       render: (val) => (
         <span className="text-blue-600 font-semibold">{val}%</span>
       ),
@@ -225,21 +225,54 @@ const NetworthCalculator = () => {
     },
     {
       title: "Real Rate of Return",
-      dataIndex: "inflation",
-      key: "inflation",
-      render: (val) => {
-        const isSafe = val > 0;
+      key: "realReturn",
+      render: (_, record) => {
+        const xirr = record?.xirr;
+        const tax = record?.taxation;
+        const inflation = record?.inflation;
+
+        if (xirr == null || tax == null || inflation == null) {
+          return (
+            <>
+              <div style={{ fontWeight: 500 }}>--</div>
+              <Tag color="default" style={{ borderRadius: 999 }}>
+                No Data
+              </Tag>
+            </>
+          );
+        }
+
+        const afterTax = xirr * (1 - tax / 100);
+        const real = ((1 + afterTax / 100) / (1 + inflation / 100) - 1) * 100;
+        const realValue = real.toFixed(2);
+
+        let color = "red";
+        let label = "Danger Zone";
+
+        if (real > 2) {
+          color = "green";
+          label = "Safe Zone";
+        } else if (real > 0 && real <= 2) {
+          color = "gold";
+          label = "Low Growth";
+        }
+
         return (
-          <Tag
-            color={isSafe ? "green" : "red"}
-            style={{
-              borderRadius: "9999px",
-              padding: "0 8px",
-              fontWeight: 500,
-            }}
-          >
-            {isSafe ? `↑ ${val}% Safe Zone` : `↓ ${val}% Danger Zone`}
-          </Tag>
+          <>
+            <div className="flex items-center justify center gap-3">
+              <div style={{ fontWeight: 600, color: color }}>{realValue}%</div>
+              <Tag
+                color={color}
+                style={{
+                  borderRadius: "9999px",
+                  padding: "0 10px",
+                  fontWeight: 500,
+                }}
+              >
+                {label}
+              </Tag>
+            </div>
+          </>
         );
       },
     },
@@ -337,7 +370,7 @@ const NetworthCalculator = () => {
                     >
                       {formatValue(
                         dynamicCardContent.value,
-                        dynamicCardContent.type
+                        dynamicCardContent.type,
                       )}
                     </span>
 
