@@ -331,6 +331,7 @@ export default function EditRecordDrawer({
                     rules={[{ required: true, message: "Required" }]}
                   >
                     <InputNumber
+                      readOnly
                       size="large"
                       placeholder="0"
                       style={{ width: "100%" }}
@@ -349,6 +350,7 @@ export default function EditRecordDrawer({
                     rules={[{ required: true, message: "Required" }]}
                   >
                     <InputNumber
+                      readOnly
                       size="large"
                       placeholder="7"
                       style={{ width: "100%" }}

@@ -297,6 +297,7 @@ const AddRecordDrawer = ({
                 >
                   <InputNumber
                     size="large"
+                    readOnly
                     placeholder="0"
                     style={{ width: "100%" }}
                     className="rounded-lg! h-12!"
@@ -315,6 +316,7 @@ const AddRecordDrawer = ({
                 >
                   <InputNumber
                     size="large"
+                    readOnly
                     placeholder="7"
                     style={{ width: "100%" }}
                     className="rounded-lg! h-12!"
