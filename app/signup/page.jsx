@@ -233,7 +233,8 @@ const OtpStep = ({ phone, otp, setOtp, onResend, onChangeNumber }) => {
 const PinDigitBox = ({ digit, isFocused, isError }) => {
   // Border Colors based on Figma
   let borderColor = "#DADADA"; // Default Grey
-  if (isError) borderColor = "#CA3229"; // Red Error
+  if (isError)
+    borderColor = "#CA3229"; // Red Error
   else if (isFocused) borderColor = "#324CEA"; // Active Blue
 
   return (
