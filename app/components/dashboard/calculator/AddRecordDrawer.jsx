@@ -334,6 +334,7 @@ const AddRecordDrawer = ({
                   rules={[{ required: true, message: "Please enter XIRR" }]}
                 >
                   <InputNumber
+                    type="number"
                     size="large"
                     placeholder="e.g. 12"
                     style={{ width: "100%" }}
