@@ -11,14 +11,14 @@ const steps = [
     title: "KYC",
     description:
       "Enter your PAN and Date of Birth to check if your KYC is already registered.",
-    status: "completed",
+    status: "current", // Try changing this to 'completed' and id:2 to 'current' to test
   },
   {
     id: 2,
     title: "Set Up Investor Profile",
     description:
       "Share your tax, financial, and basic info so we can build your investment profile.",
-    status: "current",
+    status: "pending",
   },
   {
     id: 3,
@@ -61,15 +61,33 @@ export default function OnboardingPage() {
   const fullName = contextData?.fullName || "Micheal Scott";
   const panNumber = contextData?.panNumber || "EDPJD93843";
 
+  // --- NEW: Route Mapping Logic ---
+  const stepRoutes = {
+    1: "/kyc",
+    2: "/investorprofile",
+    3: "/add-nominee", // Placeholder
+    4: "/link-bank", // Placeholder
+    5: "/first-investment", // Placeholder
+    6: "/review", // Placeholder
+    7: "/activation", // Placeholder
+  };
+
+  const handleContinue = () => {
+    // 1. Find the step that is currently active
+    const currentStep = steps.find((step) => step.status === "current");
+
+    // 2. Get the route from the map, default to /account-setup if not found
+    if (currentStep && stepRoutes[currentStep.id]) {
+      router.push(stepRoutes[currentStep.id]);
+    } else {
+      // Fallback if no specific step is current (or map is missing)
+      router.push("/account-setup");
+    }
+  };
+  // --------------------------------
+
   return (
-    // 1. MAIN CONTAINER
-    // Mobile: overflow-hidden is fine because the inner 'scroll-wrapper' handles scroll.
-    // Desktop: overflow-hidden prevents page bounce.
     <div className="h-[100dvh] w-full bg-gray-100 flex flex-col overflow-hidden font-sans">
-      {/* 2. RESPONSIVE SCROLL WRAPPER 
-          - Mobile: 'overflow-y-auto' makes this the main scrollable area for Header + Card.
-          - Desktop: 'md:overflow-hidden' & 'md:flex-col' freezes the page so only the card internally scrolls.
-      */}
       <div className="flex-1 w-full relative overflow-y-auto md:overflow-hidden md:flex md:flex-col">
         {/* --- HEADER --- */}
         <div className="w-full shrink-0 bg-gradient-to-r from-[#111B22] to-[#2437b4] pb-32 pt-8 px-6 transition-all rounded-b-3xl md:rounded-b-none relative">
@@ -89,38 +107,19 @@ export default function OnboardingPage() {
           </div>
         </div>
 
-        {/* --- DESKTOP SPACER / MOBILE FLOW WRAPPER --- 
-            - Mobile: This is just part of the flow.
-            - Desktop: 'md:flex-1 md:relative' creates the coordinate system for the absolute card.
-        */}
         <div className="md:flex-1 md:relative md:w-full md:max-w-[710px] md:mx-auto">
-          {/* --- THE CARD --- 
-              MOBILE STYLES:
-               - 'relative -mt-20 mx-4 mb-28': Flows naturally, overlaps header, adds bottom margin for fixed button.
-               - 'h-auto': Grows with content.
-              
-              DESKTOP STYLES (md:):
-               - 'md:absolute md:-top-20 md:bottom-4 md:inset-x-0': Fixed overlay position.
-               - 'md:flex md:flex-col md:overflow-hidden': Enables internal scrolling.
-               - 'md:m-0 md:mb-4': Resets mobile margins.
-          */}
           <div
             className="
             relative -mt-20 mx-4 mb-28 bg-white rounded-3xl  flex flex-col
             md:absolute md:-top-20 md:bottom-4 md:inset-x-0 md:m-0 md:mb-4 md:overflow-hidden
           "
           >
-            {/* Card Header (Fixed in Desktop mode) */}
             <div className="shrink-0 px-6 pt-6 pb-2 bg-white rounded-t-3xl">
               <h2 className="text-xl font-bold text-[#111B22]">
                 Complete Your Onboarding
               </h2>
             </div>
 
-            {/* List Content 
-                - Mobile: 'h-auto' (Expands fully).
-                - Desktop: 'md:flex-1 md:overflow-y-auto' (Scrolls internally).
-            */}
             <div className="px-6 py-4 pb-6 md:flex-1 md:overflow-y-auto">
               <div className="flex flex-col">
                 {steps.map((step, index) => {
@@ -194,16 +193,14 @@ export default function OnboardingPage() {
               </div>
             </div>
 
-            {/* DESKTOP BUTTON (Hidden on Mobile) 
-                - Stays inside the card container.
-            */}
+            {/* DESKTOP BUTTON */}
             <div className="hidden md:block shrink-0 p-6 border-t border-gray-100 bg-white">
               <Button
                 type="primary"
                 size="large"
                 block
                 className="h-[50px]! rounded-xl text-[18px] font-semibold! bg-[#111B22]! hover:bg-black border-none"
-                onClick={() => router.push("/account-setup")}
+                onClick={handleContinue} // UPDATED
               >
                 Continue Onboarding
               </Button>
@@ -212,17 +209,14 @@ export default function OnboardingPage() {
         </div>
       </div>
 
-      {/* 3. MOBILE BUTTON (Hidden on Desktop)
-          - Fixed to viewport bottom.
-          - Outside scroll area.
-      */}
+      {/* MOBILE BUTTON */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 p-6 bg-white border-t border-gray-100">
         <Button
           type="primary"
           size="large"
           block
           className="h-[50px]! rounded-xl text-[18px] font-semibold! bg-[#111B22]! hover:bg-black border-none"
-          onClick={() => router.push("/account-setup")}
+          onClick={handleContinue} // UPDATED
         >
           Continue Onboarding
         </Button>
