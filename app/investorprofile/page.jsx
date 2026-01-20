@@ -297,7 +297,7 @@ const GeographicalDetails = ({ data, updateData, errors }) => {
 
         toast.error(msg);
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   };
 
@@ -362,8 +362,8 @@ const GeographicalDetails = ({ data, updateData, errors }) => {
             {loading
               ? "Fetching Location..."
               : data.locationConfirmed
-              ? "Location Confirmed"
-              : "Use Current Location"}
+                ? "Location Confirmed"
+                : "Use Current Location"}
           </span>
         </Button>
 
@@ -384,7 +384,7 @@ const ReviewDetails = ({ data, onEditStep }) => {
   const SectionBlock = ({ title, stepIndex, children }) => (
     <div className="bg-white rounded-[16px] p-4 mb-4 shadow-sm">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-[16px] font-semibold text-[#32323E]">{title}</h3>
+        <h3 className="text-[18px] font-semibold text-[#32323E]">{title}</h3>
         <button
           onClick={() => onEditStep(stepIndex)}
           className="p-1 hover:bg-gray-100 rounded-full transition-colors"
@@ -444,7 +444,7 @@ const ReviewDetails = ({ data, onEditStep }) => {
           value={
             data.locationConfirmed && data.latitude && data.longitude
               ? `${data.latitude.toFixed(4)}° N, ${data.longitude.toFixed(
-                  4
+                  4,
                 )}° E`
               : "Not captured"
           }

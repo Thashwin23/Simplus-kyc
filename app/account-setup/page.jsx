@@ -27,6 +27,42 @@ const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
 
 // --- Step 1: PAN & DOB ---
 const PanDobStep = ({ data, updateData }) => {
+  const handleDobChange = (value) => {
+    let digits = value.replace(/\D/g, "");
+
+    // ---- DAY validation (01–31) ----
+    if (digits.length >= 1) {
+      let d1 = digits[0];
+
+      if (parseInt(d1) > 3) return; // first digit can't be >3
+    }
+
+    if (digits.length >= 2) {
+      let day = parseInt(digits.slice(0, 2));
+      if (day === 0 || day > 31) return;
+    }
+
+    // ---- MONTH validation (01–12) ----
+    if (digits.length >= 3) {
+      let m1 = digits[2];
+      if (parseInt(m1) > 1) return;
+    }
+
+    if (digits.length >= 4) {
+      let month = parseInt(digits.slice(2, 4));
+      if (month === 0 || month > 12) return;
+    }
+
+    // ---- YEAR limit ----
+    if (digits.length > 8) digits = digits.slice(0, 8);
+
+    // ---- FORMAT DD-MM-YYYY ----
+    if (digits.length > 2) digits = digits.slice(0, 2) + "-" + digits.slice(2);
+    if (digits.length > 5) digits = digits.slice(0, 5) + "-" + digits.slice(5);
+
+    updateData({ dob: digits });
+  };
+
   return (
     <div className="flex flex-col gap-4">
       {/* Title Section */}
@@ -59,16 +95,13 @@ const PanDobStep = ({ data, updateData }) => {
           <label className="text-[14px] font-semibold text-[#454E63]">
             Date of birth
           </label>
-          <DatePicker
+          <Input
+            placeholder="DD-MM-YYYY"
             size="large"
-            className="!h-[45px] !rounded-lg border-[1px] !border-[#949494]/50 w-full focus:!border-[#111B22] hover:!border-[#111B22]"
-            placeholder="Choose date"
-            format="DD/MM/YYYY"
-            value={data.dob ? dayjs(data.dob) : null}
-            onChange={(date) =>
-              updateData({ dob: date ? date.format("YYYY-MM-DD") : "" })
-            }
-            inputReadOnly
+            maxLength={10}
+            value={data.dob}
+            onChange={(e) => handleDobChange(e.target.value)}
+            className="!h-[45px] !rounded-lg border-[1px] !border-[#949494]/50 font-medium text-[#707175] focus:!border-[#111B22] hover:!border-[#111B22] placeholder:text-[#707175]"
           />
         </div>
       </div>
