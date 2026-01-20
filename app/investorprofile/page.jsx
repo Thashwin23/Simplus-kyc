@@ -4,6 +4,53 @@ import { Button, Input, ConfigProvider, message } from "antd";
 import { Edit, RouteSquare } from "iconsax-react";
 import { Toaster, toast } from "react-hot-toast";
 
+// --- MOCK API (Replace with your actual imports) ---
+// import clientApi from "../helpers/ClientApi";
+// import { handleApiError } from "../helpers/ErrorHandling";
+
+const clientApi = {
+  get: (url) => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        // Simulating fetch - Change values to test pre-filling
+        resolve({
+          data: {
+            success: true,
+            data: {
+              gender: "",
+              maritalStatus: "",
+              fatherName: "",
+              motherName: "",
+              pep: "",
+              occupation: "",
+              sourceOfIncome: "",
+              incomeSlab: "",
+              countryOfBirth: "",
+              locationConfirmed: false,
+              latitude: null,
+              longitude: null,
+            },
+          },
+        });
+      }, 800);
+    });
+  },
+  post: (url, data) => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        console.log("Saving Investor Profile...", data);
+        resolve({ data: { success: true } });
+      }, 800);
+    });
+  },
+};
+
+const handleApiError = (err) => {
+  console.error("API Error:", err);
+  const msg = err?.response?.data?.message || "Something went wrong";
+  toast.error(msg);
+};
+
 // --- Icons (Inline SVGs) ---
 const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
   <svg
@@ -356,8 +403,6 @@ const GeographicalDetails = ({ data, updateData, errors }) => {
               />
             </span>
 
-            {/* ICON 2 (spinner replacement optional) */}
-
             {/* TEXT */}
             {loading
               ? "Fetching Location..."
@@ -382,7 +427,7 @@ const GeographicalDetails = ({ data, updateData, errors }) => {
 // --- Step 4: Review Details ---
 const ReviewDetails = ({ data, onEditStep }) => {
   const SectionBlock = ({ title, stepIndex, children }) => (
-    <div className="bg-white rounded-[16px] p-4 mb-4 shadow-sm">
+    <div className="bg-white rounded-[16px] p-4 mb-4 ">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-[18px] font-semibold text-[#32323E]">{title}</h3>
         <button
@@ -455,10 +500,43 @@ const ReviewDetails = ({ data, onEditStep }) => {
   );
 };
 
+// --- LOGIC HELPER: Check Validity of Specific Steps ---
+const checkStepValidity = (stepToCheck, data) => {
+  if (!data) return false;
+  switch (stepToCheck) {
+    case 1:
+      // Personal Details
+      return !!(
+        data.gender &&
+        data.maritalStatus &&
+        data.fatherName &&
+        data.motherName &&
+        data.pep
+      );
+    case 2:
+      // Financial Details
+      return !!(data.occupation && data.sourceOfIncome && data.incomeSlab);
+    case 3:
+      // Geographical Details
+      return !!(data.countryOfBirth && data.locationConfirmed);
+    default:
+      return true;
+  }
+};
+
+// --- LOGIC HELPER: Calculate Step based on Data ---
+const calculateInitialStep = (data) => {
+  if (!checkStepValidity(1, data)) return 1;
+  if (!checkStepValidity(2, data)) return 2;
+  if (!checkStepValidity(3, data)) return 3;
+  // If steps 1, 2, and 3 are valid, go to Review (Step 4)
+  return 4;
+};
+
 // --- Main Controller ---
 export default function InvestorProfile() {
   const [step, setStep] = useState(1);
-  const totalSteps = 4; // Reduced to 4 since we removed Documents page
+  const totalSteps = 4;
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -469,13 +547,61 @@ export default function InvestorProfile() {
     motherName: "",
     pep: "",
     occupation: "",
-    sourceOfIncome: "", // Added new field
+    sourceOfIncome: "",
     incomeSlab: "",
     countryOfBirth: "",
     locationConfirmed: false,
     latitude: null,
     longitude: null,
   });
+
+  // --- 1. LOAD FROM API ON MOUNT & CALCULATE STEP ---
+  useEffect(() => {
+    const fetchInvestorData = async () => {
+      try {
+        // Try to fetch from API first
+        const res = await clientApi.get("/user/investor-profile");
+        if (res.data && res.data.data) {
+          const apiData = res.data.data;
+          // Update State
+          setFormData((prev) => ({ ...prev, ...apiData }));
+          // Dynamic Step Calculation
+          const calculatedStep = calculateInitialStep(apiData);
+          setStep(calculatedStep);
+        } else {
+          loadFromLocalStorage();
+        }
+      } catch (err) {
+        console.error("Failed to fetch data, falling back to local", err);
+        loadFromLocalStorage();
+      }
+    };
+
+    const loadFromLocalStorage = () => {
+      if (typeof window !== "undefined") {
+        const savedData = localStorage.getItem("investor_formData");
+        if (savedData) {
+          try {
+            const parsed = JSON.parse(savedData);
+            setFormData(parsed);
+            const calculatedStep = calculateInitialStep(parsed);
+            setStep(calculatedStep);
+          } catch (e) {
+            console.error("Failed to parse saved form data", e);
+          }
+        }
+      }
+    };
+
+    fetchInvestorData();
+  }, []);
+
+  // --- 2. PERSISTENCE: SAVE TO LOCAL STORAGE ON CHANGE ---
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("investor_formData", JSON.stringify(formData));
+    }
+  }, [formData]);
 
   const updateFormData = (newData) => {
     setFormData((prev) => ({ ...prev, ...newData }));
@@ -486,7 +612,7 @@ export default function InvestorProfile() {
     });
   };
 
-  const validateStep = () => {
+  const validateCurrentStep = () => {
     const newErrors = {};
     let isValid = true;
 
@@ -525,47 +651,57 @@ export default function InvestorProfile() {
     return isValid;
   };
 
-  const isStepValid = useMemo(() => {
-    switch (step) {
-      case 1:
-        return (
-          formData.gender &&
-          formData.maritalStatus &&
-          formData.fatherName &&
-          formData.motherName &&
-          formData.pep
-        );
-      case 2:
-        return (
-          formData.occupation && formData.sourceOfIncome && formData.incomeSlab
-        );
-      case 3:
-        return formData.countryOfBirth && formData.locationConfirmed;
-      case 4:
-        return true; // Review step is always valid if we got here
-      default:
-        return false;
-    }
+  // --- CHECK IF ALL STEPS ARE FILLED (For "Continue" Logic) ---
+  const isAllStepsFilled = useMemo(() => {
+    return (
+      checkStepValidity(1, formData) &&
+      checkStepValidity(2, formData) &&
+      checkStepValidity(3, formData)
+    );
+  }, [formData]);
+
+  const isCurrentStepValid = useMemo(() => {
+    return checkStepValidity(step, formData);
   }, [step, formData]);
 
-  const handleNext = () => {
-    if (!validateStep()) {
+  const handleNext = async () => {
+    // 1. Validate the specific errors for the current screen
+    if (!validateCurrentStep()) {
       toast.error("Please fill all required details");
       return;
     }
 
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      if (step < totalSteps) {
-        setStep(step + 1);
+    try {
+      setLoading(true);
+
+      // 2. Save Data (Full Payload)
+      const res = await clientApi.post("/user/investor-update", formData);
+
+      // 3. Navigation Logic
+      if (step === totalSteps) {
+        // We are on Review Step (4), so Submit
+        toast.success("Investor Profile Updated!");
+        localStorage.removeItem("investor_formData");
+        // Add router push here if needed, e.g., router.push("/dashboard");
+      } else {
+        // We are on steps 1, 2, or 3
+        // Logic: If EVERYTHING is filled (even future steps), jump to Review (4)
+        // Otherwise, go to next step
+        if (isAllStepsFilled) {
+          setStep(4); // Jump to Review
+        } else {
+          setStep(step + 1); // Go to next step
+        }
+
         const contentDiv = document.getElementById("investor-scroll-container");
         if (contentDiv) contentDiv.scrollTop = 0;
         window.scrollTo(0, 0);
-      } else {
-        toast.success("Investor Profile Updated!");
       }
-    }, 800);
+    } catch (err) {
+      handleApiError(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleBack = () => {
@@ -576,6 +712,13 @@ export default function InvestorProfile() {
   };
 
   const progressPercent = (step / totalSteps) * 100;
+
+  // --- Button Text Logic ---
+  const getButtonText = () => {
+    if (step === totalSteps) return "Submit";
+    if (isAllStepsFilled) return "Continue";
+    return "Next";
+  };
 
   return (
     <ConfigProvider
@@ -632,7 +775,7 @@ export default function InvestorProfile() {
               {step === 4 ? (
                 <ReviewDetails data={formData} onEditStep={setStep} />
               ) : (
-                <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[300px]">
+                <div className="bg-white rounded-[16px] p-4 md:p-6  min-h-[300px]">
                   {step === 1 && (
                     <PersonalDetails
                       data={formData}
@@ -666,12 +809,12 @@ export default function InvestorProfile() {
               loading={loading}
               block
               className={`!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl ${
-                isStepValid
+                isCurrentStepValid
                   ? "!bg-[#111B22] !text-[#F9F9F9]"
                   : "!bg-[#E3E3E3] !text-white  hover:!bg-[#E3E3E3] hover:text-gray-400"
               }`}
             >
-              {step === totalSteps ? "Submit" : "Next"}
+              {getButtonText()}
             </Button>
           </div>
         </div>

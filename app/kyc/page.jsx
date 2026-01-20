@@ -10,11 +10,48 @@ import {
 } from "iconsax-react";
 import { Toaster, toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import {
-  EditOutlined,
-  FileOutlined,
-  CheckSquareFilled,
-} from "@ant-design/icons";
+
+// --- MOCK API (Replace with your actual imports) ---
+const clientApi = {
+  get: (url) => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve({
+          data: {
+            success: true,
+            data: {
+              gender: "",
+              maritalStatus: "",
+              fatherName: "",
+              motherName: "",
+              pep: "",
+              occupation: "",
+              incomeSlab: "",
+              countryOfBirth: "",
+              locationConfirmed: false,
+              digilockerVerified: false,
+              photo: null,
+            },
+          },
+        });
+      }, 800);
+    });
+  },
+  post: (url, data) => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        console.log("Saving to API...", data);
+        resolve({ data: { success: true } });
+      }, 800);
+    });
+  },
+};
+
+const handleApiError = (err) => {
+  console.error("API Error:", err);
+  const msg = err?.response?.data?.message || "Something went wrong";
+  toast.error(msg);
+};
 
 // --- Icons (Inline SVGs) ---
 const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
@@ -257,7 +294,6 @@ const GeographicalDetails = ({ data, updateData, errors }) => {
       (position) => {
         const { latitude, longitude } = position.coords;
 
-        // Update global state with coordinates and confirmation
         updateData({
           locationConfirmed: true,
           latitude: latitude,
@@ -329,7 +365,6 @@ const GeographicalDetails = ({ data, updateData, errors }) => {
           block
         >
           <span className="flex items-center justify-center gap-2">
-            {/* ICON 1 */}
             <span className="w-[28px] flex justify-center">
               <RouteSquare
                 variant="Bulk"
@@ -337,10 +372,6 @@ const GeographicalDetails = ({ data, updateData, errors }) => {
                 color={data.locationConfirmed ? "#38B84F" : "white"}
               />
             </span>
-
-            {/* ICON 2 (spinner replacement optional) */}
-
-            {/* TEXT */}
             {loading
               ? "Fetching Location..."
               : data.locationConfirmed
@@ -350,7 +381,6 @@ const GeographicalDetails = ({ data, updateData, errors }) => {
         </Button>
         <ErrorMsg msg={errors.locationConfirmed} />
 
-        {/* Optional: Show coordinates below button if confirmed */}
         {data.locationConfirmed && data.latitude && (
           <p className="text-xs text-gray-500 text-center mt-1">
             Lat: {data.latitude.toFixed(4)}, Long: {data.longitude.toFixed(4)}
@@ -378,7 +408,7 @@ const DocumentVerification = ({ data, updateData, errors }) => {
           [valueKey]: {
             name: file.name,
             size: sizeInMB,
-            file,
+            file: file,
           },
         });
 
@@ -556,9 +586,6 @@ const ReviewDetails = ({ data, onEditStep }) => {
 
       <SectionBlock title="Document Verification" stepIndex={4}>
         <div className="flex flex-col gap-3">
-          {/* Header Title */}
-
-          {/* Section 1: Address via DigiLocker */}
           <div className="flex flex-col gap-2">
             <span className="text-[14px] font-medium text-[#32323E]">
               Address via DigiLocker
@@ -571,52 +598,12 @@ const ReviewDetails = ({ data, onEditStep }) => {
                 </span>
               </div>
             ) : (
-              // Fallback state if not verified (Design not provided, assuming generic pending)
               <div className="flex items-center justify-center gap-2 w-full h-[49px] bg-orange-100 rounded-lg text-orange-600 font-medium">
                 Verification Pending
               </div>
             )}
           </div>
 
-          {/* Section 2: Signature */}
-          {/* <div className="flex flex-col gap-2">
-            <span className="text-[14px] font-medium text-[#32323E]">
-              Your Signature
-            </span>
-
-            {data.signature ? (
-              <div className="flex items-center justify-between w-full h-[54px] bg-[#EFEFEF] rounded-lg p-2 px-3">
-                <div className="flex items-center gap-3"> */}
-          {/* File Icon Placeholder */}
-          {/* <div className="w-[24px] h-[24px] flex items-center justify-center">
-                    <FileOutlined className="text-[24px] text-[#292D32]" />
-                  </div>
-
-                  <div className="flex flex-col">
-                    <span className="text-[12px] font-semibold text-[#454E63] leading-[15px]">
-                      {data.signature.name}
-                    </span>
-                    <span className="text-[12px] font-medium text-[#707175] leading-[15px]">
-                      {data.signature.size}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  className="text-[12px] font-medium text-[#FF383C] hover:underline"
-                  onClick={() => console.log("Remove clicked")}
-                >
-                  Remove
-                </button>
-              </div>
-            ) : (
-              <div className="text-sm text-gray-400 italic">
-                Signature missing
-              </div>
-            )}
-          </div> */}
-
-          {/* Section 3: Photo (Optional based on your original code) */}
           {data.photo && (
             <div className="flex flex-col gap-2">
               <span className="text-[14px] font-medium text-[#32323E]">
@@ -636,9 +623,6 @@ const ReviewDetails = ({ data, onEditStep }) => {
                     </span>
                   </div>
                 </div>
-                {/* <button className="text-[12px] font-medium text-[#FF383C]">
-                  Remove
-                </button> */}
               </div>
             </div>
           )}
@@ -648,6 +632,38 @@ const ReviewDetails = ({ data, onEditStep }) => {
   );
 };
 
+// --- LOGIC HELPER: Check Validity of Specific Steps ---
+const checkStepValidity = (stepToCheck, data) => {
+  if (!data) return false;
+  switch (stepToCheck) {
+    case 1:
+      return !!(
+        data.gender &&
+        data.maritalStatus &&
+        data.fatherName &&
+        data.motherName &&
+        data.pep
+      );
+    case 2:
+      return !!(data.occupation && data.incomeSlab);
+    case 3:
+      return !!(data.countryOfBirth && data.locationConfirmed);
+    case 4:
+      return !!(data.digilockerVerified && data.photo);
+    default:
+      return true;
+  }
+};
+
+// --- LOGIC HELPER: Calculate Step based on Data ---
+const calculateInitialStep = (data) => {
+  if (!checkStepValidity(1, data)) return 1;
+  if (!checkStepValidity(2, data)) return 2;
+  if (!checkStepValidity(3, data)) return 3;
+  if (!checkStepValidity(4, data)) return 4;
+  return 5;
+};
+
 export default function KYCFlow() {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -655,6 +671,7 @@ export default function KYCFlow() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
+  // Initial State (default empty)
   const [formData, setFormData] = useState({
     gender: "",
     maritalStatus: "",
@@ -671,10 +688,53 @@ export default function KYCFlow() {
     longitude: null,
   });
 
-  // Clear errors when specific fields are updated
+  // --- 1. LOAD FROM API ON MOUNT & CALCULATE STEP ---
+  useEffect(() => {
+    const fetchKYCData = async () => {
+      try {
+        const res = await clientApi.get("/user/kyc-profile");
+        if (res.data && res.data.data) {
+          const apiData = res.data.data;
+          setFormData((prev) => ({ ...prev, ...apiData }));
+          const calculatedStep = calculateInitialStep(apiData);
+          setStep(calculatedStep);
+        } else {
+          loadFromLocalStorage();
+        }
+      } catch (err) {
+        console.error("Failed to fetch KYC data, falling back to local", err);
+        loadFromLocalStorage();
+      }
+    };
+
+    const loadFromLocalStorage = () => {
+      if (typeof window !== "undefined") {
+        const savedData = localStorage.getItem("kyc_formData");
+        if (savedData) {
+          try {
+            const parsed = JSON.parse(savedData);
+            setFormData(parsed);
+            const calculatedStep = calculateInitialStep(parsed);
+            setStep(calculatedStep);
+          } catch (e) {
+            console.error("Failed to parse saved form data", e);
+          }
+        }
+      }
+    };
+
+    fetchKYCData();
+  }, []);
+
+  // --- 2. PERSISTENCE: SAVE TO LOCAL STORAGE ON CHANGE ---
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("kyc_formData", JSON.stringify(formData));
+    }
+  }, [formData]);
+
   const updateFormData = (newData) => {
     setFormData((prev) => ({ ...prev, ...newData }));
-    // Clear error for keys in newData
     setErrors((prev) => {
       const newErrors = { ...prev };
       Object.keys(newData).forEach((key) => delete newErrors[key]);
@@ -682,10 +742,12 @@ export default function KYCFlow() {
     });
   };
 
-  const validateStep = () => {
+  // Validates ONLY current step to show errors
+  const validateCurrentStep = () => {
     const newErrors = {};
     let isValid = true;
 
+    // We reuse the validity check logic but map it to specific error keys
     switch (step) {
       case 1:
         if (!formData.gender) newErrors.gender = "Gender is required";
@@ -724,60 +786,78 @@ export default function KYCFlow() {
     return isValid;
   };
 
-  const isStepValid = useMemo(() => {
-    // Only used for visual styling, logic mirrors validateStep
-    switch (step) {
-      case 1:
-        return (
-          formData.gender &&
-          formData.maritalStatus &&
-          formData.fatherName &&
-          formData.motherName &&
-          formData.pep
-        );
-      case 2:
-        return formData.occupation && formData.incomeSlab;
-      case 3:
-        return formData.countryOfBirth && formData.locationConfirmed;
-      case 4:
-        return formData.digilockerVerified && formData.photo;
-      case 5:
-        return true;
-      default:
-        return false;
-    }
+  // --- NEW: CHECK IF ALL STEPS ARE FILLED ---
+  // This determines if we can skip straight to Review
+  const isAllStepsFilled = useMemo(() => {
+    return (
+      checkStepValidity(1, formData) &&
+      checkStepValidity(2, formData) &&
+      checkStepValidity(3, formData) &&
+      checkStepValidity(4, formData)
+    );
+  }, [formData]);
+
+  const isCurrentStepValid = useMemo(() => {
+    return checkStepValidity(step, formData);
   }, [step, formData]);
 
-  const handleNext = () => {
-    if (!validateStep()) {
+  // --- UPDATED HANDLE NEXT ---
+  const handleNext = async () => {
+    // 1. Validate the specific errors for the current screen
+    if (!validateCurrentStep()) {
       toast.error("Please fill all required details");
-
       return;
     }
 
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      if (step < totalSteps) {
-        setStep(step + 1);
+    try {
+      setLoading(true);
+
+      // 2. Save Data
+      const res = await clientApi.post("/user/kyc-update", formData);
+
+      // 3. Navigation Logic
+      if (step === totalSteps) {
+        // We are on Review Step (5), so Submit
+        toast.success("KYC Submitted Successfully!");
+        localStorage.removeItem("kyc_formData");
+        router.push("/investorprofile");
+      } else {
+        // We are on steps 1, 2, 3, or 4
+        // Logic: If EVERYTHING is filled (even future steps), jump to Review (5)
+        // Otherwise, go to next step
+        if (isAllStepsFilled) {
+          setStep(5); // Jump to Review
+        } else {
+          setStep(step + 1); // Go to next step
+        }
+
         const contentDiv = document.getElementById("kyc-scroll-container");
         if (contentDiv) contentDiv.scrollTop = 0;
         window.scrollTo(0, 0);
-      } else {
-        toast.success("KYC Submitted Successfully!");
-        router.push("/investorprofile");
       }
-    }, 800);
+    } catch (err) {
+      handleApiError(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleBack = () => {
     if (step > 1) {
       setStep(step - 1);
-      setErrors({}); // Clear errors when going back
+      setErrors({});
     }
   };
 
   const progressPercent = (step / totalSteps) * 100;
+
+  // --- Button Text Logic ---
+  // If we are not on the last step, AND all data is valid, show "Continue"
+  const getButtonText = () => {
+    if (step === totalSteps) return "Submit";
+    if (isAllStepsFilled) return "Continue";
+    return "Next";
+  };
 
   return (
     <ConfigProvider
@@ -798,9 +878,7 @@ export default function KYCFlow() {
         },
       }}
     >
-      {/* MAIN CONTAINER */}
       <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
-        {/* CARD CONTAINER */}
         <div className="flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[600px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
           {/* HEADER */}
           <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
@@ -828,7 +906,6 @@ export default function KYCFlow() {
             className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative"
           >
             <div className="p-4 md:p-8">
-              {/* Conditionally render single white card wrapper for Steps 1-4, NO wrapper for Step 5 */}
               {step === 5 ? (
                 <ReviewDetails data={formData} onEditStep={setStep} />
               ) : (
@@ -866,20 +943,20 @@ export default function KYCFlow() {
             </div>
           </div>
 
-          {/* FIXED FOOTER */}
+          {/* FOOTER */}
           <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-6 flex justify-center items-center z-30">
             <Button
               onClick={handleNext}
               loading={loading}
               block
               className={`!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl ${
-                isStepValid
+                isCurrentStepValid
                   ? "!bg-[#111B22] !text-[#F9F9F9]"
                   : "!bg-[#E3E3E3] !text-white  hover:text-gray-400"
               }
                     `}
             >
-              {step === totalSteps ? "Submit" : "Next"}
+              {getButtonText()}
             </Button>
           </div>
         </div>
