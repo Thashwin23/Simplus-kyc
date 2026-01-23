@@ -25,7 +25,7 @@ const ArrowLeft2 = ({ size = 24, color = "black" }) => (
 );
 
 const SimplusLogo = () => (
-  <div className="flex items-center justify-center gap-2 mb-10 md:mb-14 mt-2">
+  <div className="flex items-center justify-center gap-2 mb-10 md:mb-14 mt-4">
     <img
       src="/assets/logo.png"
       alt="Simplus"
