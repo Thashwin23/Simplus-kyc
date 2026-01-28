@@ -385,7 +385,7 @@ export default function BankAccountPage() {
             className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative"
           >
             <div className="p-4 md:p-8">
-              <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[300px]">
+              <div className="bg-white rounded-[16px] p-4 md:p-6  min-h-[300px]">
                 {step === 1 && (
                   <BankDetailsInput
                     data={formData}
@@ -404,7 +404,7 @@ export default function BankAccountPage() {
               onClick={handleNext}
               loading={loading}
               block
-              className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+              className="!h-[54px] !text-[18px] font-semibold border-none! shadow-none! rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
             >
               {step === 1 ? "Proceed" : "Confirm"}
             </Button>

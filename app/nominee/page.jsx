@@ -269,7 +269,7 @@ const NomineeList = ({ nominees, onAddNominee, onEditNominee }) => {
         <p className="text-[14px] font-medium text-[#707175] leading-[17px]">
           Secure your investments by assigning a nominee.
           <span className="block mt-1 text-xs text-[#111B22] font-semibold bg-gray-100 p-1 w-fit rounded">
-            Total Allocated: {totalShare}/ 100%
+            Total Allocated: {totalShare}/100%
           </span>
         </p>
       </div>
@@ -521,7 +521,7 @@ export default function NomineePage() {
             className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative"
           >
             <div className="p-4 md:p-8 pb-28 md:pb-8">
-              <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[350px]">
+              <div className="bg-white rounded-[16px] p-4 md:p-6  min-h-[350px]">
                 {view === "LIST" ? (
                   <NomineeList
                     nominees={nominees}
@@ -548,7 +548,7 @@ export default function NomineePage() {
                 <Button
                   onClick={handleSkip}
                   block
-                  className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-transparent !text-[#111B22] hover:bg-gray-50"
+                  className="!h-[54px] !text-[18px] font-semibold border-none shadow-none! rounded-xl !bg-transparent !text-[#111B22] hover:bg-gray-50"
                 >
                   Skip
                 </Button>
@@ -556,7 +556,7 @@ export default function NomineePage() {
                   onClick={handleProceed}
                   loading={loading}
                   block
-                  className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+                  className="!h-[54px] !text-[18px] font-semibold border-none shadow-none! rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
                 >
                   Proceed
                 </Button>
@@ -565,7 +565,7 @@ export default function NomineePage() {
               <Button
                 onClick={handleSaveNomineeLocally}
                 block
-                className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+                className="!h-[54px] !text-[18px] font-semibold! border-none shadow-none! rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
               >
                 Save
               </Button>
