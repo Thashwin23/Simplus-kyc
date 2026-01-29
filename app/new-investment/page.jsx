@@ -308,7 +308,8 @@ const NewInvestmentContent = () => {
 
   return (
     <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
-      <div className="flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[600px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
+      {/* <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static"> */}
+      <div className="flex flex-col h-full w-full relative md:flex-none md:w-full md:max-w-[512px] md:h-[85vh] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
         {/* HEADER */}
         <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
           {!loading && (
@@ -316,7 +317,7 @@ const NewInvestmentContent = () => {
               onClick={handleBack}
               className="absolute left-6 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-100 transition"
             >
-              <ArrowLeft2 size={24} />
+              <ArrowLeft2 size={24} color="black" />
             </button>
           )}
           <span className="text-[16px] font-medium text-[#454E63]">
