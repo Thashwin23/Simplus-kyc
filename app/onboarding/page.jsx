@@ -63,7 +63,7 @@ export default function OnboardingPage() {
 
   // --- NEW: Route Mapping Logic ---
   const stepRoutes = {
-    1: "/kyc",
+    1: "/account-setup",
     2: "/investorprofile",
     3: "/add-nominee", // Placeholder
     4: "/link-bank", // Placeholder
