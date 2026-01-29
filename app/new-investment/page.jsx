@@ -2,41 +2,10 @@
 import React, { useState, useEffect } from "react";
 import { Button, Input, ConfigProvider } from "antd";
 import { Toaster, toast } from "react-hot-toast";
-import { useRouter } from "next/navigation";
-import { ArrowDown2, InfoCircle } from "iconsax-react"; // Using ArrowDown2 for accordion
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft2, InfoCircle } from "iconsax-react";
 
-// --- MOCK API ---
-const clientApi = {
-  post: (url, data) => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        console.log("Saving Investment Data...", data);
-        resolve({ data: { success: true } });
-      }, 800);
-    });
-  },
-};
-
-// --- Icons ---
-const ArrowLeft2 = ({ size = 24, color = "#111B22" }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path
-      d="M15 19.92L8.47997 13.4C7.70997 12.63 7.70997 11.37 8.47997 10.6L15 4.07996"
-      stroke={color}
-      strokeWidth="1.5"
-      strokeMiterlimit="10"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
+// --- CUSTOM ICONS ---
 const RupeeIcon = () => (
   <svg
     width="14"
@@ -55,11 +24,64 @@ const RupeeIcon = () => (
   </svg>
 );
 
-// --- STEP 1: INVESTMENT TERM (Accordion) ---
-const InvestmentTermStep = ({ formData, updateData }) => {
-  // State to track which accordion is open. Defaulting to 'short' based on screenshot.
-  const [openSection, setOpenSection] = useState("short");
+// --- MOCK API ---
+const clientApi = {
+  post: (url, data) => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        // Return a mock ID for the new/updated investment
+        resolve({ data: { success: true, id: "INV_102938" } });
+      }, 2500); // Increased delay to show the loading screen properly
+    });
+  },
+};
 
+// --- LOADING SCREEN COMPONENT ---
+const LoadingScreen = () => {
+  return (
+    <div className="flex flex-col items-center justify-center h-full p-8 text-center animate-in fade-in duration-500">
+      {/* Simple Custom Spinner/Loader Graphic */}
+      <div className="relative w-16 h-16 mb-6">
+        <div className="absolute inset-0 border-4 border-[#E3E3E3] rounded-full"></div>
+        <div className="absolute inset-0 border-4 border-[#111B22] border-t-transparent rounded-full animate-spin"></div>
+      </div>
+
+      <h3 className="text-[18px] font-semibold text-[#111B22] mb-2">
+        Curating your portfolio
+      </h3>
+      <p className="text-[14px] text-[#707175] max-w-[280px] leading-[20px]">
+        Choosing the right funds for you based on Simplus Investment Philosophy
+      </p>
+
+      {/* Dummy Progress Bar */}
+      <div className="w-full max-w-[240px] h-1.5 bg-[#E3E3E3] rounded-full mt-8 overflow-hidden">
+        <div
+          className="h-full bg-[#111B22] rounded-full animate-progress"
+          style={{ width: "70%" }}
+        ></div>
+      </div>
+      <style jsx>{`
+        @keyframes progress {
+          0% {
+            width: 0%;
+          }
+          50% {
+            width: 70%;
+          }
+          100% {
+            width: 95%;
+          }
+        }
+        .animate-progress {
+          animation: progress 2s ease-out forwards;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+// --- STEP 1: INVESTMENT TERM (All Expanded) ---
+const InvestmentTermStep = ({ formData, updateData }) => {
   const sections = [
     {
       id: "short",
@@ -81,14 +103,6 @@ const InvestmentTermStep = ({ formData, updateData }) => {
     },
   ];
 
-  const handleOptionSelect = (option) => {
-    updateData({ duration: option });
-  };
-
-  const toggleSection = (id) => {
-    setOpenSection(openSection === id ? null : id);
-  };
-
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -101,69 +115,40 @@ const InvestmentTermStep = ({ formData, updateData }) => {
       </div>
 
       <div className="flex flex-col gap-4">
-        {sections.map((section) => {
-          const isOpen = openSection === section.id;
-          const isSelected = section.options.includes(formData.duration);
-
-          return (
-            <div
-              key={section.id}
-              className={`border rounded-xl transition-all duration-300 overflow-hidden ${
-                isOpen || isSelected
-                  ? "border-[#E3E3E3] bg-white"
-                  : "border-[#E3E3E3] bg-[#FAFAFA]"
-              }`}
-            >
-              {/* Header (Clickable) */}
-              <div
-                onClick={() => toggleSection(section.id)}
-                className="flex items-start justify-between p-4 cursor-pointer"
-              >
-                <div className="flex flex-col gap-1">
-                  <span className="text-[16px] font-semibold text-[#454E63]">
-                    {section.title}
-                  </span>
-                  <span className="text-[12px] text-[#707175]">
-                    {section.desc}
-                  </span>
-                </div>
-                <div
-                  className={`transform transition-transform duration-300 ${
-                    isOpen ? "rotate-180" : "rotate-0"
-                  }`}
-                >
-                  <ArrowDown2 size={20} color="#707175" />
-                </div>
-              </div>
-
-              {/* Body (Options) */}
-              <div
-                className={`transition-all duration-300 ease-in-out ${
-                  isOpen ? "max-h-[200px] opacity-100" : "max-h-0 opacity-0"
-                }`}
-              >
-                <div className="p-4 pt-0 flex flex-wrap gap-3">
-                  {section.options.map((opt) => (
-                    <button
-                      key={opt}
-                      onClick={() => handleOptionSelect(opt)}
-                      className={`
-                        flex-1 min-w-[140px] py-3 px-2 rounded-lg border text-[14px] font-medium transition-colors
-                        ${
-                          formData.duration === opt
-                            ? "bg-[#111B22] border-[#111B22] text-white"
-                            : "bg-white border-[#111B22] text-[#111B22] hover:bg-gray-50"
-                        }
-                      `}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
+        {sections.map((section) => (
+          <div
+            key={section.id}
+            className="border border-[#EBEBF0] rounded-xl bg-white p-4"
+          >
+            {/* Static Header */}
+            <div className="flex flex-col gap-1 mb-4">
+              <span className="text-[16px] font-semibold text-[#454E63]">
+                {section.title}
+              </span>
+              <span className="text-[12px] text-[#707175]">{section.desc}</span>
             </div>
-          );
-        })}
+
+            {/* Options Buttons */}
+            <div className="flex flex-wrap gap-3">
+              {section.options.map((opt) => (
+                <button
+                  key={opt}
+                  onClick={() => updateData({ duration: opt })}
+                  className={`
+                    flex-1 min-w-[140px] py-3 px-2 rounded-lg border text-[14px] font-medium transition-all duration-200
+                    ${
+                      formData.duration === opt
+                        ? "bg-[#111B22] border-[#111B22] text-white shadow-md"
+                        : "bg-white border-[#E3E3E3] text-[#111B22] hover:border-gray-400"
+                    }
+                  `}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -228,14 +213,12 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
           }`}
         />
 
-        {/* Validation/Info Message */}
         {errors.amount ? (
           <div className="flex items-center gap-1.5 mt-1 text-[#EF4444]">
             <InfoCircle size={16} variant="Bold" />
             <span className="text-[12px] font-medium">{errors.amount}</span>
           </div>
         ) : (
-          /* Show minimum requirement hint if SIP is selected (example logic) */
           formData.investmentType === "Monthly SIP" && (
             <div className="flex items-center gap-1.5 mt-1 text-[#E05858]">
               <InfoCircle size={16} color="#E05858" />
@@ -250,19 +233,37 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
   );
 };
 
-// --- MAIN PAGE CONTROLLER ---
+// --- MAIN CONTROLLER ---
 export default function NewInvestmentPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [step, setStep] = useState(1);
-  const totalSteps = 2; // For now, only 2 pages defined
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); // Controls the Loading Screen
   const [errors, setErrors] = useState({});
 
   const [formData, setFormData] = useState({
-    duration: "", // Stores "Less than 6 Months", "1-3 Years", etc.
-    investmentType: "Lumpsum", // Default
+    duration: "",
+    investmentType: "Lumpsum",
     amount: "",
+    existingId: null, // Stores ID if we are in "Edit" mode
   });
+
+  // Check for Edit Mode (Passed from Slug page)
+  useEffect(() => {
+    const id = searchParams.get("id");
+    if (id) {
+      // Simulate fetching existing data for this ID
+      console.log("Editing Investment ID:", id);
+      setFormData((prev) => ({
+        ...prev,
+        existingId: id,
+        amount: "125000", // Mock pre-fill
+        duration: "6 Months - 1 Year",
+        investmentType: "Lumpsum",
+      }));
+      setStep(2); // Jump to step 2 if editing amount
+    }
+  }, [searchParams]);
 
   const updateFormData = (newData) => {
     setFormData((prev) => ({ ...prev, ...newData }));
@@ -273,61 +274,47 @@ export default function NewInvestmentPage() {
     });
   };
 
-  const validateStep = () => {
-    const newErrors = {};
-    if (step === 1) {
-      if (!formData.duration) {
-        toast.error("Please select an investment term");
-        return false;
-      }
+  const handleNext = async () => {
+    // Validation
+    if (step === 1 && !formData.duration) {
+      toast.error("Please select a term");
+      return;
     }
     if (step === 2) {
       if (!formData.amount) {
-        newErrors.amount = "Amount is required";
-      } else if (
+        setErrors({ amount: "Amount is required" });
+        return;
+      }
+      if (
         formData.investmentType === "Monthly SIP" &&
         parseInt(formData.amount) < 25000
       ) {
-        newErrors.amount = "Minimum SIP amount is ₹25,000";
+        setErrors({ amount: "Minimum SIP amount is ₹25,000" });
+        return;
       }
     }
 
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return false;
-    }
-    return true;
-  };
-
-  const handleNext = async () => {
-    if (!validateStep()) return;
-
-    if (step < totalSteps) {
-      setStep(step + 1);
+    if (step === 1) {
+      setStep(2);
     } else {
-      // Final Submit
-      setLoading(true);
-      console.log(formData, "formdata");
+      // --- SUBMIT LOGIC ---
+      setLoading(true); // Show Loading Screen
       try {
-        await clientApi.post("/user/new-investment", formData);
-        toast.success("Investment details saved!");
-        // Navigate somewhere else, or wait for next 2 pages logic
-        // router.push("/onboarding");
+        const res = await clientApi.post("/new-investment", formData);
+        const newSlugId = res.data.id;
+
+        // Redirect to Slug Page
+        router.push(`/new-investment/${newSlugId}`);
       } catch (err) {
         console.error(err);
-        toast.error("Failed to save");
-      } finally {
         setLoading(false);
       }
     }
   };
 
   const handleBack = () => {
-    if (step > 1) {
-      setStep(step - 1);
-    } else {
-      router.back();
-    }
+    if (step > 1) setStep(step - 1);
+    else router.back();
   };
 
   return (
@@ -335,12 +322,7 @@ export default function NewInvestmentPage() {
       theme={{
         token: { colorPrimary: "#111B22", fontFamily: "inherit" },
         components: {
-          Input: {
-            activeBorderColor: "#111B22",
-            hoverBorderColor: "#111B22",
-            errorHoverBorderColor: "#EF4444",
-            errorBorderColor: "#EF4444",
-          },
+          Input: { activeBorderColor: "#111B22", hoverBorderColor: "#111B22" },
           Button: {
             colorPrimary: "#111B22",
             borderRadius: 12,
@@ -353,49 +335,58 @@ export default function NewInvestmentPage() {
         <div className="flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[600px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
           {/* HEADER */}
           <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
-            <button
-              onClick={handleBack}
-              className="absolute left-6 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-100 transition"
-            >
-              <ArrowLeft2 size={24} />
-            </button>
+            {!loading && (
+              <button
+                onClick={handleBack}
+                className="absolute left-6 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-100 transition"
+              >
+                <ArrowLeft2 size={24} />
+              </button>
+            )}
             <span className="text-[16px] font-medium text-[#454E63]">
               New Investment
             </span>
           </div>
 
-          {/* SCROLLABLE CONTENT */}
+          {/* CONTENT AREA */}
           <div className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative">
-            <div className="p-4 md:p-8 pb-28 md:pb-8">
-              <div className="bg-white rounded-[16px] p-4 md:p-6  min-h-[400px]">
-                {step === 1 && (
-                  <InvestmentTermStep
-                    formData={formData}
-                    updateData={updateFormData}
-                  />
-                )}
-                {step === 2 && (
-                  <InvestmentDetailsStep
-                    formData={formData}
-                    updateData={updateFormData}
-                    errors={errors}
-                  />
-                )}
+            {loading ? (
+              // --- LOADING STATE ---
+              <LoadingScreen />
+            ) : (
+              // --- FORM STATE ---
+              <div className="p-4 md:p-8 pb-28 md:pb-8">
+                <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[400px]">
+                  {step === 1 && (
+                    <InvestmentTermStep
+                      formData={formData}
+                      updateData={updateFormData}
+                    />
+                  )}
+                  {step === 2 && (
+                    <InvestmentDetailsStep
+                      formData={formData}
+                      updateData={updateFormData}
+                      errors={errors}
+                    />
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
-          {/* FIXED FOOTER */}
-          <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-6 flex items-center gap-4 z-30 border-t border-gray-100 md:border-none">
-            <Button
-              onClick={handleNext}
-              loading={loading}
-              block
-              className="!h-[54px] !text-[18px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
-            >
-              Next
-            </Button>
-          </div>
+          {/* FOOTER */}
+          {!loading && (
+            <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-6 flex items-center justify-center z-30 border-t border-gray-100 md:border-none">
+              <Button
+                onClick={handleNext}
+                block
+                className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+              >
+                Next
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </ConfigProvider>
