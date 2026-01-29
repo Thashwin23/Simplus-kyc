@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { Button, Input, ConfigProvider } from "antd";
 import { Toaster, toast } from "react-hot-toast";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -31,7 +31,7 @@ const clientApi = {
       setTimeout(() => {
         // Return a mock ID for the new/updated investment
         resolve({ data: { success: true, id: "INV_102938" } });
-      }, 2500); // Increased delay to show the loading screen properly
+      }, 2500);
     });
   },
 };
@@ -40,7 +40,6 @@ const clientApi = {
 const LoadingScreen = () => {
   return (
     <div className="flex flex-col items-center justify-center h-full p-8 text-center animate-in fade-in duration-500">
-      {/* Simple Custom Spinner/Loader Graphic */}
       <div className="relative w-16 h-16 mb-6">
         <div className="absolute inset-0 border-4 border-[#E3E3E3] rounded-full"></div>
         <div className="absolute inset-0 border-4 border-[#111B22] border-t-transparent rounded-full animate-spin"></div>
@@ -53,7 +52,6 @@ const LoadingScreen = () => {
         Choosing the right funds for you based on Simplus Investment Philosophy
       </p>
 
-      {/* Dummy Progress Bar */}
       <div className="w-full max-w-[240px] h-1.5 bg-[#E3E3E3] rounded-full mt-8 overflow-hidden">
         <div
           className="h-full bg-[#111B22] rounded-full animate-progress"
@@ -120,7 +118,6 @@ const InvestmentTermStep = ({ formData, updateData }) => {
             key={section.id}
             className="border border-[#EBEBF0] rounded-xl bg-white p-4"
           >
-            {/* Static Header */}
             <div className="flex flex-col gap-1 mb-4">
               <span className="text-[16px] font-semibold text-[#454E63]">
                 {section.title}
@@ -128,7 +125,6 @@ const InvestmentTermStep = ({ formData, updateData }) => {
               <span className="text-[12px] text-[#707175]">{section.desc}</span>
             </div>
 
-            {/* Options Buttons */}
             <div className="flex flex-wrap gap-3">
               {section.options.map((opt) => (
                 <button
@@ -167,7 +163,6 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
         </p>
       </div>
 
-      {/* Investment Type Toggle */}
       <div className="flex flex-col gap-2">
         <label className="text-[14px] font-semibold text-[#454E63]">
           Investment type
@@ -192,7 +187,6 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
         </div>
       </div>
 
-      {/* Amount Input */}
       <div className="flex flex-col gap-2">
         <label className="text-[14px] font-semibold text-[#454E63]">
           Investment amount
@@ -233,26 +227,25 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
   );
 };
 
-// --- MAIN CONTROLLER ---
-export default function NewInvestmentPage() {
+// --- INNER CONTENT COMPONENT (Uses useSearchParams) ---
+const NewInvestmentContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false); // Controls the Loading Screen
+  const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
   const [formData, setFormData] = useState({
     duration: "",
     investmentType: "Lumpsum",
     amount: "",
-    existingId: null, // Stores ID if we are in "Edit" mode
+    existingId: null,
   });
 
-  // Check for Edit Mode (Passed from Slug page)
+  // Check for Edit Mode
   useEffect(() => {
     const id = searchParams.get("id");
     if (id) {
-      // Simulate fetching existing data for this ID
       console.log("Editing Investment ID:", id);
       setFormData((prev) => ({
         ...prev,
@@ -261,7 +254,7 @@ export default function NewInvestmentPage() {
         duration: "6 Months - 1 Year",
         investmentType: "Lumpsum",
       }));
-      setStep(2); // Jump to step 2 if editing amount
+      setStep(2);
     }
   }, [searchParams]);
 
@@ -275,7 +268,6 @@ export default function NewInvestmentPage() {
   };
 
   const handleNext = async () => {
-    // Validation
     if (step === 1 && !formData.duration) {
       toast.error("Please select a term");
       return;
@@ -297,13 +289,10 @@ export default function NewInvestmentPage() {
     if (step === 1) {
       setStep(2);
     } else {
-      // --- SUBMIT LOGIC ---
-      setLoading(true); // Show Loading Screen
+      setLoading(true);
       try {
         const res = await clientApi.post("/new-investment", formData);
         const newSlugId = res.data.id;
-
-        // Redirect to Slug Page
         router.push(`/new-investment/${newSlugId}`);
       } catch (err) {
         console.error(err);
@@ -318,6 +307,68 @@ export default function NewInvestmentPage() {
   };
 
   return (
+    <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
+      <div className="flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[600px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
+        {/* HEADER */}
+        <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
+          {!loading && (
+            <button
+              onClick={handleBack}
+              className="absolute left-6 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-100 transition"
+            >
+              <ArrowLeft2 size={24} />
+            </button>
+          )}
+          <span className="text-[16px] font-medium text-[#454E63]">
+            New Investment
+          </span>
+        </div>
+
+        {/* CONTENT AREA */}
+        <div className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative">
+          {loading ? (
+            <LoadingScreen />
+          ) : (
+            <div className="p-4 md:p-8 pb-28 md:pb-8">
+              <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[400px]">
+                {step === 1 && (
+                  <InvestmentTermStep
+                    formData={formData}
+                    updateData={updateFormData}
+                  />
+                )}
+                {step === 2 && (
+                  <InvestmentDetailsStep
+                    formData={formData}
+                    updateData={updateFormData}
+                    errors={errors}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* FOOTER */}
+        {!loading && (
+          <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-6 flex items-center justify-center z-30 border-t border-gray-100 md:border-none">
+            <Button
+              onClick={handleNext}
+              block
+              className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+            >
+              Next
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// --- MAIN PAGE EXPORT (Wrapped in Suspense) ---
+export default function NewInvestmentPage() {
+  return (
     <ConfigProvider
       theme={{
         token: { colorPrimary: "#111B22", fontFamily: "inherit" },
@@ -331,64 +382,15 @@ export default function NewInvestmentPage() {
         },
       }}
     >
-      <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
-        <div className="flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[600px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
-          {/* HEADER */}
-          <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
-            {!loading && (
-              <button
-                onClick={handleBack}
-                className="absolute left-6 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-100 transition"
-              >
-                <ArrowLeft2 size={24} />
-              </button>
-            )}
-            <span className="text-[16px] font-medium text-[#454E63]">
-              New Investment
-            </span>
+      <Suspense
+        fallback={
+          <div className="flex h-screen items-center justify-center">
+            Loading...
           </div>
-
-          {/* CONTENT AREA */}
-          <div className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative">
-            {loading ? (
-              // --- LOADING STATE ---
-              <LoadingScreen />
-            ) : (
-              // --- FORM STATE ---
-              <div className="p-4 md:p-8 pb-28 md:pb-8">
-                <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[400px]">
-                  {step === 1 && (
-                    <InvestmentTermStep
-                      formData={formData}
-                      updateData={updateFormData}
-                    />
-                  )}
-                  {step === 2 && (
-                    <InvestmentDetailsStep
-                      formData={formData}
-                      updateData={updateFormData}
-                      errors={errors}
-                    />
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* FOOTER */}
-          {!loading && (
-            <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-6 flex items-center justify-center z-30 border-t border-gray-100 md:border-none">
-              <Button
-                onClick={handleNext}
-                block
-                className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
-              >
-                Next
-              </Button>
-            </div>
-          )}
-        </div>
-      </div>
+        }
+      >
+        <NewInvestmentContent />
+      </Suspense>
     </ConfigProvider>
   );
 }
