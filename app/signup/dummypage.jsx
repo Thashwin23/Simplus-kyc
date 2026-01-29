@@ -437,7 +437,7 @@ export default function SignupFlow() {
       {/* Outer Layout: Gray BG on Desktop, White on Mobile */}
       <div className="flex flex-col min-h-screen items-center justify-center md:bg-[#F4F4F4] bg-white overflow-hidden font-sans">
         {/* Card Container */}
-        <div className="flex-1 w-full flex flex-col md:h-auto md:flex-none md:w-[500px] md:min-h-[600px] md:bg-white md:rounded-[32px] p-6 md:p-10 relative md:shadow-sm">
+        <div className="flex-1 w-full flex flex-col md:h-auto md:flex-none md:w-[500px] md:min-h-[600px] md:bg-white md:rounded-[32px] p-6 md:p-10 relative ">
           {step === "phone" && (
             <PhoneView
               phone={formData.phone}

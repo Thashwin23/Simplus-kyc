@@ -111,7 +111,7 @@ export default function ConfirmPurchasePage() {
           {/* SCROLLABLE CONTENT */}
           <div className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative">
             <div className="p-4 md:p-8 pb-28 md:pb-8">
-              <div className="bg-white rounded-[16px] p-4 md:p-5 shadow-sm min-h-[400px]">
+              <div className="bg-white rounded-[16px] p-4 md:p-5  min-h-[400px]">
                 {/* Title Section */}
                 <div className="mb-6">
                   <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px]">

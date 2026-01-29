@@ -909,7 +909,7 @@ export default function KYCFlow() {
               {step === 5 ? (
                 <ReviewDetails data={formData} onEditStep={setStep} />
               ) : (
-                <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[300px]">
+                <div className="bg-white rounded-[16px] p-4 md:p-6 s min-h-[300px]">
                   {step === 1 && (
                     <PersonalDetails
                       data={formData}
