@@ -126,7 +126,7 @@ export default function ConfirmPurchasePage() {
                 <div className="flex flex-col gap-6">
                   {data.categories.map((category, idx) => (
                     <div key={idx} className="flex flex-col gap-3">
-                      <span className="text-[12px] font-bold text-[#111B22] uppercase tracking-wide">
+                      <span className="text-[14px] font-medium text-[#111B22] uppercase tracking-wide">
                         {category.title}
                       </span>
 
@@ -137,19 +137,19 @@ export default function ConfirmPurchasePage() {
                             className={`flex justify-between items-start p-3 bg-white ${fIdx !== category.funds.length - 1 ? "border-b border-[#E3E3E3]" : ""}`}
                           >
                             <div className="flex flex-col gap-1">
-                              <span className="text-[14px] font-semibold text-[#111B22]">
+                              <span className="text-[16px] font-medium text-[#111B22]">
                                 {fund.name}
                               </span>
-                              <span className="text-[10px] text-[#9CA3AF]">
+                              <span className="text-[12px] text-[#9CA3AF]">
                                 {fund.id}
                               </span>
                             </div>
 
                             <div className="flex flex-col items-end gap-1">
-                              <span className="text-[14px] font-bold text-[#111B22]">
+                              <span className="text-[16px] font-medium text-[#111B22]">
                                 {formatCurrency(fund.amount)}
                               </span>
-                              <span className="text-[10px] text-[#707175]">
+                              <span className="text-[12px] text-[#707175]">
                                 {fund.percentage}% Allocation
                               </span>
                             </div>

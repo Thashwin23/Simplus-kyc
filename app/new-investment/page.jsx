@@ -29,7 +29,6 @@ const clientApi = {
   post: (url, data) => {
     return new Promise((resolve) => {
       setTimeout(() => {
-        // Return a mock ID for the new/updated investment
         resolve({ data: { success: true, id: "INV_102938" } });
       }, 2500);
     });
@@ -78,7 +77,7 @@ const LoadingScreen = () => {
   );
 };
 
-// --- STEP 1: INVESTMENT TERM (All Expanded) ---
+// --- STEP 1: INVESTMENT TERM ---
 const InvestmentTermStep = ({ formData, updateData }) => {
   const sections = [
     {
@@ -102,7 +101,7 @@ const InvestmentTermStep = ({ formData, updateData }) => {
   ];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
         <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px] mb-2">
           Investment term
@@ -112,13 +111,10 @@ const InvestmentTermStep = ({ formData, updateData }) => {
         </p>
       </div>
 
-      <div className="flex flex-col gap-4">
-        {sections.map((section) => (
-          <div
-            key={section.id}
-            className="border border-[#EBEBF0] rounded-xl bg-white p-4"
-          >
-            <div className="flex flex-col gap-1 mb-4">
+      <div className="flex flex-col gap-8">
+        {sections.map((section, idx) => (
+          <div key={section.id} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
               <span className="text-[16px] font-semibold text-[#454E63]">
                 {section.title}
               </span>
@@ -131,11 +127,11 @@ const InvestmentTermStep = ({ formData, updateData }) => {
                   key={opt}
                   onClick={() => updateData({ duration: opt })}
                   className={`
-                    flex-1 min-w-[140px] py-3 px-2 rounded-lg border text-[14px] font-medium transition-all duration-200
+                    px-5 py-[10px] rounded-lg border text-[14px] transition-all
                     ${
                       formData.duration === opt
-                        ? "bg-[#111B22] border-[#111B22] text-white shadow-md"
-                        : "bg-white border-[#E3E3E3] text-[#111B22] hover:border-gray-400"
+                        ? "bg-[#F4F4F4] border-[#111B22] text-[#111B22] font-semibold"
+                        : "bg-transparent border-[#E3E3E3] text-[#454E63] font-medium hover:border-gray-400"
                     }
                   `}
                 >
@@ -143,6 +139,10 @@ const InvestmentTermStep = ({ formData, updateData }) => {
                 </button>
               ))}
             </div>
+
+            {idx < sections.length - 1 && (
+              <div className="h-[1px] bg-[#EBEBF0] w-full mt-2" />
+            )}
           </div>
         ))}
       </div>
@@ -173,11 +173,11 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
               key={type}
               onClick={() => updateData({ investmentType: type })}
               className={`
-                px-5 py-[10px] rounded-lg border text-[14px] font-medium transition-all
+                px-5 py-[10px] rounded-lg border text-[14px] transition-all
                 ${
                   formData.investmentType === type
                     ? "bg-[#F4F4F4] border-[#111B22] text-[#111B22] font-semibold"
-                    : "bg-transparent border-[#E3E3E3] text-[#454E63] hover:border-gray-400"
+                    : "bg-transparent border-[#E3E3E3] text-[#454E63] font-medium hover:border-gray-400"
                 }
               `}
             >
@@ -202,32 +202,41 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
           }
           value={formData.amount}
           onChange={(e) => updateData({ amount: e.target.value })}
-          className={`h-[48px] rounded-lg border-[#949494] border-opacity-50 text-[16px] ${
+          className={`h-[48px] rounded-lg border-[#949494] border-opacity-50 text-[16px] no-spinner ${
             errors.amount ? "border-[#EF4444] hover:border-[#EF4444]" : ""
           }`}
         />
 
-        {errors.amount ? (
-          <div className="flex items-center gap-1.5 mt-1 text-[#EF4444]">
+        {/* Error / Warning Message */}
+        {errors.amount && (
+          <div
+            className={`flex items-center gap-1.5 mt-1 animate-in slide-in-from-top-1 fade-in duration-200 ${
+              errors.amount.includes("Minimum")
+                ? "text-[#E05858]"
+                : "text-[#EF4444]"
+            }`}
+          >
             <InfoCircle size={16} variant="Bold" />
             <span className="text-[12px] font-medium">{errors.amount}</span>
           </div>
-        ) : (
-          formData.investmentType === "Monthly SIP" && (
-            <div className="flex items-center gap-1.5 mt-1 text-[#E05858]">
-              <InfoCircle size={16} color="#E05858" />
-              <span className="text-[12px] font-medium">
-                Minimum SIP amount - ₹25,000
-              </span>
-            </div>
-          )
         )}
       </div>
+
+      <style jsx global>{`
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+          -webkit-appearance: none;
+          margin: 0;
+        }
+        input[type="number"] {
+          -moz-appearance: textfield;
+        }
+      `}</style>
     </div>
   );
 };
 
-// --- INNER CONTENT COMPONENT (Uses useSearchParams) ---
+// --- INNER CONTENT COMPONENT ---
 const NewInvestmentContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -242,15 +251,13 @@ const NewInvestmentContent = () => {
     existingId: null,
   });
 
-  // Check for Edit Mode
   useEffect(() => {
     const id = searchParams.get("id");
     if (id) {
-      console.log("Editing Investment ID:", id);
       setFormData((prev) => ({
         ...prev,
         existingId: id,
-        amount: "125000", // Mock pre-fill
+        amount: "125000",
         duration: "6 Months - 1 Year",
         investmentType: "Lumpsum",
       }));
@@ -258,37 +265,73 @@ const NewInvestmentContent = () => {
     }
   }, [searchParams]);
 
+  // --- REAL-TIME VALIDATION LOGIC ---
   const updateFormData = (newData) => {
-    setFormData((prev) => ({ ...prev, ...newData }));
+    setFormData((prev) => {
+      const updatedData = { ...prev, ...newData };
+
+      // If amount or investment type is changing, run validation immediately
+      if (
+        newData.amount !== undefined ||
+        newData.investmentType !== undefined
+      ) {
+        validateAmount(updatedData.amount, updatedData.investmentType);
+      }
+
+      return updatedData;
+    });
+  };
+
+  const validateAmount = (amount, type) => {
+    const val = amount;
+    const numVal = parseInt(val);
+    let newError = null;
+
+    if (val) {
+      // 1. Check Multiples of 100
+      if (numVal % 100 !== 0) {
+        newError = "Amount must be in multiples of 100";
+      }
+      // 2. Check Minimum SIP
+      else if (type === "Monthly SIP" && numVal < 25000) {
+        newError = "Minimum SIP amount is ₹25,000";
+      }
+    }
+
     setErrors((prev) => {
       const newErrors = { ...prev };
-      Object.keys(newData).forEach((key) => delete newErrors[key]);
+      if (newError) {
+        newErrors.amount = newError;
+      } else {
+        delete newErrors.amount;
+      }
       return newErrors;
     });
   };
 
   const handleNext = async () => {
-    if (step === 1 && !formData.duration) {
-      toast.error("Please select a term");
+    // Step 1 Validation
+    if (step === 1) {
+      if (!formData.duration) {
+        toast.error("Please select a term");
+        return;
+      }
+      setStep(2);
       return;
     }
+
+    // Step 2 Validation (Final Check)
     if (step === 2) {
       if (!formData.amount) {
         setErrors({ amount: "Amount is required" });
         return;
       }
-      if (
-        formData.investmentType === "Monthly SIP" &&
-        parseInt(formData.amount) < 25000
-      ) {
-        setErrors({ amount: "Minimum SIP amount is ₹25,000" });
+      // If there are existing errors (from real-time validation), stop.
+      if (errors.amount) {
         return;
       }
-    }
 
-    if (step === 1) {
-      setStep(2);
-    } else {
+      // Proceed to API
       setLoading(true);
       try {
         const res = await clientApi.post("/new-investment", formData);
@@ -302,17 +345,29 @@ const NewInvestmentContent = () => {
   };
 
   const handleBack = () => {
-    if (step > 1) setStep(step - 1);
-    else router.back();
+    if (step > 1) {
+      setStep(step - 1);
+      setErrors({}); // Clear errors when going back
+    } else {
+      router.back();
+    }
   };
+
+  const progressPercent = step === 1 ? 50 : 100;
 
   return (
     <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
-      {/* <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static"> */}
       <div className="flex flex-col h-full w-full relative md:flex-none md:w-full md:max-w-[512px] md:h-[85vh] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
         {/* HEADER */}
         <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
-          {!loading && (
+          <div className="absolute bottom-0 left-0 w-full h-1 bg-[#F6F7F8]">
+            <div
+              className="h-full bg-[#324CEA] transition-all duration-300 ease-out"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+
+          {!loading && step > 1 && (
             <button
               onClick={handleBack}
               className="absolute left-6 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-100 transition"
@@ -331,7 +386,7 @@ const NewInvestmentContent = () => {
             <LoadingScreen />
           ) : (
             <div className="p-4 md:p-8 pb-28 md:pb-8">
-              <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[400px]">
+              <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-none min-h-[400px]">
                 {step === 1 && (
                   <InvestmentTermStep
                     formData={formData}
@@ -367,7 +422,6 @@ const NewInvestmentContent = () => {
   );
 };
 
-// --- MAIN PAGE EXPORT (Wrapped in Suspense) ---
 export default function NewInvestmentPage() {
   return (
     <ConfigProvider
