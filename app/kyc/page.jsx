@@ -879,7 +879,7 @@ export default function KYCFlow() {
       }}
     >
       <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
-        <div className="flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[600px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
+        <div className="flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[85vh] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
           {/* HEADER */}
           <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
             <div className="absolute bottom-0 left-0 h-1 bg-[#F6F7F8] w-full">
@@ -909,7 +909,7 @@ export default function KYCFlow() {
               {step === 5 ? (
                 <ReviewDetails data={formData} onEditStep={setStep} />
               ) : (
-                <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-sm min-h-[300px]">
+                <div className="bg-white rounded-[16px] p-4 md:p-6 s min-h-[300px]">
                   {step === 1 && (
                     <PersonalDetails
                       data={formData}

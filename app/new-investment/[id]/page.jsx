@@ -83,12 +83,9 @@ export default function ConfirmPurchasePage() {
     // router.push('/payment');
   };
 
-  if (!data)
-    return (
-      <div className="flex h-screen items-center justify-center">
-        Loading...
-      </div>
-    );
+  // --- UPDATED LOADING STATE ---
+  // Returns a plain white screen while fetching, matching the requested behavior.
+  if (!data) return <div className="h-screen w-full bg-white" />;
 
   return (
     <ConfigProvider
@@ -97,7 +94,7 @@ export default function ConfirmPurchasePage() {
       }}
     >
       <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
-        <div className="flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[700px] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
+        <div className="flex flex-col h-full w-full relative md:flex-none md:w-[512px] md:h-[85vh] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
           {/* HEADER */}
           <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
             <button
@@ -114,7 +111,7 @@ export default function ConfirmPurchasePage() {
           {/* SCROLLABLE CONTENT */}
           <div className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative">
             <div className="p-4 md:p-8 pb-28 md:pb-8">
-              <div className="bg-white rounded-[16px] p-4 md:p-5 shadow-sm min-h-[400px]">
+              <div className="bg-white rounded-[16px] p-4 md:p-5  min-h-[400px]">
                 {/* Title Section */}
                 <div className="mb-6">
                   <h2 className="text-[20px] font-semibold text-[#454E63] leading-[25px]">
@@ -129,7 +126,7 @@ export default function ConfirmPurchasePage() {
                 <div className="flex flex-col gap-6">
                   {data.categories.map((category, idx) => (
                     <div key={idx} className="flex flex-col gap-3">
-                      <span className="text-[12px] font-bold text-[#111B22] uppercase tracking-wide">
+                      <span className="text-[14px] font-medium text-[#111B22] uppercase tracking-wide">
                         {category.title}
                       </span>
 
@@ -140,19 +137,19 @@ export default function ConfirmPurchasePage() {
                             className={`flex justify-between items-start p-3 bg-white ${fIdx !== category.funds.length - 1 ? "border-b border-[#E3E3E3]" : ""}`}
                           >
                             <div className="flex flex-col gap-1">
-                              <span className="text-[14px] font-semibold text-[#111B22]">
+                              <span className="text-[16px] font-medium text-[#111B22]">
                                 {fund.name}
                               </span>
-                              <span className="text-[10px] text-[#9CA3AF]">
+                              <span className="text-[12px] text-[#9CA3AF]">
                                 {fund.id}
                               </span>
                             </div>
 
                             <div className="flex flex-col items-end gap-1">
-                              <span className="text-[14px] font-bold text-[#111B22]">
+                              <span className="text-[16px] font-medium text-[#111B22]">
                                 {formatCurrency(fund.amount)}
                               </span>
-                              <span className="text-[10px] text-[#707175]">
+                              <span className="text-[12px] text-[#707175]">
                                 {fund.percentage}% Allocation
                               </span>
                             </div>
