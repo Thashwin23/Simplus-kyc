@@ -524,7 +524,7 @@ export default function NomineePage() {
               <div className="bg-white rounded-[16px] p-4 md:p-6  min-h-[350px]">
                 {view === "LIST" ? (
                   <NomineeList
-                    nominees={nominees}
+                    nominees={nominees}    
                     onAddNominee={handleAddClick}
                     onEditNominee={handleEditClick}
                   />
