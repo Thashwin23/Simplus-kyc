@@ -4,6 +4,7 @@ import { Button, Input, ConfigProvider } from "antd";
 import { Toaster, toast } from "react-hot-toast";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft2, InfoCircle } from "iconsax-react";
+import SimplusLogo from "../components/logo/logo";
 
 // --- CUSTOM ICONS ---
 const RupeeIcon = () => (
@@ -24,12 +25,22 @@ const RupeeIcon = () => (
   </svg>
 );
 
-// --- MOCK API ---
+// --- MOCK API (UPDATED LOGIC) ---
 const clientApi = {
   post: (url, data) => {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: { success: true, id: "INV_102938" } });
+        // CASE 1: EDIT MODE - If existingId is present, keep the same ID
+        if (data.existingId) {
+          console.log("Updating existing investment:", data.existingId);
+          resolve({ data: { success: true, id: data.existingId } });
+        }
+        // CASE 2: NEW MODE - Generate a new dynamic ID
+        else {
+          const randomId = Math.floor(100000 + Math.random() * 900000);
+          console.log("Creating new investment:", `INV_${randomId}`);
+          resolve({ data: { success: true, id: `INV_${randomId}` } });
+        }
       }, 2500);
     });
   },
@@ -38,20 +49,16 @@ const clientApi = {
 // --- LOADING SCREEN COMPONENT ---
 const LoadingScreen = () => {
   return (
-    <div className="flex flex-col items-center justify-center h-full p-8 text-center animate-in fade-in duration-500">
-      <div className="relative w-16 h-16 mb-6">
-        <div className="absolute inset-0 border-4 border-[#E3E3E3] rounded-full"></div>
-        <div className="absolute inset-0 border-4 border-[#111B22] border-t-transparent rounded-full animate-spin"></div>
+    <div className="flex flex-col items-center justify-center h-full p-8 px-0 text-center animate-in fade-in duration-500">
+      <div className="relative  mb-6">
+        <SimplusLogo />
       </div>
 
-      <h3 className="text-[18px] font-semibold text-[#111B22] mb-2">
-        Curating your portfolio
-      </h3>
-      <p className="text-[14px] text-[#707175] max-w-[280px] leading-[20px]">
+      <p className="text-[16px] text-black font-medium max-w-[75%] leading-[20px] ">
         Choosing the right funds for you based on Simplus Investment Philosophy
       </p>
 
-      <div className="w-full max-w-[240px] h-1.5 bg-[#E3E3E3] rounded-full mt-8 overflow-hidden">
+      <div className="w-full max-w-[320px] h-2 bg-[#E3E3E3] rounded-full mt-8 overflow-hidden">
         <div
           className="h-full bg-[#111B22] rounded-full animate-progress"
           style={{ width: "70%" }}
@@ -248,7 +255,7 @@ const NewInvestmentContent = () => {
     duration: "",
     investmentType: "Lumpsum",
     amount: "",
-    existingId: null,
+    existingId: null, // Stores ID if we are in "Edit" mode
   });
 
   useEffect(() => {
@@ -256,7 +263,7 @@ const NewInvestmentContent = () => {
     if (id) {
       setFormData((prev) => ({
         ...prev,
-        existingId: id,
+        existingId: id, // Capture existing ID for logic
         amount: "125000",
         duration: "6 Months - 1 Year",
         investmentType: "Lumpsum",
@@ -335,7 +342,7 @@ const NewInvestmentContent = () => {
       setLoading(true);
       try {
         const res = await clientApi.post("/new-investment", formData);
-        const newSlugId = res.data.id;
+        const newSlugId = res.data.id; // API returns either existing or new ID
         router.push(`/new-investment/${newSlugId}`);
       } catch (err) {
         console.error(err);
