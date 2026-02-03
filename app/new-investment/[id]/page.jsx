@@ -164,11 +164,12 @@ export default function ConfirmPurchasePage() {
   const handleDelete = () => {
     toast.success("Investment discarded");
     localStorage.removeItem(`visited_${params.id}`);
-    router.push("/dashboard");
+    router.push("/new-investment");
   };
   const handleProceed = () => {
     toast.success("Proceeding to Payment Gateway...");
     localStorage.removeItem(`visited_${params.id}`);
+    router.push("/dashboard/home");
   };
 
   if (!data) return <div className="h-screen w-full bg-white" />;

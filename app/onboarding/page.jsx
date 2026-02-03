@@ -41,18 +41,6 @@ const steps = [
       "Start building wealth by choosing a plan or fund and completing your first transaction.",
     status: "pending",
   },
-  {
-    id: 6,
-    title: "Review & Submit",
-    description: "Final review of all your details before submission.",
-    status: "pending",
-  },
-  {
-    id: 7,
-    title: "Account Activation",
-    description: "Wait for final approval from the admin team.",
-    status: "pending",
-  },
 ];
 
 export default function OnboardingPage() {
@@ -65,11 +53,9 @@ export default function OnboardingPage() {
   const stepRoutes = {
     1: "/account-setup",
     2: "/investorprofile",
-    3: "/add-nominee", // Placeholder
-    4: "/link-bank", // Placeholder
-    5: "/first-investment", // Placeholder
-    6: "/review", // Placeholder
-    7: "/activation", // Placeholder
+    3: "/nominee", // Placeholder
+    4: "/bankAccount", // Placeholder
+    5: "/new-investment", // Placeholder
   };
 
   const handleContinue = () => {

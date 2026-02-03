@@ -318,7 +318,7 @@ export default function BankAccountPage() {
         await clientApi.post("/user/bank-details", formData);
         toast.success("Bank Account Connected!");
         // Navigate to Nominee page or Dashboard
-        router.push("/nominee");
+        router.push("/new-investment");
       } catch (err) {
         handleApiError(err);
       } finally {

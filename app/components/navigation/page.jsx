@@ -7,7 +7,7 @@ import { Home2, TrendUp, ProfileCircle } from "iconsax-react";
 const SimplusLogo = () => (
   <div className="flex items-center justify-center  ">
     <img
-      src="/assets/logo.png" // Assumes you have a logo in /public
+      src="/assets/logo-2.png" // Assumes you have a logo in /public
       alt="Simplus Logo"
       className="h-10 w-auto"
     />
@@ -29,7 +29,7 @@ const Navbar = () => {
   return (
     <>
       {/* --- DESKTOP NAVBAR --- */}
-      <nav className="hidden md:flex fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 px-10 items-center justify-between z-[100]">
+      <nav className="hidden md:flex fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 px-14 items-center justify-between z-[100]">
         <div className="flex items-center">
           <SimplusLogo />
         </div>
@@ -41,14 +41,14 @@ const Navbar = () => {
               <Link
                 key={item.path}
                 href={item.path}
-                className={`relative flex items-center gap-2 px-4 h-full transition-all duration-200 font-semibold text-sm group ${
+                className={`relative flex items-center gap-2 px-4 h-full transition-all duration-200 font-medium text-base group ${
                   isActive
-                    ? "text-[#5A71FE]"
+                    ? "text-[#5A71FE] font-semibold"
                     : "text-[#646464] hover:bg-gray-50"
                 }`}
               >
                 <item.icon
-                  size="20"
+                  size="24"
                   variant={isActive ? "Bold" : "Linear"}
                   color={isActive ? activeColor : inactiveColor}
                   className="group-hover:scale-110 transition-transform"
@@ -76,13 +76,15 @@ const Navbar = () => {
               className="flex flex-col items-center gap-1 min-w-[60px]"
             >
               <item.icon
-                size="24"
+                size="26"
                 variant={isActive ? "Bold" : "Linear"}
                 color={isActive ? activeColor : inactiveColor}
               />
               <span
-                className={`text-[10px] font-bold ${
-                  isActive ? "text-[#5A71FE]" : "text-[#646464]"
+                className={`text-[12px]! ${
+                  isActive
+                    ? "text-[#5A71FE] font-semibold"
+                    : "text-[#646464] font-medium "
                 }`}
               >
                 {item.label}
