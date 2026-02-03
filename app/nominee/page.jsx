@@ -469,7 +469,7 @@ export default function NomineePage() {
   };
 
   const handleSkip = () => {
-    router.push("/onboarding");
+    router.push("/bankAccount");
   };
 
   const handleBack = () => {
