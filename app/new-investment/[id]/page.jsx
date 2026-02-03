@@ -215,9 +215,9 @@ export default function ConfirmPurchasePage() {
               )}
             </div>
             {data.status === "PENDING" && (
-              <div className="w-full bg-[#FFF7D1] h-[36px] flex items-center justify-center border-t border-[#FBE69E]">
-                <span className="text-[12px] font-semibold text-[#B68D00]">
-                  Pending Investment
+              <div className="w-full bg-[#FCF0BF] h-[40px] flex items-center justify-center border-t border-[#FBE69E]">
+                <span className="text-[16px] font-semibold text-[#BB8F00]">
+                  Pending
                 </span>
               </div>
             )}
