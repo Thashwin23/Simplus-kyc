@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Button, Input, ConfigProvider, message } from "antd";
 import { Edit, RouteSquare } from "iconsax-react";
 import { Toaster, toast } from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 // --- MOCK API (Replace with your actual imports) ---
 // import clientApi from "../helpers/ClientApi";
@@ -535,6 +536,7 @@ const calculateInitialStep = (data) => {
 
 // --- Main Controller ---
 export default function InvestorProfile() {
+  const router = useRouter();
   const [step, setStep] = useState(1);
   const totalSteps = 4;
   const [loading, setLoading] = useState(false);
@@ -682,7 +684,7 @@ export default function InvestorProfile() {
         // We are on Review Step (4), so Submit
         toast.success("Investor Profile Updated!");
         localStorage.removeItem("investor_formData");
-        // Add router push here if needed, e.g., router.push("/dashboard");
+        router.push("/nominee");
       } else {
         // We are on steps 1, 2, or 3
         // Logic: If EVERYTHING is filled (even future steps), jump to Review (4)
