@@ -11,31 +11,31 @@ const YourPortfolio = () => {
       id: "A",
       label: "Investment",
       value: "10,08,000.00",
-      link: "/dashboard/report?type=investment",
+      link: "/report?type=investment",
     },
     {
       id: "B",
       label: "Switch In",
       value: "0.00",
-      link: "/dashboard/report?type=switch-In",
+      link: "/report?type=switch-In",
     },
     {
       id: "C",
       label: "Switch Out",
       value: "0.00",
-      link: "/dashboard/report?type=switch-out",
+      link: "/report?type=switch-out",
     },
     {
       id: "D",
       label: "Redemption",
       value: "9,40,585.84",
-      link: "/dashboard/report?type=redemption",
+      link: "/report?type=redemption",
     },
     {
       id: "E",
       label: "Div. Payout",
       value: "0.00",
-      link: "/dashboard/report?type=payout",
+      link: "/report?type=payout",
     },
   ];
 
@@ -45,13 +45,13 @@ const YourPortfolio = () => {
       label: "Net Investment",
       value: "67,414.16",
       sublabel: "(A+B-C-D-E)",
-      link: "/dashboard/report?type=net-investment",
+      link: "/report?type=net-investment",
     },
     {
       id: "G",
       label: "Market Value",
       value: "1,26,341.93",
-      link: "/dashboard/report?type=market-value",
+      link: "/report?type=market-value",
     },
   ];
 
@@ -61,7 +61,7 @@ const YourPortfolio = () => {
       label: "Net Gain",
       value: "58,927.77",
       sublabel: "(G-F)",
-      link: "/dashboard/report?type=net-gain",
+      link: "/report?type=net-gain",
     },
   ];
 
@@ -88,12 +88,12 @@ const YourPortfolio = () => {
   );
 
   return (
-    <Card className=" rounded-3xl! 	bg-white w-full mb-4! ">
+    <Card className=" rounded-3xl! 	bg-white w-full  ">
       {/* [GEMINI] Using your updated h2 style */}
-      <h2 className="text-base font-extrabold font-stretch-50% text-[#32323E] mb-4">
+      <h2 className="text-base font-extrabold text-[#32323E] mb-6 uppercase tracking-tight">
         YOUR PORTFOLIO
       </h2>
-      <div className="p-0">
+      <div className="p-0 md:px-8">
         {/* [GEMINI] Render Group 1 */}
         {group1Items.map(renderItem)}
         {/* [GEMINI] Added hr tag */}
@@ -108,7 +108,7 @@ const YourPortfolio = () => {
 
         {/* XIRR row */}
         {/* [GEMINI] Added gap and changed to solid border */}
-        <div className="flex justify-between ml-2 items-center text-sm pt-3.5 border-t border-solid border-gray-200">
+        <div className="flex justify-between mx-2 items-center text-sm pt-3.5 border-t border-solid border-gray-200">
           <span className="text-[#324CEA] font-semibold text-base">
             {xirr.label}
           </span>
@@ -119,7 +119,7 @@ const YourPortfolio = () => {
         {/* [GEMINI] Added hr tag */}
         <hr className="text-gray-300 mt-3 ml-2" />
       </div>
-      <p className="text-xs text-gray-500 mt-4">
+      <p className="text-sm text-gray-500 mt-3 mx-2 md:mx-10">
         Above snapshot indicates all your transactions and redemption throughout
         your investment journey and the overall returns
       </p>

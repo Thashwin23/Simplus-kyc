@@ -6,7 +6,7 @@ import { Card } from "antd";
 // ✅ Proper dynamic import for Line chart
 const Line = dynamic(
   () => import("@ant-design/plots").then((mod) => mod.Line),
-  { ssr: false }
+  { ssr: false },
 );
 
 const PortfolioPerformance = () => {
@@ -57,9 +57,9 @@ const PortfolioPerformance = () => {
   };
 
   return (
-    <Card className="rounded-2xl w-full my-6! lg:-my-3!">
+    <Card className="rounded-3xl! w-full my-6! lg:-my-3!">
       <div className="flex justify-between items-center mb-3">
-        <h2 className="text-base font-bold text-[#32323E]">
+        <h2 className="text-base font-extrabold text-[#32323E] mb-6 uppercase tracking-tight">
           PORTFOLIO PERFORMANCE
         </h2>
       </div>
