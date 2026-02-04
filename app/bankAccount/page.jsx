@@ -133,11 +133,17 @@ const BankDetailsInput = ({ data, updateData, errors }) => (
       <Input
         placeholder="Account Holder's name"
         size="large"
+        type="text"
         value={data.accountHolderName}
-        onChange={(e) => updateData({ accountHolderName: e.target.value })}
+        onChange={(e) =>
+          updateData({
+            accountHolderName: e.target.value.replace(/[0-9]/g, ""),
+          })
+        }
         status={errors.accountHolderName ? "error" : ""}
         className="h-[45px] rounded-lg border-[#949494] border-opacity-50"
       />
+
       <ErrorMsg msg={errors.accountHolderName} />
     </div>
 

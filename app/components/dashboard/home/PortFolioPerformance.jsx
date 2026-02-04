@@ -34,7 +34,7 @@ const PortfolioPerformance = () => {
       x: { title: false },
       y: {
         title: false,
-        labelFormatter: (v) => `₹${(v / 100000).toFixed(1)}L`,
+        labelFormatter: (v) => `₹${(v / 1000).toFixed(1)}L`,
       },
     },
     // tooltip: {

@@ -25,7 +25,7 @@ const DashboardHeader = () => {
       </div>
 
       {/* Foreground content */}
-      <div className="relative flex justify-between items-center z-10 lg:px-0   px-6  lg:max-w-6xl mx-auto">
+      <div className="relative flex justify-between items-center z-10 lg:px-0   px-6  lg:max-w-5xl mx-auto">
         <div className="mt-8">
           <h1 className="text-2xl font-semibold">{fullName || "--"}</h1>
           <p className="text-sm font-normal text-[#EBEBF0]">
