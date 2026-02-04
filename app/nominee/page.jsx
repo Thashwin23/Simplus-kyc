@@ -548,7 +548,7 @@ export default function NomineePage() {
                 <Button
                   onClick={handleSkip}
                   block
-                  className="!h-[54px] !text-[18px] font-semibold border-none shadow-none! rounded-xl !bg-transparent !text-[#111B22] hover:bg-gray-50"
+                  className="!h-[54px] !text-[18px] font-semibold border-none shadow-none! rounded-xl! !bg-transparent !text-[#111B22] hover:bg-gray-50"
                 >
                   Skip
                 </Button>
@@ -556,7 +556,7 @@ export default function NomineePage() {
                   onClick={handleProceed}
                   loading={loading}
                   block
-                  className="!h-[54px] !text-[18px] font-semibold border-none shadow-none! rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+                  className="!h-[54px] !text-[18px] font-semibold border-none shadow-none! rounded-xl! !bg-[#111B22] !text-[#F9F9F9]"
                 >
                   Proceed
                 </Button>
@@ -565,7 +565,7 @@ export default function NomineePage() {
               <Button
                 onClick={handleSaveNomineeLocally}
                 block
-                className="!h-[54px] !text-[18px] font-semibold! border-none shadow-none! rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+                className="!h-[54px] !text-[18px] font-semibold! border-none shadow-none! rounded-xl! !bg-[#111B22] !text-[#F9F9F9]"
               >
                 Save
               </Button>

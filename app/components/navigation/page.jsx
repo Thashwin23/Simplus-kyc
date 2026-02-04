@@ -29,12 +29,12 @@ const Navbar = () => {
   return (
     <>
       {/* --- DESKTOP NAVBAR --- */}
-      <nav className="hidden md:flex fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 px-14 items-center justify-between z-[100]">
+      <nav className="hidden md:flex fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 px-14 items-center z-[100] relative">
         <div className="flex items-center">
           <SimplusLogo />
         </div>
 
-        <div className="flex gap-4 h-full">
+        <div className=" absolute left-1/2 -translate-x-1/2 flex gap-4 h-full">
           {navItems.map((item) => {
             const isActive = pathname === item.path;
             return (
