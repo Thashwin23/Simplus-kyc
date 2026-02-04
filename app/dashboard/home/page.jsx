@@ -29,13 +29,13 @@ export default function DashboardPage() {
       <div className="hidden md:flex flex-col min-h-screen">
         <DashboardHeader />
         {/* Removed the mt-24 because Layout.jsx pt-16 handles it now */}
-        <main className="relative z-50 flex-1 p-28 space-y-6">
-          <div className="grid grid-cols-1 gap-6 mx-auto max-w-7xl">
+        <main className="relative z-50 flex-1 p-34 space-y-6">
+          <div className="grid grid-cols-1 gap-10 mx-auto max-w-6xl">
             <YourPortfolio />
             <PortfolioAssetAllocation />
             <PortfolioPerformance />
-            <div className="bg-white rounded-4xl p-2 relative z-60">
-              <h2 className="text-base font-extrabold text-[#32323E] mx-4 m-2">
+            <div className="bg-white rounded-3xl p-2 relative z-60">
+              <h2 className="text-base font-extrabold text-[#32323E]  uppercase tracking-tight mx-4 m-4">
                 CALCULATORS
               </h2>
               <QuickLinks />
