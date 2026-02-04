@@ -231,11 +231,9 @@ const OtpStep = ({ phone, otp, setOtp, onResend, onChangeNumber }) => {
 };
 
 const PinDigitBox = ({ digit, isFocused, isError }) => {
-  // Border Colors based on Figma
-  let borderColor = "#DADADA"; // Default Grey
-  if (isError)
-    borderColor = "#CA3229"; // Red Error
-  else if (isFocused) borderColor = "#324CEA"; // Active Blue
+  let borderColor = "#DADADA";
+  if (isError) borderColor = "#CA3229";
+  else if (isFocused) borderColor = "#324CEA";
 
   return (
     <div
@@ -248,8 +246,9 @@ const PinDigitBox = ({ digit, isFocused, isError }) => {
         transform: isFocused ? "scale(1.05)" : "scale(1)",
       }}
     >
-      <span className="font-gilroy font-semibold text-[24px] text-black">
-        {digit ? "•" : ""} {/* Display dot for security */}
+      <span className="font-gilroy font-semibold text-[16px] text-black">
+        {/* CHANGE THIS LINE: Render the digit instead of "•" */}
+        {digit || ""}
       </span>
     </div>
   );
