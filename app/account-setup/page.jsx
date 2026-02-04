@@ -276,7 +276,7 @@ const SecurityBanner = () => (
     {/* Icon on Right Side */}
     <div className="shrink-0 z-10 relative">
       <img
-        src="/assets/kyc/logo.svg"
+        src="/assets/kyc/Logo.svg"
         alt="Security Shield"
         className="w-[110px] h-auto object-contain transform  opacity-90 translate-x-4 translate-y-2"
       />
