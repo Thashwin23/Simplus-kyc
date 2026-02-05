@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Button, Input, ConfigProvider, Slider } from "antd";
+import { Button, Input, ConfigProvider, Slider, Select } from "antd";
 import { Toaster, toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { Calendar, Edit } from "iconsax-react";
@@ -142,16 +142,27 @@ const NomineeForm = ({
         <label className="text-[14px] font-semibold text-[#454E63]">
           Relationship with nominee
         </label>
-        <Input
-          placeholder="Relationship with nominee"
+
+        <Select
+          placeholder="Select relationship"
           size="large"
-          Total
-          Allocated
-          value={formData.relation}
-          onChange={(e) => updateData({ relation: e.target.value })}
+          value={formData.relation || undefined}
+          onChange={(value) => updateData({ relation: value })}
           status={errors.relation ? "error" : ""}
-          className="h-[45px] rounded-lg border-[#949494] border-opacity-50"
+          className="h-[45px] rounded-lg"
+          options={[
+            { value: "Father", label: "Father" },
+            { value: "Mother", label: "Mother" },
+            { value: "Spouse", label: "Spouse" },
+            { value: "Brother", label: "Brother" },
+            { value: "Sister", label: "Sister" },
+            { value: "Son", label: "Son" },
+            { value: "Daughter", label: "Daughter" },
+            { value: "Guardian", label: "Guardian" },
+            { value: "Other", label: "Other" },
+          ]}
         />
+
         <ErrorMsg msg={errors.relation} />
       </div>
 

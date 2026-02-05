@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect, Suspense } from "react";
-import { Button, Input, ConfigProvider } from "antd";
+import { Button, Input, ConfigProvider, Slider } from "antd";
 import { Toaster, toast } from "react-hot-toast";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft2, InfoCircle } from "iconsax-react";
@@ -25,20 +25,23 @@ const RupeeIcon = () => (
   </svg>
 );
 
-// --- MOCK API (UPDATED LOGIC) ---
+// --- MOCK API ---
 const clientApi = {
   post: (url, data) => {
     return new Promise((resolve) => {
       setTimeout(() => {
-        // CASE 1: EDIT MODE - If existingId is present, keep the same ID
+        // CASE 1: EDIT MODE - Keep same ID
         if (data.existingId) {
-          console.log("Updating existing investment:", data.existingId);
+          console.log("Updating existing investment:", data);
           resolve({ data: { success: true, id: data.existingId } });
         }
-        // CASE 2: NEW MODE - Generate a new dynamic ID
+        // CASE 2: NEW MODE - Generate new ID
         else {
           const randomId = Math.floor(100000 + Math.random() * 900000);
-          console.log("Creating new investment:", `INV_${randomId}`);
+          console.log("Creating new investment:", {
+            ...data,
+            id: `INV_${randomId}`,
+          });
           resolve({ data: { success: true, id: `INV_${randomId}` } });
         }
       }, 2500);
@@ -50,7 +53,7 @@ const clientApi = {
 const LoadingScreen = () => {
   return (
     <div className="flex flex-col items-center justify-center h-full p-8 px-0 text-center animate-in fade-in duration-500">
-      <div className="relative  mb-6">
+      <div className="relative mb-6">
         <SimplusLogo />
       </div>
 
@@ -91,7 +94,7 @@ const InvestmentTermStep = ({ formData, updateData }) => {
       id: "short",
       title: "Short term",
       desc: "Investment period ranging 0-1 Year",
-      options: ["Less than 6 Months", "6 Months - 1 Year"],
+      options: ["Less than 1 Months", "1-3 Months", "6 Months - 1 Year"],
     },
     {
       id: "medium",
@@ -159,6 +162,20 @@ const InvestmentTermStep = ({ formData, updateData }) => {
 
 // --- STEP 2: INVESTMENT DETAILS ---
 const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
+  // Logic to show Risk Section: Long Term (5 Years+) AND Lumpsum
+  const showRiskSection =
+    formData.duration === "5 Years and Above" &&
+    formData.investmentType === "Lumpsum";
+
+  // Handle Yes/No Toggle
+  const handleRiskAcceptance = (val) => {
+    if (val === false) {
+      updateData({ riskAccepted: false, riskProfile: 0 });
+    } else {
+      updateData({ riskAccepted: true, riskProfile: 5 }); // Default start 5%
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -170,6 +187,7 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
         </p>
       </div>
 
+      {/* Investment Type */}
       <div className="flex flex-col gap-2">
         <label className="text-[14px] font-semibold text-[#454E63]">
           Investment type
@@ -194,6 +212,7 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
         </div>
       </div>
 
+      {/* Investment Amount */}
       <div className="flex flex-col gap-2">
         <label className="text-[14px] font-semibold text-[#454E63]">
           Investment amount
@@ -213,8 +232,6 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
             errors.amount ? "border-[#EF4444] hover:border-[#EF4444]" : ""
           }`}
         />
-
-        {/* Error / Warning Message */}
         {errors.amount && (
           <div
             className={`flex items-center gap-1.5 mt-1 animate-in slide-in-from-top-1 fade-in duration-200 ${
@@ -228,6 +245,71 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
           </div>
         )}
       </div>
+
+      {/* --- CONDITIONAL RISK SECTION --- */}
+      {showRiskSection && (
+        <div className="flex flex-col gap-4 mt-2 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="h-[1px] bg-[#EBEBF0] w-full" />
+
+          <div className="flex flex-col gap-3">
+            <label className="text-[14px] font-medium text-[#454E63] leading-[20px]">
+              Can you see your value of MF Portfolio going down temporarily
+              below your capital investment?
+            </label>
+
+            {/* YES / NO Toggle */}
+            <div className="flex gap-3">
+              {[true, false].map((val) => (
+                <button
+                  key={val.toString()}
+                  onClick={() => handleRiskAcceptance(val)}
+                  className={`
+                    px-5 py-[10px] rounded-lg border text-[14px] transition-all min-w-[80px]
+                    ${
+                      formData.riskAccepted === val
+                        ? "bg-[#F4F4F4] border-[#111B22] text-[#111B22] font-semibold"
+                        : "bg-transparent border-[#E3E3E3] text-[#454E63] font-medium hover:border-gray-400"
+                    }
+                  `}
+                >
+                  {val ? "Yes" : "No"}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* SLIDER (Only if Yes) */}
+          {formData.riskAccepted && (
+            <div className="flex flex-col gap-2 bg-[#F9F9F9] p-4 rounded-xl border border-[#EDEDED]">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-[12px] font-semibold text-[#454E63]">
+                  Risk Appetite
+                </span>
+                <span className="text-[14px] font-bold text-[#111B22]">
+                  {formData.riskProfile}%
+                </span>
+              </div>
+              <Slider
+                min={5}
+                max={50}
+                step={5}
+                value={formData.riskProfile}
+                onChange={(val) => updateData({ riskProfile: val })}
+                tooltip={{ open: false }}
+                marks={{ 5: "5%", 25: "25%", 50: "50%" }}
+                styles={{
+                  track: { backgroundColor: "#111B22" },
+                  handle: { borderColor: "#111B22", backgroundColor: "#fff" },
+                  rail: { backgroundColor: "#E3E3E3" },
+                }}
+              />
+              <p className="text-[10px] text-[#707175] mt-4">
+                Percentage of investment you are willing to risk (Max 50%)
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       <style jsx global>{`
         input[type="number"]::-webkit-inner-spin-button,
@@ -255,7 +337,9 @@ const NewInvestmentContent = () => {
     duration: "",
     investmentType: "Lumpsum",
     amount: "",
-    existingId: null, // Stores ID if we are in "Edit" mode
+    existingId: null,
+    riskAccepted: null, // null | true | false
+    riskProfile: 0, // 0 if No, 5-50 if Yes
   });
 
   useEffect(() => {
@@ -263,28 +347,27 @@ const NewInvestmentContent = () => {
     if (id) {
       setFormData((prev) => ({
         ...prev,
-        existingId: id, // Capture existing ID for logic
+        existingId: id,
         amount: "125000",
         duration: "6 Months - 1 Year",
         investmentType: "Lumpsum",
+        riskAccepted: null,
+        riskProfile: 0,
       }));
       setStep(2);
     }
   }, [searchParams]);
 
-  // --- REAL-TIME VALIDATION LOGIC ---
   const updateFormData = (newData) => {
     setFormData((prev) => {
       const updatedData = { ...prev, ...newData };
-
-      // If amount or investment type is changing, run validation immediately
+      // Real-time validation trigger
       if (
         newData.amount !== undefined ||
         newData.investmentType !== undefined
       ) {
         validateAmount(updatedData.amount, updatedData.investmentType);
       }
-
       return updatedData;
     });
   };
@@ -295,29 +378,22 @@ const NewInvestmentContent = () => {
     let newError = null;
 
     if (val) {
-      // 1. Check Multiples of 100
       if (numVal % 100 !== 0) {
         newError = "Amount must be in multiples of 100";
-      }
-      // 2. Check Minimum SIP
-      else if (type === "Monthly SIP" && numVal < 25000) {
+      } else if (type === "Monthly SIP" && numVal < 25000) {
         newError = "Minimum SIP amount is ₹25,000";
       }
     }
 
     setErrors((prev) => {
       const newErrors = { ...prev };
-      if (newError) {
-        newErrors.amount = newError;
-      } else {
-        delete newErrors.amount;
-      }
+      if (newError) newErrors.amount = newError;
+      else delete newErrors.amount;
       return newErrors;
     });
   };
 
   const handleNext = async () => {
-    // Step 1 Validation
     if (step === 1) {
       if (!formData.duration) {
         toast.error("Please select a term");
@@ -327,22 +403,27 @@ const NewInvestmentContent = () => {
       return;
     }
 
-    // Step 2 Validation (Final Check)
     if (step === 2) {
       if (!formData.amount) {
         setErrors({ amount: "Amount is required" });
         return;
       }
-      // If there are existing errors (from real-time validation), stop.
-      if (errors.amount) {
+      if (errors.amount) return;
+
+      // Conditional Validation for Risk Section
+      if (
+        formData.duration === "5 Years and Above" &&
+        formData.investmentType === "Lumpsum" &&
+        formData.riskAccepted === null
+      ) {
+        toast.error("Please answer the risk assessment question");
         return;
       }
 
-      // Proceed to API
       setLoading(true);
       try {
         const res = await clientApi.post("/new-investment", formData);
-        const newSlugId = res.data.id; // API returns either existing or new ID
+        const newSlugId = res.data.id;
         router.push(`/new-investment/${newSlugId}`);
       } catch (err) {
         console.error(err);
@@ -354,7 +435,7 @@ const NewInvestmentContent = () => {
   const handleBack = () => {
     if (step > 1) {
       setStep(step - 1);
-      setErrors({}); // Clear errors when going back
+      setErrors({});
     } else {
       router.back();
     }
@@ -440,6 +521,14 @@ export default function NewInvestmentPage() {
             colorPrimary: "#111B22",
             borderRadius: 12,
             controlHeight: 42,
+          },
+          Slider: {
+            // Ant Design Slider token customizations if needed
+            handleColor: "#111B22",
+            handleActiveColor: "#111B22",
+            trackBg: "#111B22",
+            trackHoverBg: "#111B22",
+            dotActiveBorderColor: "#111B22",
           },
         },
       }}

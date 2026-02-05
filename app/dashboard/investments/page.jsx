@@ -282,7 +282,7 @@ export default function InvestmentsPage() {
           </div>
         </div>
 
-        {/* Next Button for Detail View (Optional, matches flow) */}
+        {/* Optional Action Button for Detail View */}
         <div className="mt-8">
           <Button
             onClick={handleBack}
@@ -307,22 +307,24 @@ export default function InvestmentsPage() {
       }}
     >
       <div className="min-h-screen bg-[#F4F4F4] font-sans pb-10">
-        {/* HEADER - ONLY VISIBLE IN DETAIL VIEW */}
-        {view === "DETAIL" && (
-          <div className="bg-white border-b border-[#E3E3E3] h-[64px] flex items-center justify-center sticky top-0 z-10 px-4">
+        {/* HEADER (Sticky or Static based on pref) */}
+        <div className="bg-white border-b border-[#E3E3E3] h-[64px] flex items-center justify-center sticky top-0 z-10 px-4">
+          {view === "DETAIL" && (
             <button
               onClick={handleBack}
               className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-100 transition"
             >
               <ArrowLeft2 size={24} color="#111B22" />
             </button>
-            <span className="text-[16px] font-bold text-[#111B22]">
-              {selectedItem?.type === "Redemption"
-                ? "Confirm Redemption"
+          )}
+          <span className="text-[16px] font-bold text-[#111B22]">
+            {view === "LIST"
+              ? "Investments" // Or "Your Investments" based on header pref
+              : selectedItem?.type === "Redemption"
+                ? "Confirm Redemption" // Title changes based on context
                 : "Your Investments"}
-            </span>
-          </div>
-        )}
+          </span>
+        </div>
 
         {/* CONTENT AREA */}
         <div className="w-full max-w-5xl mx-auto px-4 md:px-6">
