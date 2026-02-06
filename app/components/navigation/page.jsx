@@ -19,7 +19,7 @@ const Navbar = () => {
 
   const navItems = [
     { label: "Home", path: "/dashboard/home", icon: Home2 },
-    { label: "Investments", path: "/dashboard/investments", icon: TrendUp },
+    { label: "Transactions", path: "/dashboard/transactions", icon: TrendUp },
     { label: "Profile", path: "/dashboard/profile", icon: ProfileCircle },
   ];
 
@@ -29,7 +29,7 @@ const Navbar = () => {
   return (
     <>
       {/* --- DESKTOP NAVBAR --- */}
-      <nav className="hidden md:flex fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 px-14 items-center z-[100] relative">
+      <nav className="hidden md:flex sticky top-0 h-16 bg-white border-b border-gray-100 px-14 items-center z-[100]">
         <div className="flex items-center">
           <SimplusLogo />
         </div>
