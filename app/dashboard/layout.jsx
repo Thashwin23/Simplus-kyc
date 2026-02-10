@@ -7,7 +7,7 @@ export default function DashboardLayout({ children }) {
       {/* pt-16 ensures desktop content starts below the 64px navbar.
         pb-20 ensures mobile content isn't hidden by the bottom bar.
       */}
-      <div className="pt-0 md:pt-16 pb-20 md:pb-0">{children}</div>
+      <div className="pb-20 md:pb-0">{children}</div>
     </div>
   );
 }
