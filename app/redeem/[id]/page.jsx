@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Button, ConfigProvider, Drawer, Modal, Input } from "antd";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { ArrowLeft2, Edit, CloseCircle } from "iconsax-react";
+import { ArrowLeft2, Edit, CloseCircle, Trash } from "iconsax-react";
 import { Toaster, toast } from "react-hot-toast";
 import SimplusLogo from "@/app/components/logo/logo";
 
@@ -13,7 +13,6 @@ const formatCurrency = (val) =>
     maximumFractionDigits: 0,
   }).format(val);
 
-// --- COMPONENT: EDIT MODAL CONTENT ---
 const EditModalContent = ({ initialAmount, onClose, onUpdate }) => {
   const [amount, setAmount] = useState(initialAmount || "");
   const handleSubmit = () => {
@@ -62,11 +61,11 @@ const EditModalContent = ({ initialAmount, onClose, onUpdate }) => {
 
 export default function RedemptionDetailsPage() {
   const router = useRouter();
-  const params = useParams(); // WE USE THIS ID TO FETCH DATA
-  const searchParams = useSearchParams(); // Only used for 'newAmount' simulation
+  const params = useParams();
+  const searchParams = useSearchParams();
 
   const [data, setData] = useState(null);
-  const [loadingState, setLoadingState] = useState("FETCHING"); // FETCHING | LOADING_NEW | IDLE | UPDATING
+  const [loadingState, setLoadingState] = useState("FETCHING");
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -78,61 +77,44 @@ export default function RedemptionDetailsPage() {
   }, []);
 
   useEffect(() => {
-    // --- SIMULATED DATA FETCHING BASED ON ID ---
-    const fetchData = async () => {
-      const id = params.id;
+    const id = params.id;
+    const showLoading = searchParams.get("showLoading") === "true";
+    const statusParam = searchParams.get("status");
+    const amountParam = searchParams.get("amount");
 
-      // SCENARIO 1: NEW REDEMPTION (Simulate Processing)
-      if (id.startsWith("NEW_REQ")) {
+    const fetchData = () => {
+      const isPending =
+        id.startsWith("P_") ||
+        id.startsWith("NEW_") ||
+        statusParam === "PENDING";
+
+      const mockData = {
+        id: id,
+        date: "12-01-2026",
+        term: "Short term investment",
+        duration: "6 Months",
+        amount: amountParam || 25000,
+        status: isPending ? "PENDING" : "COMPLETED",
+        breakdown: [
+          {
+            name: "Nifty 50 Index Fund",
+            id: "000000012X",
+            val: 5000,
+            percent: 20,
+          },
+          { name: "Intl Fund", id: "000000015X", val: 20000, percent: 80 },
+        ],
+      };
+
+      if (showLoading) {
         setLoadingState("LOADING_NEW");
-        const newAmount = searchParams.get("newAmount") || 25000;
-
-        // Wait 2.5s for "Processing" animation
         setTimeout(() => {
-          setData({
-            id: id,
-            date: new Date().toLocaleDateString("en-GB").replace(/\//g, "-"),
-            term: "Short term investment",
-            duration: "6 Months",
-            amount: newAmount,
-            status: "PENDING", // New items are pending
-            breakdown: [
-              {
-                name: "Nifty 50 Index Fund",
-                id: "000000012X",
-                val: 5000,
-                percent: 20,
-              },
-              { name: "Intl Fund", id: "000000015X", val: 20000, percent: 80 },
-            ],
-          });
+          setData(mockData);
           setLoadingState("IDLE");
         }, 2500);
-      }
-
-      // SCENARIO 2: EXISTING TRANSACTION (Instant Fetch)
-      else {
+      } else {
+        setData(mockData);
         setLoadingState("IDLE");
-        // Logic: if ID starts with P_ it is pending, else completed
-        const isPending = id.startsWith("P_");
-
-        setData({
-          id: id,
-          date: "12-01-2026",
-          term: "Short term investment",
-          duration: "6 Months",
-          amount: isPending ? 25000 : 10000,
-          status: isPending ? "PENDING" : "COMPLETED",
-          breakdown: [
-            {
-              name: "Nifty 50 Index Fund",
-              id: "000000012X",
-              val: 5000,
-              percent: 20,
-            },
-            { name: "Intl Fund", id: "000000015X", val: 20000, percent: 80 },
-          ],
-        });
       }
     };
 
@@ -149,7 +131,16 @@ export default function RedemptionDetailsPage() {
     }, 2000);
   };
 
-  // --- RENDER: LOADING VIEW (Using the CARD Layout) ---
+  const handleDelete = () => {
+    toast.success("Redemption request deleted");
+    router.push("/investments");
+  };
+
+  const handleProceed = () => {
+    router.push("#");
+    toast.success("Processing...");
+  };
+
   if (loadingState === "LOADING_NEW" || loadingState === "UPDATING") {
     return (
       <ConfigProvider
@@ -157,7 +148,6 @@ export default function RedemptionDetailsPage() {
       >
         <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
           <div className="flex flex-col h-full w-full relative md:flex-none md:w-full md:max-w-[512px] md:h-[85vh] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
-            {/* LOADING HEADER */}
             <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
               <span className="text-[16px] font-medium text-[#454E63]">
                 {loadingState === "LOADING_NEW"
@@ -165,8 +155,6 @@ export default function RedemptionDetailsPage() {
                   : "Updating Request"}
               </span>
             </div>
-
-            {/* LOADING CONTENT */}
             <div className="flex-1 flex flex-col items-center justify-center p-8 animate-in fade-in zoom-in duration-300">
               <div className="mb-8 scale-125">
                 <SimplusLogo />
@@ -205,9 +193,10 @@ export default function RedemptionDetailsPage() {
     );
   }
 
-  // --- RENDER: DETAILS VIEW ---
   if (!data) return <div className="h-screen w-full bg-white" />;
   const isPending = data.status === "PENDING";
+  const navTitle = isPending ? "Redeem Investment" : "Your Redemption";
+  const cardTitle = isPending ? "Confirm Redemption" : data.date;
 
   return (
     <ConfigProvider
@@ -217,17 +206,31 @@ export default function RedemptionDetailsPage() {
         <div className="flex flex-col h-full w-full relative md:flex-none md:w-full md:max-w-[512px] md:h-[85vh] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
           {/* HEADER */}
           <div className="shrink-0 z-20 w-full bg-white flex flex-col items-center justify-center border-b border-gray-100 md:border-none relative">
-            <div className="h-[64px] w-full flex items-center justify-center relative">
+            <div className="h-[64px] w-full flex items-center justify-between px-6 relative">
               <button
                 onClick={() => router.back()}
-                className="absolute left-6 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-100 transition"
+                className="p-1 rounded-full hover:bg-gray-100 transition"
               >
                 <ArrowLeft2 size={24} color="#111B22" />
               </button>
+
               <span className="text-[16px] font-medium text-[#454E63]">
-                {isPending ? "Confirm Redemption" : "Your Redemption"}
+                {navTitle}
               </span>
+
+              {isPending ? (
+                <button
+                  onClick={handleDelete}
+                  className="p-1 rounded-full hover:bg-red-50 transition"
+                >
+                  <Trash size={24} color="#FF383C" variant="Linear" />
+                </button>
+              ) : (
+                <div className="w-6" />
+              )}
             </div>
+
+            {/* PENDING BANNER */}
             {isPending && (
               <div className="w-full bg-[#FCF0BF] h-[40px] flex items-center justify-center border-t border-[#FBE69E]">
                 <span className="text-[14px] font-semibold text-[#BB8F00]">
@@ -240,10 +243,10 @@ export default function RedemptionDetailsPage() {
           {/* CONTENT AREA */}
           <div className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative">
             <div className="p-4 md:p-8 pb-28 md:pb-8">
-              <div className="bg-white rounded-[16px] p-4 md:p-6 shadow-none min-h-[400px]">
+              <div className="bg-white rounded-[16px] px-4 pt-6 pb-4 md:px-6 md:pt-6 md:pb-5 shadow-none min-h-[400px]">
                 <div className="mb-6">
                   <h2 className="text-[20px] font-bold text-[#111B22] mb-1">
-                    {data.date}
+                    {cardTitle}
                   </h2>
                   <p className="text-[14px] text-[#707175]">
                     {data.term} • {data.duration}
@@ -276,7 +279,7 @@ export default function RedemptionDetailsPage() {
                   ))}
                 </div>
 
-                {/* TOTAL BAR */}
+                {/* TOTAL BAR (RED) */}
                 <div className="flex items-center justify-between p-4 rounded-xl border bg-[#FFE5E5] border-[#FFCDCD]">
                   <span className="text-[16px] font-medium text-[#111B22]">
                     Total Amount
@@ -285,6 +288,7 @@ export default function RedemptionDetailsPage() {
                     <span className="text-[18px] font-bold text-[#D32F2F]">
                       {formatCurrency(data.amount)}
                     </span>
+                    {/* EDIT BUTTON */}
                     {isPending && (
                       <button
                         onClick={() => setIsEditOpen(true)}
@@ -299,16 +303,18 @@ export default function RedemptionDetailsPage() {
             </div>
           </div>
 
-          {/* FOOTER */}
-          <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-6 flex items-center justify-center z-30 border-t border-gray-100 md:border-none">
-            <Button
-              onClick={() => router.push("/dashboard")}
-              block
-              className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
-            >
-              Proceed
-            </Button>
-          </div>
+          {/* FOOTER BUTTON - Only if Pending */}
+          {isPending && (
+            <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-6 flex items-center justify-center z-30 border-t border-gray-100 md:border-none">
+              <Button
+                onClick={handleProceed}
+                block
+                className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+              >
+                Proceed
+              </Button>
+            </div>
+          )}
 
           {/* EDIT MODAL */}
           {isMobile ? (

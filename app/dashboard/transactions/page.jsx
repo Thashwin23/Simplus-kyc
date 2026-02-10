@@ -85,13 +85,13 @@ const RedemptionFormContent = ({ onClose, onProceed }) => {
           prefix={<span className="text-[#707175] mr-2">₹</span>}
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="h-[48px] rounded-lg border-[#949494] border-opacity-50 text-[16px]"
+          className="h-[48px]! rounded-lg! border-[#949494] border-opacity-50 text-[16px]"
         />
       </div>
       <Button
         onClick={handleSubmit}
         block
-        className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9] mt-4"
+        className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl! !bg-[#111B22] !text-[#F9F9F9] mt-4"
       >
         Proceed
       </Button>
@@ -189,13 +189,13 @@ export default function InvestmentsListPage() {
             <div className="flex gap-3">
               <Button
                 onClick={() => setIsRedeemOpen(true)}
-                className="!h-[36px] !px-5 !text-[16px] font-semibold border border-[#E1E2EB] shadow-none rounded-[12px]!s !bg-white !text-[#111B22] hover:!border-gray-400"
+                className="!h-[50px] !px-5 !text-[16px] font-semibold border border-[#E1E2EB] shadow-none rounded-[12px]! !bg-white !text-[#111B22] hover:!border-gray-400"
               >
                 Redeem Investment
               </Button>
               <Button
                 onClick={() => router.push("/new-investment")}
-                className="!h-[36px] !px-5 !text-[16px] font-semibold border-none shadow-none rounded-[12px]! !bg-[#111B22] !text-[#F9F9F9]"
+                className="!h-[50px] !px-5 !text-[16px] font-semibold border-none shadow-none rounded-[12px]! !bg-[#111B22] !text-[#F9F9F9]"
               >
                 New Investment
               </Button>
@@ -206,7 +206,7 @@ export default function InvestmentsListPage() {
           <div className="flex flex-col gap-8 pt-6 md:pt-0 pb-40">
             {/* PENDING SECTION CARD */}
             {pendingData.length > 0 && (
-              <div className="bg-white rounded-[16px] p-4 flex flex-col gap-4">
+              <div className="bg-white rounded-[16px] p-6 flex flex-col gap-4">
                 <h3 className="text-[20px] font-semibold text-[#454E63] pl-1">
                   Pending Transactions
                 </h3>
@@ -224,7 +224,7 @@ export default function InvestmentsListPage() {
             )}
 
             {/* YOUR TRANSACTIONS SECTION CARD */}
-            <div className="bg-white rounded-[16px] p-4  flex flex-col gap-4">
+            <div className="bg-white rounded-[16px] p-6 flex flex-col gap-4">
               <h3 className="text-[20px] font-semibold text-[#454E63] pl-1">
                 Your Transactions
               </h3>
