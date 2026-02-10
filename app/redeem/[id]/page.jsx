@@ -234,7 +234,7 @@ export default function RedemptionDetailsPage() {
             {isPending && (
               <div className="w-full bg-[#FCF0BF] h-[40px] flex items-center justify-center border-t border-[#FBE69E]">
                 <span className="text-[14px] font-semibold text-[#BB8F00]">
-                  Pending Investment
+                  Pending Redemption
                 </span>
               </div>
             )}
@@ -243,7 +243,7 @@ export default function RedemptionDetailsPage() {
           {/* CONTENT AREA */}
           <div className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative">
             <div className="p-4 md:p-8 pb-28 md:pb-8">
-              <div className="bg-white rounded-[16px] px-4 pt-6 pb-4 md:px-6 md:pt-6 md:pb-5 shadow-none min-h-[400px]">
+              <div className="bg-white rounded-[16px] px-4 pt-6 pb-4 md:px-6 md:pt-6 md:pb-5 shadow-none min-h-[350px]">
                 <div className="mb-6">
                   <h2 className="text-[20px] font-bold text-[#111B22] mb-1">
                     {cardTitle}
