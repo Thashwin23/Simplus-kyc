@@ -1,8 +1,8 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { Button, ConfigProvider } from "antd";
-import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { ArrowLeft2, Edit } from "iconsax-react";
+import { useRouter, useParams } from "next/navigation";
+import { ArrowLeft2 } from "iconsax-react";
 
 const formatCurrency = (val) =>
   new Intl.NumberFormat("en-IN", {
@@ -14,36 +14,34 @@ const formatCurrency = (val) =>
 export default function PurchaseDetailsPage() {
   const router = useRouter();
   const params = useParams();
-  const searchParams = useSearchParams();
   const [data, setData] = useState(null);
 
   useEffect(() => {
-    // Read Status from URL
-    const statusParam = searchParams.get("status");
-    const amountParam = searchParams.get("amount");
-    const dateParam = searchParams.get("date");
+    // --- SIMULATED FETCH ---
+    const id = params.id;
+    // Determine status based on ID pattern
+    const isPending = id.startsWith("P_");
 
     setData({
-      id: params.id,
-      date: dateParam || "03-01-2026",
+      id: id,
+      date: "03-01-2026",
       term: "Short term investment",
       duration: "6 Months",
-      amount: amountParam || 50000,
-      status: statusParam || "COMPLETED",
+      amount: isPending ? 50000 : 100000,
+      status: isPending ? "PENDING" : "COMPLETED",
       breakdown: [
         {
           name: "Nifty 50 Index Fund",
           id: "000000012X",
-          val: 12500,
+          val: 25000,
           percent: 50,
         },
-        { name: "Nifty Next 50", id: "000000014X", val: 12500, percent: 50 },
+        { name: "Nifty Next 50", id: "000000014X", val: 25000, percent: 50 },
       ],
     });
-  }, [params.id, searchParams]);
+  }, [params.id]);
 
   if (!data) return <div className="h-screen w-full bg-white" />;
-
   const isPending = data.status === "PENDING";
 
   return (
@@ -66,7 +64,7 @@ export default function PurchaseDetailsPage() {
               </span>
             </div>
 
-            {/* PENDING BANNER (Only if status is PENDING) */}
+            {/* PENDING BANNER */}
             {isPending && (
               <div className="w-full bg-[#FCF0BF] h-[40px] flex items-center justify-center border-t border-[#FBE69E]">
                 <span className="text-[14px] font-semibold text-[#BB8F00]">
@@ -112,7 +110,7 @@ export default function PurchaseDetailsPage() {
                   ))}
                 </div>
 
-                {/* TOTAL BAR (GREEN THEME) */}
+                {/* TOTAL BAR (GREEN) */}
                 <div className="flex items-center justify-between p-4 rounded-xl border bg-[#D7F1DC] border-[#C1EAC5]">
                   <span className="text-[16px] font-medium text-[#111B22]">
                     Total Amount
@@ -121,16 +119,6 @@ export default function PurchaseDetailsPage() {
                     <span className="text-[18px] font-bold text-[#008F28]">
                       {formatCurrency(data.amount)}
                     </span>
-
-                    {/* EDIT BUTTON (Only if status is PENDING) */}
-                    {isPending && (
-                      <button
-                        onClick={() => alert("Open Edit Modal")}
-                        className="p-1 hover:bg-black/5 rounded-full transition"
-                      >
-                        <Edit size={20} color="#454E63" />
-                      </button>
-                    )}
                   </div>
                 </div>
               </div>

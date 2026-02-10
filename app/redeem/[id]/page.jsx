@@ -62,12 +62,11 @@ const EditModalContent = ({ initialAmount, onClose, onUpdate }) => {
 
 export default function RedemptionDetailsPage() {
   const router = useRouter();
-  const params = useParams();
-  const searchParams = useSearchParams();
+  const params = useParams(); // WE USE THIS ID TO FETCH DATA
+  const searchParams = useSearchParams(); // Only used for 'newAmount' simulation
 
-  // State
   const [data, setData] = useState(null);
-  const [loadingState, setLoadingState] = useState("IDLE"); // IDLE | LOADING | UPDATING
+  const [loadingState, setLoadingState] = useState("FETCHING"); // FETCHING | LOADING_NEW | IDLE | UPDATING
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -79,47 +78,70 @@ export default function RedemptionDetailsPage() {
   }, []);
 
   useEffect(() => {
-    // 1. Check if we need to show Initial Loading (Redirected from Main Page)
-    const showLoading = searchParams.get("showLoading") === "true";
+    // --- SIMULATED DATA FETCHING BASED ON ID ---
+    const fetchData = async () => {
+      const id = params.id;
 
-    // Data Setup
-    const statusParam = searchParams.get("status");
-    const amountParam = searchParams.get("amount");
-    const dateParam = searchParams.get("date");
+      // SCENARIO 1: NEW REDEMPTION (Simulate Processing)
+      if (id.startsWith("NEW_REQ")) {
+        setLoadingState("LOADING_NEW");
+        const newAmount = searchParams.get("newAmount") || 25000;
 
-    const mockData = {
-      id: params.id,
-      date:
-        dateParam || new Date().toLocaleDateString("en-GB").replace(/\//g, "-"),
-      term: "Short term investment",
-      duration: "6 Months",
-      amount: amountParam || 25000,
-      status: statusParam || "COMPLETED",
-      breakdown: [
-        {
-          name: "Nifty 50 Index Fund",
-          id: "000000012X",
-          val: 5000,
-          percent: 20,
-        },
-        { name: "Intl Fund", id: "000000015X", val: 20000, percent: 80 },
-      ],
+        // Wait 2.5s for "Processing" animation
+        setTimeout(() => {
+          setData({
+            id: id,
+            date: new Date().toLocaleDateString("en-GB").replace(/\//g, "-"),
+            term: "Short term investment",
+            duration: "6 Months",
+            amount: newAmount,
+            status: "PENDING", // New items are pending
+            breakdown: [
+              {
+                name: "Nifty 50 Index Fund",
+                id: "000000012X",
+                val: 5000,
+                percent: 20,
+              },
+              { name: "Intl Fund", id: "000000015X", val: 20000, percent: 80 },
+            ],
+          });
+          setLoadingState("IDLE");
+        }, 2500);
+      }
+
+      // SCENARIO 2: EXISTING TRANSACTION (Instant Fetch)
+      else {
+        setLoadingState("IDLE");
+        // Logic: if ID starts with P_ it is pending, else completed
+        const isPending = id.startsWith("P_");
+
+        setData({
+          id: id,
+          date: "12-01-2026",
+          term: "Short term investment",
+          duration: "6 Months",
+          amount: isPending ? 25000 : 10000,
+          status: isPending ? "PENDING" : "COMPLETED",
+          breakdown: [
+            {
+              name: "Nifty 50 Index Fund",
+              id: "000000012X",
+              val: 5000,
+              percent: 20,
+            },
+            { name: "Intl Fund", id: "000000015X", val: 20000, percent: 80 },
+          ],
+        });
+      }
     };
 
-    if (showLoading) {
-      setLoadingState("LOADING");
-      setTimeout(() => {
-        setLoadingState("IDLE");
-        setData(mockData);
-      }, 2500); // 2.5s simulated loading
-    } else {
-      setData(mockData);
-    }
+    fetchData();
   }, [params.id, searchParams]);
 
   const handleUpdateAmount = (newAmount) => {
     setIsEditOpen(false);
-    setLoadingState("UPDATING"); // Reuse loading screen for update if desired, or use toast
+    setLoadingState("UPDATING");
     setTimeout(() => {
       setData((prev) => ({ ...prev, amount: newAmount }));
       setLoadingState("IDLE");
@@ -128,7 +150,7 @@ export default function RedemptionDetailsPage() {
   };
 
   // --- RENDER: LOADING VIEW (Using the CARD Layout) ---
-  if (loadingState === "LOADING" || loadingState === "UPDATING") {
+  if (loadingState === "LOADING_NEW" || loadingState === "UPDATING") {
     return (
       <ConfigProvider
         theme={{ token: { colorPrimary: "#111B22", fontFamily: "inherit" } }}
@@ -138,7 +160,7 @@ export default function RedemptionDetailsPage() {
             {/* LOADING HEADER */}
             <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
               <span className="text-[16px] font-medium text-[#454E63]">
-                {loadingState === "LOADING"
+                {loadingState === "LOADING_NEW"
                   ? "Redeem Investment"
                   : "Updating Request"}
               </span>
@@ -150,7 +172,7 @@ export default function RedemptionDetailsPage() {
                 <SimplusLogo />
               </div>
               <p className="text-[16px] text-black font-medium max-w-[280px] text-center leading-[24px]">
-                {loadingState === "LOADING"
+                {loadingState === "LOADING_NEW"
                   ? "Processing your redemption based on the Simplus Investment Philosophy"
                   : "Updating your redemption request..."}
               </p>
