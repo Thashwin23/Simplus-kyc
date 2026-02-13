@@ -91,18 +91,48 @@ export default function RedemptionDetailsPage() {
       const mockData = {
         id: id,
         date: "12-01-2026",
-        term: "Short term investment",
-        duration: "6 Months",
-        amount: amountParam || 25000,
         status: isPending ? "PENDING" : "COMPLETED",
-        breakdown: [
+        amount: amountParam || 125000,
+        // Grouped sections for the mapping logic
+        sections: [
           {
-            name: "Nifty 50 Index Fund",
-            id: "000000012X",
-            val: 5000,
-            percent: 20,
+            title: "INDIAN EQUITY",
+            funds: [
+              {
+                name: "Nifty 50 Index Fund",
+                id: "000000012146438X",
+                val: 25000,
+                percent: 20,
+              },
+              {
+                name: "Nifty 100 Equal Weight Index Fund",
+                id: "000000012146438X",
+                val: 25000,
+                percent: 20,
+              },
+              {
+                name: "Nifty Next 50 Index Fund",
+                id: "000000012146438X",
+                val: 25000,
+                percent: 20,
+              },
+            ],
           },
-          { name: "Intl Fund", id: "000000015X", val: 20000, percent: 80 },
+          {
+            title: "INTERNATIONAL EQUITY",
+            funds: [
+              {
+                name: "Intl Fund",
+                id: "000000012146438X",
+                val: 50000,
+                percent: 70,
+              },
+            ],
+          },
+          {
+            title: "COMMODITIES",
+            funds: [], // Leave empty if no data exists
+          },
         ],
       };
 
@@ -248,35 +278,56 @@ export default function RedemptionDetailsPage() {
                   <h2 className="text-[20px] font-bold text-[#111B22] mb-1">
                     {cardTitle}
                   </h2>
-                  <p className="text-[14px] text-[#707175]">
+                  {/* <p className="text-[14px] text-[#707175]">
                     {data.term} • {data.duration}
-                  </p>
+                  </p> */}
                 </div>
 
-                <div className="flex flex-col border border-[#E3E3E3] rounded-xl overflow-hidden mb-6">
-                  {data.breakdown.map((fund, idx, arr) => (
-                    <div
-                      key={idx}
-                      className={`flex justify-between items-start p-3 bg-white ${idx !== arr.length - 1 ? "border-b border-[#E3E3E3]" : ""}`}
-                    >
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[14px] font-semibold text-[#111B22]">
-                          {fund.name}
-                        </span>
-                        <span className="text-[10px] text-[#9CA3AF]">
-                          {fund.id}
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-end gap-1">
-                        <span className="text-[14px] font-bold text-[#111B22]">
-                          {formatCurrency(fund.val)}
-                        </span>
-                        <span className="text-[10px] text-[#707175]">
-                          {fund.percent}% Allocation
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                <div className="flex flex-col gap-[24px] mb-6">
+                  {data?.sections?.map(
+                    (section, sIdx) =>
+                      section.funds.length > 0 && (
+                        <div key={sIdx} className="flex flex-col gap-[8px]">
+                          {/* Category Header: INDIAN EQUITY, etc. */}
+                          <h3 className="text-[14px] font-semibold text-[#111B22] leading-[17px] uppercase">
+                            {section.title}
+                          </h3>
+
+                          {/* Grouped Fund Container */}
+                          <div className="flex flex-col border border-[#E1E2EB] rounded-[8px] overflow-hidden">
+                            {section.funds.map((fund, fIdx) => (
+                              <div
+                                key={fIdx}
+                                className={`flex justify-between items-center p-[12px_16px] bg-white ${
+                                  fIdx !== 0 ? "border-t border-[#E1E2EB]" : ""
+                                }`}
+                                style={{ minHeight: "62px" }}
+                              >
+                                {/* Left Side: Name and ID */}
+                                <div className="flex flex-col gap-[4px]">
+                                  <span className="text-[16px] font-medium text-[#111B22] leading-[19px]">
+                                    {fund.name}
+                                  </span>
+                                  <span className="text-[12px] font-medium text-[#AFAFAF] leading-[15px]">
+                                    {fund.id}
+                                  </span>
+                                </div>
+
+                                {/* Right Side: Amount and Allocation */}
+                                <div className="flex flex-col items-end gap-[4px]">
+                                  <span className="text-[16px] font-medium text-[#111B22] leading-[19px]">
+                                    {formatCurrency(fund.val)}
+                                  </span>
+                                  <span className="text-[12px] font-medium text-[#AFAFAF] leading-[15px]">
+                                    {fund.percent}% Allocation
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ),
+                  )}
                 </div>
 
                 {/* TOTAL BAR (RED) */}
