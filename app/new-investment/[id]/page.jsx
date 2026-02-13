@@ -3,23 +3,16 @@ import React, { useState, useEffect, useRef } from "react";
 import { Button, ConfigProvider } from "antd";
 import { Toaster, toast } from "react-hot-toast";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
-import {
-  Edit,
-  Trash,
-  ArrowDown2,
-  ArrowRight2,
-  ArrowLeft2,
-  ArrowLeft,
-} from "iconsax-react";
+import { Edit, Trash, ArrowDown2, ArrowLeft, ArrowRight2 } from "iconsax-react";
 import { Chart } from "@antv/g2";
 
 // --- COLORS ---
 const COLORS = {
-  // --- STANDARD VIEW COLORS (Restored) ---
-  "Nifty 50 Index Fund": "#EAC233", // Yellow
-  "Nifty Next 50 Index Fund": "#324CEA", // Blue
-  "Nifty 100 Equal Weight Index Fund": "#32323E", // Dark Grey
-  "Intl Fund": "#7532EA", // Violet
+  // --- STANDARD VIEW COLORS ---
+  "Nifty 50 Index Fund": "#EAC233",
+  "Nifty Next 50 Index Fund": "#324CEA",
+  "Nifty 100 Equal Weight Index Fund": "#32323E",
+  "Intl Fund": "#7532EA",
 
   // --- COMPLEX VIEW COLORS ---
   "Large Cap": "#49BFE2",
@@ -76,6 +69,7 @@ const G2DonutChart = ({ data }) => {
           fontSize: 12,
           fontWeight: "bold",
           textAlign: "center",
+          fontFamily: "Gilroy",
         },
       })
       .legend(false)
@@ -94,14 +88,14 @@ const AllocationToggle = ({ view, setView }) => (
   <div className="flex w-full items-center gap-3 mb-6">
     <button
       onClick={() => setView("CURRENT")}
-      className={`flex-1 h-[44px] rounded-xl text-[16px] font-medium transition-all ${view === "CURRENT" ? "bg-[#111B22] text-white" : "bg-[#F2F2F2] text-[#111B22]"}`}
+      className={`flex-1 h-[44px] rounded-xl text-[14px] font-medium transition-all ${view === "CURRENT" ? "bg-[#111B22] text-white" : "bg-[#F2F2F2] text-[#111B22]"}`}
     >
       Current Allocation
     </button>
     <ArrowRight2 size={18} color="#111B22" variant="Linear" />
     <button
       onClick={() => setView("TARGET")}
-      className={`flex-1 h-[44px] rounded-xl text-[16px] font-medium transition-all ${view === "TARGET" ? "bg-[#111B22] text-white" : "bg-[#F2F2F2] text-[#111B22]"}`}
+      className={`flex-1 h-[44px] rounded-xl text-[14px] font-medium transition-all ${view === "TARGET" ? "bg-[#111B22] text-white" : "bg-[#F2F2F2] text-[#111B22]"}`}
     >
       Target Allocation
     </button>
@@ -122,7 +116,7 @@ const SmallFundCard = ({ name, id, amount, percent, isDebt }) => (
       </span>
       {percent !== undefined && (
         <div
-          className={`px-2 py-1 rounded-[10px] text-[12px] font-bold ${isDebt ? "bg-[#F5DDCE] text-[#D37133]" : "bg-[#D0ECDE] text-[#1C9F05]"}`}
+          className={`px-3 py-1 rounded-full text-[12px] font-bold ${isDebt ? "bg-[#F5DDCE] text-[#D37133]" : "bg-[#D0ECDE] text-[#1C9F05]"}`}
         >
           {percent}%
         </div>
@@ -139,16 +133,14 @@ const ComplexRow = ({ view, equity, debt, stpMsg, totalPortfolioValue }) => {
           <div className="flex-1">
             <SmallFundCard {...equity} isDebt={false} />
           </div>
-
-          <div className="p-2 rounded-full bg-gray-200 inline-flex">
+          <div className="p-1 rounded-full bg-gray-200 inline-flex">
             <ArrowLeft size={16} color="#949494" variant="Linear" />
           </div>
-
           <div className="flex-1">
             <SmallFundCard {...debt} isDebt={true} />
           </div>
         </div>
-        <p className="text-[12px] font-semibold text-[#555555] pl-1">
+        <p className="text-[12px] font-semibold text-[#555555] pl-1 mb-6">
           {stpMsg}
         </p>
       </div>
@@ -189,19 +181,19 @@ const SubCategoryBlock = ({ sub, view, totalPortfolioValue }) => {
   return (
     <div className="flex flex-col gap-0 mb-4">
       <div
-        className="flex justify-between items-end px-3 py-3 rounded-lg mb-2 h-[50px]"
+        className="flex justify-between items-end px-3 py-1 rounded-lg mb-2 h-[36px]"
         style={{ backgroundColor: sub.bg }}
       >
         <div className="flex items-center justify-center gap-4 mb-1">
           <div
-            className="w-[16px]  border-3 rotate-90"
+            className="w-[16px] border-3 rotate-90"
             style={{ borderColor: sub.bar }}
           ></div>
-          <span className="text-[12px] font-bold text-[#111B22] uppercase tracking-wide -ml-2">
+          <span className="text-[12px] font-semibold text-[#111B22] uppercase tracking-wide -ml-2">
             {sub.title}
           </span>
         </div>
-        <span className="text-[16px] font-bold text-[#111B22]">
+        <span className="text-[16px] font-semibold text-[#111B22]">
           {formatCurrency(totalBucketAmount)}
         </span>
       </div>
@@ -263,7 +255,6 @@ const StandardFundRow = ({ name, id, amount, percent, color }) => (
   <div className="flex justify-between items-start p-3 border-b border-[#E3E3E3] last:border-b-0 bg-white first:rounded-t-xl last:rounded-b-xl">
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
-        {/* Dot Logic Restored */}
         <div
           className="w-2.5 h-2.5 rounded-full shrink-0"
           style={{ backgroundColor: color || COLORS.default }}
@@ -373,9 +364,27 @@ export default function ConfirmPurchasePage() {
               title: "INTERNATIONAL EQUITY",
               subCategories: [
                 {
-                  title: "International Index Fund",
+                  title: "Large Cap",
                   bg: "#CDE0CC",
                   bar: "#1D7017",
+                  equity: {
+                    name: "Intl Index Fund",
+                    id: "0000X",
+                    amount: 15000,
+                    percent: 6,
+                  },
+                  debt: {
+                    name: "Ind Debt Fund",
+                    id: "0000Y",
+                    amount: 7500,
+                    percent: 3,
+                  },
+                  stpMsg: "STP: ₹4K/Mo — Moving from Debt to Index.",
+                },
+                {
+                  title: "Mid Cap",
+                  bg: "#EAF5E8",
+                  bar: "#6DD95A",
                   equity: {
                     name: "Intl Index Fund",
                     id: "0000X",
@@ -431,19 +440,19 @@ export default function ConfirmPurchasePage() {
               funds: [
                 {
                   name: "Nifty 50 Index Fund",
-                  id: "000000012X",
+                  id: "0000X",
                   amount: 62500,
                   percentage: 50,
                 },
                 {
                   name: "Nifty 100 Equal Weight Index Fund",
-                  id: "000000015X",
+                  id: "0000Z",
                   amount: 25000,
                   percentage: 20,
                 },
                 {
-                  name: "Nifty Next 50 Index Fund",
-                  id: "000000014X",
+                  name: "Nifty Next 50",
+                  id: "0000Y",
                   amount: 37500,
                   percentage: 30,
                 },
@@ -454,7 +463,7 @@ export default function ConfirmPurchasePage() {
               funds: [
                 {
                   name: "Intl Fund",
-                  id: "000000022X",
+                  id: "0000X",
                   amount: 50000,
                   percentage: 20,
                 },
@@ -494,6 +503,7 @@ export default function ConfirmPurchasePage() {
       });
       chartData.push({ type: "Debt", value: (totalDebt / total) * 100 });
     } else {
+      // TARGET: Aggregate by CATEGORY TITLE
       data.categories.forEach((cat) => {
         let catTotal = 0;
         cat.subCategories.forEach(
@@ -562,7 +572,7 @@ export default function ConfirmPurchasePage() {
 
                 {/* --- RENDER LOGIC --- */}
                 {data.isHighRisk ? (
-                  // === COMPLEX VIEW (RISK > 0) ===
+                  // COMPLEX VIEW
                   <>
                     <AllocationToggle view={view} setView={setView} />
                     <div className="flex flex-col">
@@ -578,7 +588,7 @@ export default function ConfirmPurchasePage() {
                     </div>
                   </>
                 ) : (
-                  // === STANDARD VIEW (RISK = 0) - RESTORED TO ORIGINAL ===
+                  // STANDARD VIEW (RISK = 0)
                   <div className="flex flex-col gap-6">
                     {data.categories.map((cat, idx) => (
                       <div key={idx} className="flex flex-col gap-3">
@@ -591,8 +601,7 @@ export default function ConfirmPurchasePage() {
                               key={i}
                               {...f}
                               percent={f.percentage}
-                              // Pass color explicitly for Standard View
-                              color={COLORS[f.name]}
+                              color={COLORS[f.name]} // Pass specific color
                             />
                           ))}
                         </div>
@@ -611,7 +620,9 @@ export default function ConfirmPurchasePage() {
                       {formatCurrency(data.totalAmount)}
                     </span>
                     <button
-                      onClick={() => router.push("/new-investment")}
+                      onClick={() =>
+                        router.push(`/new-investment?id=${params.id}`)
+                      } // <--- EDITED: Passes ID to redirect logic
                       className="p-1 hover:bg-black/5 rounded-full transition"
                     >
                       <Edit size={20} color="#454E63" />
@@ -627,7 +638,7 @@ export default function ConfirmPurchasePage() {
             <Button
               onClick={handleProceed}
               block
-              className="!h-[54px] !text-[18px] font-semibold border-none shadow-none! rounded-xl! !bg-[#111B22] !text-[#F9F9F9]"
+              className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl! !bg-[#111B22] !text-[#F9F9F9]"
             >
               Proceed to Payment
             </Button>

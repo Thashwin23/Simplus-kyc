@@ -1,8 +1,8 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Button, ConfigProvider, Drawer, Modal, Input } from "antd";
+import { Button, ConfigProvider } from "antd";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { ArrowLeft2, Trash, Edit, CloseCircle } from "iconsax-react"; // Added Edit & CloseCircle
+import { ArrowLeft2, Trash, Edit } from "iconsax-react";
 import { Toaster, toast } from "react-hot-toast";
 
 const formatCurrency = (val) =>
@@ -12,75 +12,23 @@ const formatCurrency = (val) =>
     maximumFractionDigits: 0,
   }).format(val);
 
-// --- COMPONENT: EDIT MODAL CONTENT (Purchase) ---
-const EditModalContent = ({ initialAmount, onClose, onUpdate }) => {
-  const [amount, setAmount] = useState(initialAmount || "");
-  const handleSubmit = () => {
-    if (!amount) return toast.error("Please enter an amount");
-    onUpdate(amount);
-  };
-  return (
-    <div className="flex flex-col gap-6 pt-2">
-      <div className="flex justify-between items-start">
-        <div>
-          <h3 className="text-[20px] font-semibold text-[#111B22]">
-            Edit Investment
-          </h3>
-          <p className="text-[14px] text-[#707175]">
-            Modify your investment amount
-          </p>
-        </div>
-        <button onClick={onClose} className="-mr-2 -mt-2 md:hidden">
-          <CloseCircle size={24} color="#707175" />
-        </button>
-      </div>
-      <div className="flex flex-col gap-2">
-        <label className="text-[14px] font-semibold text-[#454E63]">
-          Enter new amount
-        </label>
-        <Input
-          placeholder="Enter amount"
-          size="large"
-          type="number"
-          prefix={<span className="text-[#707175] mr-2">₹</span>}
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          className="h-[48px] rounded-lg border-[#949494] border-opacity-50 text-[16px]"
-        />
-      </div>
-      <Button
-        onClick={handleSubmit}
-        block
-        className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9] mt-4"
-      >
-        Update Request
-      </Button>
-    </div>
-  );
-};
-
 export default function PurchaseDetailsPage() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
 
   const [data, setData] = useState(null);
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
+    // SAFEGUARD: Ensure params exists
+    if (!params || !params.id) return;
 
-  useEffect(() => {
     const id = params.id;
     const isPending = id.startsWith("P_");
     const statusParam = searchParams.get("status");
     const finalStatus = statusParam || (isPending ? "PENDING" : "COMPLETED");
 
+    // We use the ID from params to populate the data
     setData({
       id: id,
       date: "03-01-2026",
@@ -98,12 +46,19 @@ export default function PurchaseDetailsPage() {
         { name: "Nifty Next 50", id: "000000014X", val: 25000, percent: 50 },
       ],
     });
-  }, [params.id, searchParams]);
+  }, [params, searchParams]);
 
-  const handleUpdateAmount = (newAmount) => {
-    setData((prev) => ({ ...prev, amount: newAmount }));
-    setIsEditOpen(false);
-    toast.success("Amount updated");
+  // --- HANDLERS ---
+
+  const handleEdit = () => {
+    // 1. Get ID from params
+    const rawId = params.id;
+
+    // 2. Clean the ID (Remove 'P_' if it exists)
+    const targetId = rawId.startsWith("P_") ? rawId.replace("P_", "") : rawId;
+
+    // 3. Redirect to New Investment Page with the clean ID
+    router.push(`/new-investment?id=${targetId}`);
   };
 
   const handleDelete = () => {
@@ -214,10 +169,10 @@ export default function PurchaseDetailsPage() {
                     <span className="text-[18px] font-bold text-[#008F28]">
                       {formatCurrency(data.amount)}
                     </span>
-                    {/* EDIT BUTTON (Only if Pending) */}
+                    {/* EDIT BUTTON (Redirects to New Investment Page) */}
                     {isPending && (
                       <button
-                        onClick={() => setIsEditOpen(true)}
+                        onClick={handleEdit}
                         className="p-1 hover:bg-black/5 rounded-full transition"
                       >
                         <Edit size={20} color="#454E63" />
@@ -240,42 +195,6 @@ export default function PurchaseDetailsPage() {
                 Proceed to Payment
               </Button>
             </div>
-          )}
-
-          {/* EDIT MODAL */}
-          {isMobile ? (
-            <Drawer
-              placement="bottom"
-              open={isEditOpen}
-              onClose={() => setIsEditOpen(false)}
-              height="auto"
-              styles={{
-                body: { padding: "24px", borderRadius: "24px 24px 0 0" },
-              }}
-              closeIcon={<CloseCircle size={24} color="#707175" />}
-              title={null}
-            >
-              <EditModalContent
-                initialAmount={data.amount}
-                onClose={() => setIsEditOpen(false)}
-                onUpdate={handleUpdateAmount}
-              />
-            </Drawer>
-          ) : (
-            <Modal
-              open={isEditOpen}
-              onCancel={() => setIsEditOpen(false)}
-              footer={null}
-              centered
-              width={440}
-              closeIcon={<CloseCircle size={24} color="#707175" />}
-            >
-              <EditModalContent
-                initialAmount={data.amount}
-                onClose={() => setIsEditOpen(false)}
-                onUpdate={handleUpdateAmount}
-              />
-            </Modal>
           )}
         </div>
       </div>
