@@ -5,7 +5,7 @@ import { Toaster, toast } from "react-hot-toast";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft2, InfoCircle } from "iconsax-react";
 import SimplusLogo from "../components/logo/logo";
-import { IndianRupee, IndianRupeeIcon } from "lucide-react";
+import { IndianRupeeIcon } from "lucide-react"; // Ensure installed
 
 // --- CUSTOM ICONS ---
 const RupeeIcon = () => (
@@ -145,7 +145,7 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
         </p>
       </div>
 
-      {/* Investment Type (Default Empty) */}
+      {/* Investment Type */}
       <div className="flex flex-col gap-2">
         <label className="text-[14px] font-semibold text-[#454E63]">
           Investment type
@@ -245,7 +245,6 @@ const NewInvestmentContent = () => {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
-  // Updated: investmentType default is ""
   const [formData, setFormData] = useState({
     duration: "",
     investmentType: "",
@@ -256,6 +255,7 @@ const NewInvestmentContent = () => {
   });
 
   useEffect(() => {
+    // --- THIS IS THE LOGIC YOU ASKED FOR ---
     const id = searchParams.get("id");
     if (id) {
       setFormData((prev) => ({
@@ -265,7 +265,7 @@ const NewInvestmentContent = () => {
         duration: "6 Months - 1 Year",
         investmentType: "Lumpsum",
       }));
-      setStep(2);
+      setStep(2); // Auto Jump to Step 2
     }
   }, [searchParams]);
 
@@ -300,7 +300,7 @@ const NewInvestmentContent = () => {
       setStep(2);
     } else {
       if (!formData.investmentType)
-        return toast.error("Select Investment Type"); // Forced Selection
+        return toast.error("Select Investment Type");
       if (!formData.amount) return setErrors({ amount: "Amount is required" });
       if (errors.amount) return;
       if (
@@ -312,7 +312,6 @@ const NewInvestmentContent = () => {
 
       setLoading(true);
       const res = await clientApi.post("/new-investment", formData);
-      // Pass risk profile to next page
       router.push(
         `/new-investment/${res.data.id}?risk=${formData.riskProfile}&type=${formData.investmentType}`,
       );
