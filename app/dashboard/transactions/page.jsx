@@ -191,7 +191,10 @@ export default function InvestmentsListPage() {
                 Redeem Investment
               </Button>
               <Button
-                onClick={() => router.push("/new-investment")}
+                onClick={() => {
+                  sessionStorage.setItem("navSource", "transactions");
+                  router.push("/new-investment");
+                }}
                 className="!h-[49px] !px-5 !text-[16px] font-semibold border-none shadow-none rounded-[12px]! !bg-[#111B22] !text-[#F9F9F9]"
               >
                 New Investment
@@ -249,7 +252,10 @@ export default function InvestmentsListPage() {
             Redeem Investment
           </Button>
           <Button
-            onClick={() => router.push("/new-investment")}
+            onClick={() => {
+              sessionStorage.setItem("navSource", "transactions");
+              router.push("/new-investment");
+            }}
             block
             className="!h-[49px] !text-[18px] font-semibold border-none shadow-none rounded-[12px]! !bg-[#111B22] !text-[#F9F9F9]"
           >

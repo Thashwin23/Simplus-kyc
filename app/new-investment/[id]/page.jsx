@@ -3,7 +3,14 @@ import React, { useState, useEffect, useRef } from "react";
 import { Button, ConfigProvider } from "antd";
 import { Toaster, toast } from "react-hot-toast";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { Edit, Trash, ArrowDown2, ArrowLeft, ArrowRight2 } from "iconsax-react";
+import {
+  Edit,
+  Trash,
+  ArrowDown2,
+  ArrowLeft,
+  ArrowRight2,
+  ArrowLeft2,
+} from "iconsax-react";
 import { Chart } from "@antv/g2";
 
 // --- COLORS ---
@@ -287,6 +294,25 @@ export default function ConfirmPurchasePage() {
   const [data, setData] = useState(null);
   const [view, setView] = useState("CURRENT");
 
+  // related to session storage
+  const [navSource, setNavSource] = useState(null);
+
+  useEffect(() => {
+    const source = sessionStorage.getItem("navSource");
+    if (source) {
+      setNavSource(source);
+    }
+  }, []);
+
+  const handleBack = () => {
+    if (navSource === "transactions") {
+      sessionStorage.removeItem("navSource");
+      router.push("/dashboard/transactions");
+    } else {
+      router.back();
+    }
+  };
+
   useEffect(() => {
     const risk = parseInt(searchParams.get("risk") || "0");
     const isHighRisk = risk > 0;
@@ -530,7 +556,16 @@ export default function ConfirmPurchasePage() {
           {/* HEADER */}
           <div className="shrink-0 z-20 w-full bg-white border-b border-gray-100 flex flex-col">
             <div className="h-[64px] w-full flex items-center justify-between px-6">
-              <div className="w-[24px]"></div>
+              {navSource === "transactions" ? (
+                <div>
+                  {" "}
+                  <button onClick={handleBack} className="p-1 ">
+                    <ArrowLeft2 size={24} color="black" />
+                  </button>
+                </div>
+              ) : (
+                <div className="w-[24px]" />
+              )}
               <span className="text-[16px] font-medium text-[#454E63]">
                 Confirm Purchase
               </span>

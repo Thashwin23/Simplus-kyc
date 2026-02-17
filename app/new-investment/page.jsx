@@ -242,9 +242,12 @@ const InvestmentDetailsStep = ({ formData, updateData, errors }) => {
 const NewInvestmentContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const [navSource, setNavSource] = useState(null);
+
   const [formData, setFormData] = useState({
     duration: "",
     investmentType: "",
@@ -254,8 +257,17 @@ const NewInvestmentContent = () => {
     riskProfile: 0,
   });
 
+  // Detect navigation source
   useEffect(() => {
-    // --- THIS IS THE LOGIC YOU ASKED FOR ---
+    const source = sessionStorage.getItem("navSource");
+    if (source) {
+      setNavSource(source);
+      // sessionStorage.removeItem("navSource");
+    }
+  }, []);
+
+  // Existing id logic
+  useEffect(() => {
     const id = searchParams.get("id");
     if (id) {
       setFormData((prev) => ({
@@ -265,7 +277,7 @@ const NewInvestmentContent = () => {
         duration: "6 Months - 1 Year",
         investmentType: "Lumpsum",
       }));
-      setStep(2); // Auto Jump to Step 2
+      setStep(2);
     }
   }, [searchParams]);
 
@@ -303,6 +315,7 @@ const NewInvestmentContent = () => {
         return toast.error("Select Investment Type");
       if (!formData.amount) return setErrors({ amount: "Amount is required" });
       if (errors.amount) return;
+
       if (
         formData.duration === "5 Years and Above" &&
         formData.investmentType === "Lumpsum" &&
@@ -318,11 +331,21 @@ const NewInvestmentContent = () => {
     }
   };
 
-  const handleBack = () => (step > 1 ? setStep(step - 1) : router.back());
+  const handleBack = () => {
+    if (step > 1) {
+      setStep(step - 1);
+    } else if (navSource === "transactions") {
+      router.push("/dashboard/transactions");
+    }
+  };
+
+  const showBackButton =
+    !loading && (step > 1 || (step === 1 && navSource === "transactions"));
 
   return (
     <div className="flex flex-col h-dvh w-full md:h-auto md:min-h-screen md:items-center md:justify-center bg-white md:bg-[#DDDDDD] font-sans overflow-hidden md:overflow-visible fixed inset-0 md:static">
       <div className="flex flex-col h-full w-full relative md:flex-none md:w-full md:max-w-[512px] md:h-[85vh] md:bg-[#F4F4F4] md:rounded-3xl md:shadow-lg md:overflow-hidden">
+        {/* HEADER */}
         <div className="shrink-0 z-20 w-full h-[64px] bg-white flex items-center justify-center border-b border-gray-100 md:border-none relative">
           <div className="absolute bottom-0 left-0 w-full h-1 bg-[#F6F7F8]">
             <div
@@ -330,7 +353,8 @@ const NewInvestmentContent = () => {
               style={{ width: `${step === 1 ? 50 : 100}%` }}
             />
           </div>
-          {!loading && step > 1 && (
+
+          {showBackButton && (
             <button
               onClick={handleBack}
               className="absolute left-6 top-1/2 -translate-y-1/2 p-1"
@@ -338,10 +362,13 @@ const NewInvestmentContent = () => {
               <ArrowLeft2 size={24} color="black" />
             </button>
           )}
+
           <span className="text-[16px] font-medium text-[#454E63]">
             New Investment
           </span>
         </div>
+
+        {/* BODY */}
         <div className="flex-1 overflow-y-auto bg-[#F4F4F4] md:bg-transparent relative">
           {loading ? (
             <LoadingScreen />
@@ -364,6 +391,8 @@ const NewInvestmentContent = () => {
             </div>
           )}
         </div>
+
+        {/* FOOTER */}
         {!loading && (
           <div className="shrink-0 w-full bg-white p-4 md:px-6 md:py-6 flex items-center justify-center z-30 border-t border-gray-100 md:border-none">
             <Button
