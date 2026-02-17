@@ -90,6 +90,7 @@ export default function PurchaseDetailsPage() {
   }, [params, searchParams]);
 
   const handleEdit = () => {
+    sessionStorage.setItem("navSource", "transactions");
     const rawId = params.id;
     const targetId = rawId.startsWith("P_") ? rawId.replace("P_", "") : rawId;
     router.push(`/new-investment?id=${targetId}`);
