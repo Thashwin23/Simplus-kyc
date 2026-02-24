@@ -20,7 +20,7 @@ const EditModalContent = ({ initialAmount, onClose, onUpdate }) => {
     onUpdate(amount);
   };
   return (
-    <div className="flex flex-col gap-6 pt-2">
+    <div className="flex flex-col gap-6 pt-2 p-2">
       <div className="flex justify-between items-start">
         <div>
           <h3 className="text-[20px] font-semibold text-[#111B22]">
@@ -45,13 +45,13 @@ const EditModalContent = ({ initialAmount, onClose, onUpdate }) => {
           prefix={<span className="text-[#707175] mr-2">₹</span>}
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="h-[48px] rounded-lg border-[#949494] border-opacity-50 text-[16px]"
+          className="h-[48px] rounded-lg! border-[#949494] border-opacity-50 text-[16px]"
         />
       </div>
       <Button
         onClick={handleSubmit}
         block
-        className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9] mt-4"
+        className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl! !bg-[#111B22] !text-[#F9F9F9] mt-4"
       >
         Update Request
       </Button>
@@ -360,7 +360,7 @@ export default function RedemptionDetailsPage() {
               <Button
                 onClick={handleProceed}
                 block
-                className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+                className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl!                    !bg-[#111B22] !text-[#F9F9F9]"
               >
                 Proceed
               </Button>
@@ -394,6 +394,7 @@ export default function RedemptionDetailsPage() {
               centered
               width={440}
               closeIcon={<CloseCircle size={24} color="#707175" />}
+              className="edit-modal"
             >
               <EditModalContent
                 initialAmount={data.amount}

@@ -84,3 +84,8 @@ body {
 .ant-btn::before {
   display: none !important;
 }
+
+.edit-modal .ant-modal-content {
+  border-radius: 20px !important;
+  overflow: hidden; /* ensures header/footer clip properly */
+}

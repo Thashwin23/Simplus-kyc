@@ -200,7 +200,7 @@ const SubCategoryBlock = ({ sub, view, totalPortfolioValue }) => {
             {sub.title}
           </span>
         </div>
-        <span className="text-[16px] font-semibold text-[#111B22]">
+        <span className="text-[16px] font-semibold text-[#111B22] mb-0.5">
           {formatCurrency(totalBucketAmount)}
         </span>
       </div>
@@ -560,7 +560,7 @@ export default function ConfirmPurchasePage() {
                 <div>
                   {" "}
                   <button onClick={handleBack} className="p-1 ">
-                    <ArrowLeft2 size={24} color="black" />
+                    <ArrowLeft2 size={24} color="bl    ack" />
                   </button>
                 </div>
               ) : (
