@@ -70,17 +70,17 @@ const InvestmentTermStep = ({ formData, updateData }) => {
   const sections = [
     {
       title: "Short term",
-      desc: "0-1 Year",
+      desc: "Investment period ranging 0-1 Year",
       options: ["Less than 1 Months", "1-3 Months", "6 Months - 1 Year"],
     },
     {
       title: "Medium term",
-      desc: "3-5 Year",
+      desc: "Investment period ranging 3-5 Years",
       options: ["1-3 Years", "3-5 Years"],
     },
     {
       title: "Long term",
-      desc: "5 Years & Above",
+      desc: "Investment period ranging 5 Years & Above",
       options: ["5 Years and Above", "ELSS"],
     },
   ];
@@ -101,7 +101,7 @@ const InvestmentTermStep = ({ formData, updateData }) => {
               <span className="text-[16px] font-semibold text-[#454E63] block">
                 {section.title}
               </span>
-              <span className="text-[12px] text-[#707175]">{section.desc}</span>
+              <span className="text-[14px] text-[#707175]">{section.desc}</span>
             </div>
             <div className="flex flex-wrap gap-3">
               {section.options.map((opt) => (
@@ -398,7 +398,7 @@ const NewInvestmentContent = () => {
             <Button
               onClick={handleNext}
               block
-              className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+              className="!h-[54px] !text-[20px] font-semibold border-none shadow-none rounded-xl! !bg-[#111B22] !text-[#F9F9F9]"
             >
               Next
             </Button>

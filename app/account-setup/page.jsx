@@ -234,6 +234,7 @@ const OtpStep = ({ data, updateData, onResend, onBack }) => {
           <p className="text-[14px] font-medium text-[#707175]">
             Didn't get the Code?
           </p>
+          .
           <button
             onClick={() => {
               setTimer(30);

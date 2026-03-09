@@ -48,6 +48,7 @@ export default function PurchaseDetailsPage() {
               id: "000000012146438X",
               val: 25000,
               percent: 20,
+              b,
             },
             {
               name: "Nifty Midcap 150 Index Fund",
@@ -216,7 +217,7 @@ export default function PurchaseDetailsPage() {
               <Button
                 onClick={() => toast.success("Redirecting...")}
                 block
-                className="!h-[54px] !text-[20px] font-semibold rounded-xl !bg-[#111B22] !text-[#F9F9F9]"
+                className="!h-[54px] !text-[20px] font-semibold rounded-xl! !bg-[#111B22] !text-[#F9F9F9]"
               >
                 Proceed to Payment
               </Button>
